@@ -40,6 +40,52 @@ hard to install on a real Atari. Testing in ARAnyM showed why:
 
 More detail: [docs/findings.md](docs/findings.md).
 
+## History
+
+- **MiNTOS** (1993 to 1995, Stephen Usher) made MiNT a Unix-like system: the
+  BSD utilities ported to MiNT, and an init with rc boot scripts modelled on
+  SunOS 4.1.x. Its `/sbin/init`, `shutdown` and `reboot` are still what
+  SpareMiNT and EasyMiNT systems boot with.
+- **SpareMiNT** (rpm 3, about 400 packages, last updated 2013) carried that
+  system on as RPM packages, and **EasyMiNT** installed it.
+- **RPMint** was discussed in the atari-forum thread
+  ["RPMint Distribution"](https://www.atari-forum.com/viewtopic.php?t=33105)
+  from 2018 to 2023: piku's plans, Thorsten Otto's rpm 4 work, and debates
+  about build methods, package formats and library layout. The project
+  stalled on unreliable hardware, slow native builds and lack of time, not
+  on a technical wall.
+
+## Decisions taken from that discussion
+
+- **Cross-compile on Linux, test in ARAnyM.** Building natively on real
+  hardware cost RPMint years (piku); Thorsten Otto showed that RPMs can be
+  cross-built with his RPMint macros, and piku agreed that was the best way.
+- **Keep RPM and spec files.** Debian packages, opkg (Eero Tamminen,
+  ragnar76, mikro) and OpenEmbedded (piku) were proposed. wongck and stormy
+  asked to keep RPM, which MiNT users know, and Thorsten pointed out that
+  about 170 RPMint spec files already existed.
+- **Keep RPMint's library layout:** 68000 libraries in `/usr/lib`,
+  `m68020-60/` and `m5475/` beside them. Thorsten argued for it in 2023 and
+  piku accepted it.
+- **Only the ext2 partition** is packaged, as piku planned in 2018; the
+  kernel, XaAES and the installer belong to EasyMiNT 2.
+- **Exact build dependencies,** so that a fix in a library can rebuild
+  everything that links it statically (piku). The CI builds everything from
+  scratch, so a missing dependency fails the build.
+- **A full Unix-like system with init and rc scripts.** Boot speed concerns
+  (neanderthal, wongck, joska) are met by keeping the rc scripts lean, not
+  by dropping init.
+- **Low memory first:** gzip payloads and one package per rpm run, since
+  rpm 4 is heavier than rpm 3 (paulwratt).
+- **What users need comes first:** stormy's 2023 list (an installer that
+  detects the CPU, AES and desktop choice, driver and network setup, a
+  simple updater) is EasyMiNT 2's plan.
+- **Known limits are accepted:** MiNT has no shared libraries, so Python and
+  Perl modules that load compiled code at run time can't work (Thorsten).
+  Cross-development setups for programmers, such as mikro's Docker idea, are
+  a separate need; SpareMiNT 2 is for the Atari itself.
+- **Ship first, announce when usable,** as mikro advised the thread in 2020.
+
 ## Layout
 
 | Folder | Contents |
@@ -131,6 +177,8 @@ It needs ARAnyM, EmuTOS, a FreeMiNT 1.19 kernel and sys-root in
 
 ## Credits
 
+- **Stephen Usher**, for MiNTOS and the init, shutdown and reboot that MiNT
+  systems still boot with.
 - The original SpareMiNT maintainers and packagers, who built the
   distribution this continues.
 - **Thorsten Otto** (died 2026), whose RPMint spec files, patches and rpm 4
@@ -140,7 +188,11 @@ It needs ARAnyM, EmuTOS, a FreeMiNT 1.19 kernel and sys-root in
 - **piku**, who announced RPMint in 2018 and planned much of what SpareMiNT 2
   does (current packages for every CPU, a package site, an online updater),
   and the atari-forum RPMint thread, for keeping the effort alive.
-- **stormy**, for the idea of an online updater.
+- **stormy**, for the idea of an online updater and the list of what users
+  need.
+- Everyone in the RPMint thread whose advice shaped the decisions above,
+  among them mikro, joska, wongck, neanderthal, paulwratt, Eero Tamminen,
+  ragnar76, PeterS and Stephen Usher.
 
 ## Licence
 
