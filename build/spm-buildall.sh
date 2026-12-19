@@ -7,11 +7,14 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 REPO=$(cd "$HERE/.." && pwd)
 RPMINT=${RPMINT:-$WORK/src/rpmint}
 BASE="filesystem
-zlib bzip2 xz zstd libiconv ncurses readline expat popt lua53 sqlite3
-gmp mpfr libgpg-error libgcrypt libbeecrypt db libunistring libidn2 libpsl
+zlib bzip2 xz zstd gettext libiconv ncurses readline expat popt lua53 sqlite3
+gmp mpfr libgpg-error libgcrypt libbeecrypt db libunistring libxml2 libidn2 libpsl
 openssl c-ares nghttp2 libssh2 libmetalink libarchive curl wget
 bash coreutils sed grep gawk findutils gzip tar cpio patch make file
-unzip zip timezone pkgconf info tree perl rpm"
+unzip zip pkgconf info tree"
+# Not built yet; Thorsten Otto's packages are used for now:
+#   timezone (no spec in rpmint), perl (needs his perl-cross-mint.tar.gz, which
+#   was never published), rpm (needs perl).
 list=${*:-$BASE}
 ok=""; bad=""
 for n in $list; do

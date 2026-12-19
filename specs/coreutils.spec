@@ -156,7 +156,11 @@ do
 	"./configure" ${CONFIGURE_FLAGS} \
 	--libdir='${exec_prefix}/lib'$multilibdir
 
-	make %{?_smp_mflags}
+	# GCC 13 with 68060 tuning at -O2 emits an invalid sub.l in dd.c (the
+	# assembler rejects it; freemint/m68k-atari-mint-gcc#54): build that
+	# one object at -O1, through a make target-specific variable
+	printf 'src/dd.o: CFLAGS += -O1\n' > spm-dd-o1.mk
+	make %{?_smp_mflags} -f Makefile -f spm-dd-o1.mk
 	make DESTDIR=%{buildroot}%{_rpmint_sysroot} install
 
 	# remove obsolete pkg config files for multilibs
@@ -239,6 +243,7 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 * Sat Dec 19 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Update to 9.7 with the patches of Thorsten Otto's coreutils-9.7-build.sh
   (crossmint downloads), including the sort fix for CVE-2025-5278
+- Build dd.c at -O1 to avoid a GCC 13 m68k code generation bug
 
 * Wed Apr 05 2023 Thorsten Otto <admin@tho-otto.de>
 - Rewritten as RPMint spec file

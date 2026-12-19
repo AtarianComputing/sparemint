@@ -11,9 +11,23 @@ B=$WORK/spm-build
 H=$WORK/hosttools/root
 # toolchain from build/build-toolchain.sh (default $WORK/cross-spm)
 CROSS=${CROSS:-$WORK/cross-spm}
+# WSL appends the Windows PATH; drop it so no Windows program (such as Git for
+# Windows' autopoint) is run in place of a missing Linux one
+PATH=$(printf %s "$PATH" | tr : '\n' | grep -v '^/mnt/' | paste -sd:)
 export PATH=$CROSS/bin:$H/usr/bin:$PATH
 export LD_LIBRARY_PATH=$H/usr/lib/x86_64-linux-gnu
 export RPM_CONFIGDIR=$H/usr/lib/rpm
+# host tools unpacked from Ubuntu packages into $H (no root needed): gettext's
+# autopoint, tclsh, lzip, xsltproc, help2man, gperf
+export gettext_datadir=$H/usr/share/gettext
+export ACLOCAL_PATH=$H/usr/share/aclocal${ACLOCAL_PATH:+:$ACLOCAL_PATH}
+export TCL_LIBRARY=$H/usr/share/tcltk/tcl8.6
+export TCL8_6_TM_PATH=$H/usr/share/tcltk/tcl8.6/tcl8
+# DocBook stylesheets and DTDs from the docbook-xsl/docbook-xml packages, so
+# xsltproc finds them locally instead of fetching them from the internet
+export XML_CATALOG_FILES="$H/usr/share/xml/docbook/stylesheet/docbook-xsl/catalog.xml $H/usr/share/xml/docbook/schema/dtd/catalog.xml"
+[ -x "$H/usr/bin/tclsh8.6" ] && ln -sfn tclsh8.6 "$H/usr/bin/tclsh"
+[ -x "$H/usr/bin/lzip.lzip" ] && ln -sfn lzip.lzip "$H/usr/bin/lzip"
 name=$1; shift
 cpus=${*:-020}
 mkdir -p "$B"/{SOURCES,SPECS,BUILD,BUILDROOT,RPMS,SRPMS,logs}
@@ -22,6 +36,9 @@ ln -sfn "$RPMINT/patches" "$B/SOURCES/patches"
 # RPMint macros and our overrides into the private host rpm's macros.d (r < s).
 ln -sfn "$RPMINT/patches/rpm/rpm-macros.rpmint" "$RPM_CONFIGDIR/macros.d/macros.rpmint"
 ln -sfn "$REPO/build/macros.sparemint" "$RPM_CONFIGDIR/macros.d/macros.sparemint"
+# host tool paths for this machine; rpmuncompress reads these from macros.d
+# itself (it does not see --define)
+printf "%%__lzip %s\n" "$H/usr/bin/lzip" > "$RPM_CONFIGDIR/macros.d/macros.zz-host"
 spec=$RPMINT/www/rpm/SPECS/$name.spec
 [ -f "$REPO/specs/$name.spec" ] && spec=$REPO/specs/$name.spec
 # rpm 4.18 looks up Source/Patch files by basename only, so link the spec's

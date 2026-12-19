@@ -42,6 +42,10 @@ Vendor:         SpareMiNT \
 # Don't record the builder's machine name in public packages.
 %_buildhost               sparemint-build
 
+# Thorsten applied the RPMint patches with plain patch (fuzz 2) in his build
+# scripts; rpm 4.18 defaults to fuzz 0, which rejects some of them (cpio, file)
+%_default_patch_fuzz      2
+
 # CPUs that library packages are built for (68020-60, ColdFire/FireBee,
 # 68000). Same as RPMint's rpmint_cflags, but ALL_CPUS comes from
 # %spm_all_cpus, so a build can leave CPUs out.

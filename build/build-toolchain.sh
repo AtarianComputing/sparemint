@@ -20,6 +20,15 @@ clone() { [ -d "$SRC/$2" ] || git clone -q --depth 1 ${3:+-b $3} "https://github
 clone m68k-atari-mint-binutils-gdb binutils binutils-2_42-mintelf
 clone m68k-atari-mint-gcc gcc gcc-13-mintelf
 for r in mintlib fdlibm gemlib mintbin; do clone $r $r; done
+# mintlib fixes sent upstream (freemint/mintlib#96, #97, #98, #99) that SpareMiNT
+# packages need; skipped once mintlib contains them
+for p in "$(dirname "$0")"/../patches/mintlib/*.patch; do
+	if git -C "$SRC/mintlib" apply --check "$p" 2>/dev/null; then
+		git -C "$SRC/mintlib" apply "$p"
+	elif ! git -C "$SRC/mintlib" apply --reverse --check "$p" 2>/dev/null; then
+		echo "mintlib patch does not apply: $p" >&2; exit 1
+	fi
+done
 
 mkdir -p "$BLD/binutils" && cd "$BLD/binutils"
 "$SRC/binutils/configure" --target=$T --prefix="$PREFIX" --disable-nls --disable-werror \
@@ -30,7 +39,10 @@ mkdir -p "$BLD/mintbin" && cd "$BLD/mintbin"
 "$SRC/mintbin/configure" --target=$T --prefix="$PREFIX" --disable-nls
 make && make install
 
-# GCC: compiler first, libgcc after the mintlib headers, libstdc++ after mintlib
+# GCC: compiler first, libgcc after the mintlib headers, libstdc++ after mintlib.
+# (The official build, github.com/mikrosk/m68k-atari-mint-build, configures a
+# second, full GCC after mintlib instead; regenerating limits.h below gives the
+# same headers with one GCC build.)
 rm -rf "$BLD/gcc-cxx" && mkdir -p "$BLD/gcc-cxx" && cd "$BLD/gcc-cxx"
 "$SRC/gcc/configure" --target=$T --prefix="$PREFIX" --with-sysroot="$SYS" --enable-languages=c,c++ \
   --disable-nls --disable-libssp --disable-libgomp --disable-lto --disable-libquadmath \
@@ -39,6 +51,11 @@ make -j$J all-gcc && make install-gcc
 
 MLARGS="SHELL=/bin/bash CROSS_TOOL=$T WITH_V4E_LIB=yes WITH_DEBUG_LIB=no"
 make -C "$SRC/mintlib" $MLARGS -C include prefix="$SYS/usr" install
+# GCC made its limits.h before the mintlib headers existed, so it doesn't chain
+# to them (no PATH_MAX). Regenerate it the way fixincludes would have.
+GINC=$(dirname "$("$PREFIX/bin/$T-gcc" -print-libgcc-file-name)")/include
+cat "$SRC/gcc/gcc/limitx.h" "$SRC/gcc/gcc/glimits.h" "$SRC/gcc/gcc/limity.h" > "$GINC/limits.h"
+cp "$SRC/gcc/gcc/gsyslimits.h" "$GINC/syslimits.h"
 cd "$BLD/gcc-cxx" && make -j$J all-target-libgcc && make install-target-libgcc
 make -C "$SRC/mintlib" clean >/dev/null 2>&1 || true
 make -C "$SRC/mintlib" -j$J $MLARGS && make -C "$SRC/mintlib" $MLARGS prefix="$SYS/usr" install

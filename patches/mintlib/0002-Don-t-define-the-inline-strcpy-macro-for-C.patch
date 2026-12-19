@@ -1,0 +1,35 @@
+From bb586b425b81c3894d60a05fae511fb3f95adc9d Mon Sep 17 00:00:00 2001
+From: AtarianComputing <AtarianComputing@users.noreply.github.com>
+Date: Sat, 19 Dec 2026 13:17:29 +0200
+Subject: [PATCH] Don't define the inline strcpy() macro for C++
+
+The function-like strcpy macro breaks C++ code that calls ::strcpy(),
+because "::(" is not valid. ncurses 6.4 does this in c++/cursslk.cc:
+
+  error: expected id-expression before '(' token
+
+Keep the macro for C only. C++ code still gets __inline_strcpy() through
+the normal strcpy() declaration when the compiler chooses to inline it,
+or the library function otherwise.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ include/string.h | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/include/string.h b/include/string.h
+index 2bcb8b7..6f85c3f 100644
+--- a/include/string.h
++++ b/include/string.h
+@@ -415,7 +415,7 @@ extern __inline __attribute__((__gnu_inline__)) char *__inline_strcpy(char *dest
+ 	: "cc" AND_MEMORY);
+ 	return dest;
+ }
+-#ifdef __OPTIMIZE__
++#if defined(__OPTIMIZE__) && !defined(__cplusplus)
+ #define strcpy(dest, src) (__builtin_constant_p(src) && strlen(src) < 2 ? __builtin_strcpy(dest, src) : __inline_strcpy(dest, src))
+ #endif
+ 
+-- 
+2.43.0
+

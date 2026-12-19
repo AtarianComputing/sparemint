@@ -1,0 +1,48 @@
+From ade541038f9de1712f4a158ae2060f5027050f73 Mon Sep 17 00:00:00 2001
+From: AtarianComputing <AtarianComputing@users.noreply.github.com>
+Date: Sat, 19 Dec 2026 13:31:18 +0200
+Subject: [PATCH 2/2] Add _SC_NPROCESSORS_CONF and _SC_NPROCESSORS_ONLN to
+ sysconf()
+
+Programs ask sysconf() how many processors there are, for example
+libgcrypt's jitterentropy (jitterentropy-base-user.h), and fail to build
+when the constants are missing. Add them as 11 and 12, after the kernel's
+last Sysconf() value (10), and answer 1 when the kernel does not know
+them, as no Atari has more than one CPU running MiNT.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ include/bits/confname.h | 2 ++
+ posix/sysconf.c         | 3 +++
+ 2 files changed, 5 insertions(+)
+
+diff --git a/include/bits/confname.h b/include/bits/confname.h
+index 984024c..cf47f95 100644
+--- a/include/bits/confname.h
++++ b/include/bits/confname.h
+@@ -44,6 +44,8 @@
+ #define _SC_GETPW_R_SIZE_MAX	8 /* passwd buffer size */
+ #define _SC_GETGR_R_SIZE_MAX	9 /* group buffer size */
+ #define _SC_PHYS_PAGES	10	/* physical pages */
++#define _SC_NPROCESSORS_CONF	11 /* processors configured */
++#define _SC_NPROCESSORS_ONLN	12 /* processors online */
+ 
+ #if (defined __USE_POSIX2 || defined __USE_UNIX98 \
+      || defined __USE_FILE_OFFSET64 || defined __USE_LARGEFILE64 \
+diff --git a/posix/sysconf.c b/posix/sysconf.c
+index a1c8238..406610d 100644
+--- a/posix/sysconf.c
++++ b/posix/sysconf.c
+@@ -47,6 +47,9 @@ __sysconf (int var)
+ 		return CLOCKS_PER_SEC;
+ 	case _SC_PAGE_SIZE:
+ 		return getpagesize();
++	case _SC_NPROCESSORS_CONF:
++	case _SC_NPROCESSORS_ONLN:
++		return 1;
+ 	default:
+ 		return -1;
+ 	}
+-- 
+2.43.0
+

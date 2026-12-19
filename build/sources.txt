@@ -1,6 +1,15 @@
 # Download URLs for sources whose spec URL no longer works, or whose spec
 # gives only a file name. Format: FILENAME URL
+# (beecrypt: rpm reads the compression from the content, so .tar.gz is fine)
 bzip2-1.0.8.tar.gz https://sourceware.org/pub/bzip2/bzip2-1.0.8.tar.gz
 expat-2.2.4.tar.bz2 https://github.com/libexpat/libexpat/releases/download/R_2_2_4/expat-2.2.4.tar.bz2
 popt-1.16.tar.gz http://ftp.rpm.org/popt/releases/historical/popt-1.16.tar.gz
 sqlite3-3.44.2.tar.gz https://github.com/sqlite/sqlite/archive/refs/tags/version-3.44.2.tar.gz
+libgpg-error-1.46.tar.bz2 https://gnupg.org/ftp/gcrypt/libgpg-error/libgpg-error-1.46.tar.bz2
+beecrypt-4.1.2.tar.bz2 https://downloads.sourceforge.net/project/beecrypt/beecrypt/4.1.2/beecrypt-4.1.2.tar.gz
+libpsl-0.21.2.tar.lz https://github.com/rockdaboot/libpsl/releases/download/0.21.2/libpsl-0.21.2.tar.lz
+c-ares-1.7.5.tar.gz https://snapshot.debian.org/archive/debian/20111201T000000Z/pool/main/c/c-ares/c-ares_1.7.5.orig.tar.gz
+libarchive-3.3.2.tar.gz https://libarchive.org/downloads/libarchive-3.3.2.tar.gz
+file-5.45.tar.gz https://astron.com/pub/file/file-5.45.tar.gz
+unzip60.tgz https://downloads.sourceforge.net/project/infozip/UnZip%206.x%20%28latest%29/UnZip%206.0/unzip60.tar.gz
+zip30.tgz https://downloads.sourceforge.net/project/infozip/Zip%203.x%20%28latest%29/3.0/zip30.tar.gz

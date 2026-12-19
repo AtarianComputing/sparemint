@@ -1,0 +1,38 @@
+From aa304dab4d397e296711f18aa820746a6d0ef53c Mon Sep 17 00:00:00 2001
+From: AtarianComputing <AtarianComputing@users.noreply.github.com>
+Date: Sat, 19 Dec 2026 13:31:02 +0200
+Subject: [PATCH 1/2] Match the kernel's numbers for _SC_PHYS_PAGES and
+ _SC_AVPHYS_PAGES
+
+FreeMiNT's Sysconf() answers 7 with the available (free) physical pages
+and 10 with the total physical pages (freemint 73aa753a, which fixed the
+two being swapped in ea227c8). mintlib still defined _SC_PHYS_PAGES as 7,
+so sysconf(_SC_PHYS_PAGES) returned the free memory instead of the total,
+and _SC_AVPHYS_PAGES was not defined at all.
+
+Define _SC_AVPHYS_PAGES as 7 and _SC_PHYS_PAGES as 10, as the kernel does.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ include/bits/confname.h | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/include/bits/confname.h b/include/bits/confname.h
+index 062caf7..984024c 100644
+--- a/include/bits/confname.h
++++ b/include/bits/confname.h
+@@ -40,9 +40,10 @@
+ #define _SC_CLK_TCK	5	/* clock ticks */
+ #define _SC_PAGE_SIZE	6	/* pagesize */
+ #define _SC_PAGESIZE	_SC_PAGE_SIZE	
+-#define _SC_PHYS_PAGES	7	/* physical pages */
++#define _SC_AVPHYS_PAGES	7	/* available physical pages */
+ #define _SC_GETPW_R_SIZE_MAX	8 /* passwd buffer size */
+ #define _SC_GETGR_R_SIZE_MAX	9 /* group buffer size */
++#define _SC_PHYS_PAGES	10	/* physical pages */
+ 
+ #if (defined __USE_POSIX2 || defined __USE_UNIX98 \
+      || defined __USE_FILE_OFFSET64 || defined __USE_LARGEFILE64 \
+-- 
+2.43.0
+
