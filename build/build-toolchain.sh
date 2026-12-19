@@ -22,7 +22,8 @@ clone m68k-atari-mint-gcc gcc gcc-13-mintelf
 for r in mintlib fdlibm gemlib mintbin; do clone $r $r; done
 # mintlib fixes sent upstream (freemint/mintlib#96, #97, #98, #99) that SpareMiNT
 # packages need; skipped once mintlib contains them
-for p in "$(dirname "$0")"/../patches/mintlib/*.patch; do
+REPO=$(cd "$(dirname "$0")/.." && pwd)
+for p in "$REPO"/patches/mintlib/*.patch; do
 	if git -C "$SRC/mintlib" apply --check "$p" 2>/dev/null; then
 		git -C "$SRC/mintlib" apply "$p"
 	elif ! git -C "$SRC/mintlib" apply --reverse --check "$p" 2>/dev/null; then
