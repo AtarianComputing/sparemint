@@ -33,14 +33,17 @@ for f in $(rpmspec -P --define "buildtype 020" --define "_topdir $B" "$spec" 2>/
 	else src=$(find "$RPMINT/patches" -name "$base" | head -1); fi
 	[ -n "$src" ] && ln -sfn "$src" "$B/SOURCES/$base"
 done
-# Download missing http(s)/ftp sources into SOURCES.
+# Download missing sources into SOURCES: sources.txt first (dead or missing
+# URLs), else the spec's URL (ftp.gnu.org over https).
 for u in $(rpmspec -P --define "buildtype 020" --define "_topdir $B" "$spec" 2>/dev/null |
-		sed -n 's/^Source[0-9]*:[[:space:]]*\(\(https\?\|ftp\):\/\/[^[:space:]]*\).*/\1/p'); do
+		sed -n 's/^Source[0-9]*:[[:space:]]*\([^[:space:]]*\).*/\1/p'); do
 	f=${u##*/}
-	[ -f "$B/SOURCES/$f" ] && continue
+	[ -e "$B/SOURCES/$f" ] && continue
 	alt=$(awk -v f="$f" '$1 == f { print $2 }' "$REPO/build/sources.txt")
-	curl -fsSL --retry 2 -o "$B/SOURCES/$f" "${alt:-$u}" ||
-		{ rm -f "$B/SOURCES/$f"; echo "download failed: $f (${alt:-$u}); add it to sources.txt"; exit 1; }
+	case $u in *://*) ;; *) [ -n "$alt" ] || continue;; esac
+	url=${alt:-$u}; url=${url/#ftp:\/\/ftp.gnu.org/https://ftp.gnu.org}
+	curl -fsSL --retry 2 --connect-timeout 30 -o "$B/SOURCES/$f" "$url" ||
+		{ rm -f "$B/SOURCES/$f"; echo "download failed: $f ($url); add it to build/sources.txt"; exit 1; }
 done
 for cpu in $cpus; do
 	if [ "$cpu" = cross ]; then

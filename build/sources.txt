@@ -1,2 +1,6 @@
-# Replacement download URLs for sources whose spec URL no longer works.
-# Format: FILENAME URL
+# Download URLs for sources whose spec URL no longer works, or whose spec
+# gives only a file name. Format: FILENAME URL
+bzip2-1.0.8.tar.gz https://sourceware.org/pub/bzip2/bzip2-1.0.8.tar.gz
+expat-2.2.4.tar.bz2 https://github.com/libexpat/libexpat/releases/download/R_2_2_4/expat-2.2.4.tar.bz2
+popt-1.16.tar.gz http://ftp.rpm.org/popt/releases/historical/popt-1.16.tar.gz
+sqlite3-3.44.2.tar.gz https://github.com/sqlite/sqlite/archive/refs/tags/version-3.44.2.tar.gz
