@@ -4,6 +4,8 @@
   rpmtool.py info  PKG.rpm...          name, version, arch/os, rpm version, payload, requires
   rpmtool.py files PKG.rpm             file list (from the header)
   rpmtool.py deps  PKG.rpm...          requirements the given set does not provide
+  rpmtool.py repack PKG.rpm... DIR     recompress payloads with gzip -9 into DIR
+                                       (low memory to install; drops GPG signature)
   rpmtool.py x     PKG.rpm DESTDIR     unpack the payload into DESTDIR (needs zstd/xz/gzip
                                        on PATH or in $RPMTOOL_BIN; cpio newc parsed here)
 
@@ -116,6 +118,88 @@ def unpack(data, dest):
         os.chmod(d, (m & 0o7777) | 0o700)
 
 
+def _entries(b, off):
+    """Raw header at off: list of [tag, type, count, databytes] in index
+    order, and the header's end offset."""
+    n, size = struct.unpack('>II', b[off + 8:off + 16])
+    data = off + 16 + 16 * n
+    ents = []
+    for i in range(n):
+        tag, typ, o, c = struct.unpack('>IIII', b[off + 16 + 16 * i:off + 32 + 16 * i])
+        p = data + o
+        if typ == 6:
+            q = b.index(b'\0', p) + 1
+        elif typ in (8, 9):
+            q = p
+            for _ in range(c):
+                q = b.index(b'\0', q) + 1
+        else:
+            q = p + c * {0: 0, 1: 1, 2: 1, 3: 2, 4: 4, 5: 8, 7: 1}[typ]
+        ents.append([tag, typ, c, o, b[p:q]])
+    return ents, data + size
+
+
+def _build(ents, region):
+    """Header bytes from entries. Data is laid out in the original order
+    (by offset) with type alignment; the region trailer (the region tag's
+    data) is regenerated, so it must stay the last item in the data."""
+    order = sorted(range(len(ents)), key=lambda i: ents[i][3])
+    n = len(ents)
+    data, offs = b'', {}
+    for i in order:
+        tag, typ, c, _, d = ents[i]
+        if tag == region:
+            d = struct.pack('>IIiI', region, 7, -16 * n, 16)
+        al = {3: 2, 4: 4, 5: 8}.get(typ, 1)
+        data += b'\0' * (-len(data) % al)
+        offs[i] = len(data)
+        data += d
+    idx = b''.join(struct.pack('>IIII', e[0], e[1], offs[i], e[2]) for i, e in enumerate(ents))
+    return b'\x8e\xad\xe8\x01\0\0\0\0' + struct.pack('>II', n, len(data)) + idx + data
+
+
+def repack(src, dst):
+    """Recompress a package's payload with gzip -9 (unpacking needs ~32 KB
+    instead of xz -9's 65 MB). The payload's contents are unchanged. The
+    header changes in PAYLOADCOMPRESSOR and PAYLOADDIGEST only; the signature
+    header is rebuilt with new checksums and without the old GPG signature
+    (it covered the old header)."""
+    import hashlib
+    b = open(src, 'rb').read()
+    sig, end = _entries(b, 96)
+    hoff = (end + 7) & ~7
+    hdr, pend = _entries(b, hoff)
+    h, _ = parse(src)
+    raw = decompress(b[pend:], h.get('PAYLOADCOMPRESSOR'))
+    gz = subprocess.run(['gzip', '-9', '-n', '-c'], input=raw, stdout=subprocess.PIPE,
+                        check=True).stdout
+    for e in hdr:
+        if e[0] == 1125:                                   # PAYLOADCOMPRESSOR
+            e[4] = b'gzip\0'
+        elif e[0] == 1126:                                 # PAYLOADFLAGS
+            e[4] = b'9\0'
+        elif e[0] == 5092:                                 # PAYLOADDIGEST (sha256)
+            e[4] = hashlib.sha256(gz).hexdigest().encode() + b'\0'
+    hb = _build(hdr, 63)
+    keep = {62: None, 1007: None}                          # region, PAYLOADSIZE
+    for e in sig:
+        if e[0] in keep:
+            keep[e[0]] = e
+    new = [keep[62],
+           [269, 6, 1, 1, hashlib.sha1(hb).hexdigest().encode() + b'\0'],
+           [273, 6, 1, 2, hashlib.sha256(hb).hexdigest().encode() + b'\0'],
+           [1000, 4, 1, 3, struct.pack('>I', len(hb) + len(gz))],
+           [1004, 7, 16, 4, hashlib.md5(hb + gz).digest()]]
+    if keep[1007]:
+        new.append(keep[1007][:3] + [5] + keep[1007][4:])
+    new[0] = new[0][:3] + [99] + new[0][4:]                # trailer goes last
+    sb = _build(new, 62)
+    sb += b'\0' * (-len(sb) % 8)
+    with open(dst, 'wb') as fh:
+        fh.write(b[:96] + sb + hb + gz)
+    return len(b), 96 + len(sb) + len(hb) + len(gz)
+
+
 def main(argv):
     if len(argv) < 3:
         sys.exit(__doc__)
@@ -151,6 +235,11 @@ def main(argv):
             missing.setdefault(n, set()).add(who)
         for n in sorted(missing):
             print('%-40s needed by %s' % (n, ' '.join(sorted(missing[n]))))
+    elif cmd == 'repack':
+        for path in argv[2:-1]:
+            dst = os.path.join(argv[-1], os.path.basename(path))
+            a, z = repack(path, dst)
+            print("%s: %d -> %d bytes (gzip -9)" % (dst, a, z))
     elif cmd == 'x':
         h, pl = parse(argv[2])
         unpack(decompress(pl, h.get('PAYLOADCOMPRESSOR')), argv[3])
