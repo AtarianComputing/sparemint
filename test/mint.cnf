@@ -1,0 +1,20 @@
+# SpareMiNT rpm 4 test machine (scripts/spm-machine.sh)
+# C: is the FAT boot partition (TOS boots from it); D: is the ext2 root
+# partition, mapped to the usual Unix paths.
+sln d:/bin  u:/bin
+sln d:/sbin u:/sbin
+sln d:/usr  u:/usr
+sln d:/etc  u:/etc
+sln d:/var  u:/var
+sln d:/tmp  u:/tmp
+sln d:/root u:/root
+sln d:/mnt  u:/mnt
+sln d:/home u:/home
+sln d:/opt  u:/opt
+setenv PATH /bin:/usr/bin:/sbin:/usr/sbin
+setenv TMPDIR /tmp
+setenv HOME /root
+setenv LOGNAME root
+setenv USER root
+setenv SHELL /bin/bash
+exec u:/bin/bash u:/h/spmtest.sh

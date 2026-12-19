@@ -1,0 +1,63 @@
+# SpareMiNT 2 build macros, loaded after Thorsten Otto's rpm-macros.rpmint
+# (th-otto/rpmint, patches/rpm/). Only the differences live here.
+
+%_rpmint_vendor           SpareMiNT
+%_rpmint_target           m68k-atari-mintelf
+%packager                 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+%_build_pkgcheck          %{nil}
+%_build_pkgcheck_srpm     %{nil}
+
+# Payload compression. Thorsten used xz -9, which needs ~65 MB RAM to unpack:
+# too much for most Ataris. gzip needs only ~64 KB and every rpm can read it.
+%spm_payload              w9.gzdio
+
+# Same as rpmint_header, but with the SpareMiNT vendor and payload.
+%rpmint_header \
+%define _os mint \
+ \
+Vendor:         SpareMiNT \
+%define __spec_install_pre %{___build_pre}; %{__mkdir_p} "%{buildroot}"\
+%global _docdir_fmt %%{?pkgname}%%{?!pkgname:%%name}\
+%global _licensedir %{_isysroot}%{_rpmint_target_prefix}/share/licenses\
+%global __gobjectintrospection_provides %{nil}\
+%global __gobjectintrospection_requires %{nil}\
+%global _source_payload	%{spm_payload}\
+%global _binary_payload	%{spm_payload}\
+%nil
+
+# Host-side packaging steps that make no sense for m68k binaries.
+%__strip                  /bin/true
+%__objdump                /bin/true
+%debug_package            %{nil}
+%__brp_strip              %{nil}
+%__brp_strip_static_archive %{nil}
+%__brp_strip_comment_note %{nil}
+%__brp_check_rpaths       %{nil}
+%__brp_mangle_shebangs    %{nil}
+%_build_id_links          none
+
+# Thorsten's specs use bash syntax in scriptlets.
+%_buildshell              /bin/bash
+
+# Don't record the builder's machine name in public packages.
+%_buildhost               sparemint-build
+
+# CPUs that library packages are built for. Same as RPMint's rpmint_cflags,
+# but ALL_CPUS comes from %spm_all_cpus. Our toolchain has no ColdFire mintlib
+# yet, so v4e (FireBee) is left out for now.
+%spm_all_cpus             020 000
+%rpmint_cflags() \
+TARGET=%{_rpmint_target} \
+ar="%{_rpmint_target_ar}" \
+ranlib="%{_rpmint_target_ranlib}" \
+strip="%{_rpmint_target_strip}" \
+LN_S="ln -s" \
+ELF_CFLAGS="%{expr: "%{_rpmint_target}" == "m68k-atari-mintelf" ? "-ffunction-sections -fdata-sections" : ""}" \
+COMMON_CFLAGS="-O2 -fomit-frame-pointer -fno-strict-aliasing $LTO_CFLAGS ${CFLAGS_AMIGAOS} ${ELF_CFLAGS}" \
+ALL_CPUS="%{spm_all_cpus}" \
+CPU_CFLAGS_000=-m68000    ; CPU_LIBDIR_000=           ; CPU_LIBEXECDIR_000=/m68000 \
+CPU_CFLAGS_020=-m68020-60 ; CPU_LIBDIR_020=/m68020-60 ; CPU_LIBEXECDIR_020=/m68020-60 \
+CPU_CFLAGS_v4e=-mcpu=5475 ; CPU_LIBDIR_v4e=/m5475     ; CPU_LIBEXECDIR_v4e=/m5475 \
+export PKG_CONFIG_LIBDIR="%{_rpmint_cross_pkgconfigdir}" \
+export PKG_CONFIG_PATH="$PKG_CONFIG_LIBDIR" \
+%nil

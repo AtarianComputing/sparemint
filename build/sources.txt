@@ -1,0 +1,2 @@
+# Replacement download URLs for sources whose spec URL no longer works.
+# Format: FILENAME URL
