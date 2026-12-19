@@ -3,8 +3,11 @@
 SpareMiNT is the RPM-based software distribution for
 [FreeMiNT](https://github.com/freemint/freemint) on Atari computers.
 SpareMiNT 2 brings it up to date: current packages built with GCC 13,
-rpm 4, a package repository on the web, and (in a separate project) a new
-installer and online updater.
+rpm 4, a package repository on the web, and (in a separate project,
+[EasyMiNT 2](https://github.com/AtarianComputing/easymint)) a new installer
+and online updater. As piku proposed for RPMint, the distribution covers only
+what lives on the ext2 partition; the kernel, XaAES and the installer are not
+packages here.
 
 > **SpareMiNT 2 is at an early stage.** The base set of 50 packages builds,
 > and installs with dependency checks on a 64 MB machine in ARAnyM. It has
@@ -13,9 +16,13 @@ installer and online updater.
 ## Why SpareMiNT 2
 
 The original SpareMiNT (rpm 3, about 400 packages) was last updated in 2013.
-Thorsten Otto later converted many of its spec files to rpm 4 and built new
-packages ([th-otto/rpmint](https://github.com/th-otto/rpmint)), but those
-packages are hard to install on a real Atari. Testing in ARAnyM showed why:
+In 2018 piku announced RPMint, a continuation of SpareMiNT under a new name
+([announcement](https://www.atari-source.org/blog/announcing-rpmint/)), with
+the same packages built for 68000, 68020-60 and ColdFire, automatic rebuilds
+and a GEM/CLI updater. Under the RPMint name, Thorsten Otto converted many of
+SpareMiNT's spec files to rpm 4 and built new packages
+([th-otto/rpmint](https://github.com/th-otto/rpmint)). Those packages are
+hard to install on a real Atari. Testing in ARAnyM showed why:
 
 1. **rpm doesn't know the CPU.** rpm 4.15 on MiNT decides the machine is plain
    `m68k` and refuses `m68020` packages ("intended for a different
@@ -37,8 +44,8 @@ More detail: [docs/findings.md](docs/findings.md).
 
 | Folder | Contents |
 | --- | --- |
-| `specs/` | SpareMiNT's own spec files, and corrected or newer copies of rpmint specs |
-| `patches/` | Patches newer than rpmint's, from Thorsten Otto's crossmint downloads |
+| `specs/` | SpareMiNT's own spec files, and corrected or newer copies of RPMint specs |
+| `patches/` | Patches newer than RPMint's, from Thorsten Otto's crossmint downloads |
 | `build/` | Build scripts, build macros, replacement source URLs |
 | `rpm-config/` | rpm configuration for the Atari (platform m68020) |
 | `test/` | ARAnyM test machine: boots FreeMiNT and installs packages with rpm |
@@ -48,7 +55,7 @@ More detail: [docs/findings.md](docs/findings.md).
 ## Package versions
 
 The baseline is the newest version Thorsten Otto or Vincent Rivière
-published for each package: usually the rpmint spec, sometimes a newer build
+published for each package: usually the RPMint spec, sometimes a newer build
 from Thorsten's crossmint downloads (coreutils 9.7, libiconv 1.18, zlib
 1.3.1). Updates to current upstream versions come once the base system is
 solid, starting with the network and security libraries.
@@ -83,7 +90,7 @@ until SpareMiNT builds its own.
 ## Building packages
 
 Packages are cross-compiled on Linux (tested on Ubuntu 24.04 under WSL) from
-the spec files in [th-otto/rpmint](https://github.com/th-otto/rpmint); a spec
+the RPMint spec files ([th-otto/rpmint](https://github.com/th-otto/rpmint)); a spec
 of the same name in `specs/` takes precedence.
 
 You need:
@@ -92,7 +99,7 @@ You need:
   built by `build/build-toolchain.sh` from the FreeMiNT GitHub sources
 - rpm 4.18 (`rpmbuild`); `build/spm-rpmbuild.sh` uses Ubuntu's packages
   unpacked into `$WORK/hosttools/root`, so no root access is needed
-- a clone of th-otto/rpmint in `$WORK/src/rpmint`
+- a clone of RPMint (th-otto/rpmint) in `$WORK/src/rpmint`
 
 ```
 WORK=~/atari-work build/spm-rpmbuild.sh tree          # one package, 68020
@@ -101,7 +108,7 @@ WORK=~/atari-work build/spm-buildall.sh               # the whole base set
 ```
 
 Results go to `$WORK/spm-build/RPMS/`. `build/macros.sparemint` holds the
-differences from rpmint's macros: gzip payload, vendor, and which CPUs
+differences from RPMint's macros: gzip payload, vendor, and which CPUs
 libraries are built for (68020-60, ColdFire and 68000).
 
 ## Test machine
@@ -126,16 +133,20 @@ It needs ARAnyM, EmuTOS, a FreeMiNT 1.19 kernel and sys-root in
 
 - The original SpareMiNT maintainers and packagers, who built the
   distribution this continues.
-- **Thorsten Otto** (died 2026), whose rpmint spec files, patches and rpm 4
+- **Thorsten Otto** (died 2026), whose RPMint spec files, patches and rpm 4
   port SpareMiNT 2 is built on.
-- **piku** and the atari-forum RPMiNT thread, for keeping the effort alive.
+- **Vincent Rivière**, for the m68k-atari-mint cross tools (GCC, binutils
+  and their MiNT ports) that the SpareMiNT toolchain is built from.
+- **piku**, who announced RPMint in 2018 and planned much of what SpareMiNT 2
+  does (current packages for every CPU, a package site, an online updater),
+  and the atari-forum RPMint thread, for keeping the effort alive.
 - **stormy**, for the idea of an online updater.
 
 ## Licence
 
 SpareMiNT's own files (build scripts, macros, tools, test machine, and specs
 written for SpareMiNT) are released under the GNU General Public License
-version 3; see [LICENSE](LICENSE). Spec files and patches from th-otto/rpmint
+version 3; see [LICENSE](LICENSE). Spec files and patches from RPMint (th-otto/rpmint)
 come from a repository without a licence file and are used here with credit,
 as is usual for distribution packaging. Each package keeps the licence of the
 software it contains.
