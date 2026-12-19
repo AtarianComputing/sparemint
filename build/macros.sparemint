@@ -42,10 +42,10 @@ Vendor:         SpareMiNT \
 # Don't record the builder's machine name in public packages.
 %_buildhost               sparemint-build
 
-# CPUs that library packages are built for. Same as RPMint's rpmint_cflags,
-# but ALL_CPUS comes from %spm_all_cpus. Our toolchain has no ColdFire mintlib
-# yet, so v4e (FireBee) is left out for now.
-%spm_all_cpus             020 000
+# CPUs that library packages are built for (68020-60, ColdFire/FireBee,
+# 68000). Same as RPMint's rpmint_cflags, but ALL_CPUS comes from
+# %spm_all_cpus, so a build can leave CPUs out.
+%spm_all_cpus             020 v4e 000
 %rpmint_cflags() \
 TARGET=%{_rpmint_target} \
 ar="%{_rpmint_target_ar}" \

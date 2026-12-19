@@ -74,8 +74,7 @@ WORK=~/atari-work build/spm-buildall.sh               # the whole base set
 
 Results go to `$WORK/spm-build/RPMS/`. `build/macros.sparemint` holds the
 differences from rpmint's macros: gzip payload, vendor, and which CPUs
-libraries are built for (68000 and 68020-60 for now; ColdFire needs a
-ColdFire mintlib first).
+libraries are built for (68020-60, ColdFire and 68000).
 
 ## Test machine
 
