@@ -1,0 +1,43 @@
+--- a/misc.c	2026-11-05 01:57:26.000000000 +0200
++++ b/misc.c	2026-12-19 18:31:56.139665035 +0200
+@@ -3189,7 +3189,7 @@
+  out:
+ 	free(nl[0].n_name);
+ 	return ret;
+-#else /* HAVE_NLIST */
++#elif defined(HAVE_MMAP)
+ 	int fd, ret = -1;
+ 	struct stat st;
+ 	void *m = NULL;
+@@ -3231,6 +3231,10 @@
+ 		munmap(m, sz);
+ 	close(fd);
+ 	return ret;
++#else /* !HAVE_NLIST && !HAVE_MMAP */
++	/* no way to look inside the library (FreeMiNT has no mmap) */
++	error_f("cannot check %s for symbol %s", path, s);
++	return -1;
+ #endif /* HAVE_NLIST */
+ }
+ 
+--- a/openbsd-compat/bsd-statvfs.h	2026-11-05 01:57:26.000000000 +0200
++++ b/openbsd-compat/bsd-statvfs.h	2026-12-19 18:33:11.789664160 +0200
+@@ -44,6 +44,10 @@
+ #define ST_NOSUID	2
+ #endif
+ 
++#ifdef HAVE_SYS_STATVFS_H
++/* the system has struct statvfs, but not both functions (FreeMiNT) */
++#include <sys/statvfs.h>
++#else
+ 	/* as defined in IEEE Std 1003.1, 2004 Edition */
+ struct statvfs {
+ 	unsigned long f_bsize;	/* File system block size. */
+@@ -61,6 +65,7 @@
+ 	unsigned long f_flag;	/* BBit mask of f_flag values. */
+ 	unsigned long f_namemax;/*  Maximum filename length. */
+ };
++#endif /* !HAVE_SYS_STATVFS_H */
+ #endif
+ 
+ #ifndef HAVE_STATVFS

@@ -30,6 +30,12 @@ With these, `rpm --showrc` reports install arch m68020 and compatible archs
 The xz packages install with 256 MB. gzip makes packages slightly larger
 (tree: 119 KB instead of 111 KB) and works on any machine.
 
+Measured on a 44 MB test machine (14 MB ST RAM, 30 MB Fast RAM, console
+only): 42.3 MB free after boot; installing all 62 packages one per rpm run,
+free memory never fell below 31.7 MB, and the dependency check of the whole
+set (`rpm -ivh --test`, the largest transaction) below 31.3 MB. rpm needs at
+most about 11 MB.
+
 ## Transactions
 
 At 256 MB, one `rpm -i` of 26 packages grew until rpm failed with
@@ -65,3 +71,21 @@ them. Drive C: stays FAT, because TOS can't boot from ext2.
   them flat into `SOURCES`.
 - Some rpmint specs are older than their patches (zlib: spec 1.3, patches for
   1.3.1). Corrected copies live in `specs/`.
+
+## OpenSSH
+
+- No `mmap`: `lib_contains_symbol()` in `misc.c` can't check libraries, and
+  reports that (`patches/openssh/`).
+- mintlib has `sys/statvfs.h`; OpenSSH's compat header must not redefine it.
+- mintlib's `st_mtim` holds only nanoseconds: configure with
+  `ac_cv_member_struct_stat_st_mtim=no`.
+- MiNT sockets can't pass file descriptors (SCM_RIGHTS), so the privileged
+  monitor can't hand a pty to the session: `-DDISABLE_FD_PASSING` lets the
+  session open it itself, as on Cygwin. Without it, `ssh -t` logins close at
+  once (`mm_pty_allocate: receive fds failed`).
+- sshd logs `setsid: Bad file descriptor` for each connection: mintlib's
+  `setsid()` gives up when `/dev/tty` can't be opened, before calling
+  `Psetpgrp`. Logins work regardless.
+- Open: `scp` sometimes fails with `Connection closed`. The ssh process scp
+  starts dies with a memory violation (a write to 0x3100003C in `memset`)
+  right after authentication. ssh, sftp and pty logins work.

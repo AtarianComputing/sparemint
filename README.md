@@ -4,14 +4,17 @@ SpareMiNT is the RPM-based software distribution for
 [FreeMiNT](https://github.com/freemint/freemint) on Atari computers.
 SpareMiNT 2 brings it up to date: current packages built with GCC 13,
 rpm 4, a package repository on the web, and (in a separate project,
-[EasyMiNT 2](https://github.com/AtarianComputing/easymint)) a new installer
-and online updater. As piku proposed for RPMint, the distribution covers only
+[EasyMiNT 2](https://github.com/AtarianComputing/easymint), planned, not started
+yet) a new installer and online updater. As piku proposed for RPMint, the distribution covers only
 what lives on the ext2 partition; the kernel, XaAES and the installer are not
 packages here.
 
-> **SpareMiNT 2 is at an early stage.** The base set of 50 packages builds,
-> and installs with dependency checks on a 64 MB machine in ARAnyM. It has
-> not been tested on real hardware yet. Follow the progress here.
+> **SpareMiNT 2 is at an early stage.** 62 packages (the base set plus a
+> network set with OpenSSH) build and install with dependency checks in
+> ARAnyM. ssh, sftp and pty logins work; scp sometimes fails
+> ([findings](docs/findings.md#openssh)). Installing them one at a time, rpm needs at most about 11 MB of
+> free RAM; the test machine had 44 MB. There is no installer yet, and
+> nothing has been tested on real hardware. Follow the progress here.
 
 ## Why SpareMiNT 2
 
@@ -34,7 +37,7 @@ hard to install on a real Atari. Testing in ARAnyM showed why:
    gzip, which unpacks in a few kilobytes.
 3. **Large transactions run out of memory.** Installing many packages in one
    `rpm -i` grows until rpm can't start the install scripts. Installing one
-   package per rpm run works; the updater will do that.
+   package per rpm run works; the planned updater will do that.
 4. **Missing pieces.** `install-info`, `pkg-config` and a package owning the
    base folders were never packaged. SpareMiNT 2 adds them.
 
@@ -68,7 +71,7 @@ More detail: [docs/findings.md](docs/findings.md).
   `m68020-60/` and `m5475/` beside them. Thorsten argued for it in 2023 and
   piku accepted it.
 - **Only the ext2 partition** is packaged, as piku planned in 2018; the
-  kernel, XaAES and the installer belong to EasyMiNT 2.
+  kernel, XaAES and the installer belong to the planned EasyMiNT 2.
 - **Exact build dependencies,** so that a fix in a library can rebuild
   everything that links it statically (piku). The CI builds everything from
   scratch, so a missing dependency fails the build.
@@ -79,7 +82,7 @@ More detail: [docs/findings.md](docs/findings.md).
   rpm 4 is heavier than rpm 3 (paulwratt).
 - **What users need comes first:** stormy's 2023 list (an installer that
   detects the CPU, AES and desktop choice, driver and network setup, a
-  simple updater) is EasyMiNT 2's plan.
+  simple updater) is the plan for EasyMiNT 2.
 - **Known limits are accepted:** MiNT has no shared libraries, so Python and
   Perl modules that load compiled code at run time can't work (Thorsten).
   Cross-development setups for programmers, such as mikro's Docker idea, are
@@ -128,7 +131,7 @@ The build fails if a requirement is not provided within the repository.
 
 Packages are not signed yet: check downloads against the SHA256 sums.
 perl, rpm and timezone are Thorsten Otto's packages
-(`build/thirdparty.txt`), recompressed with gzip so they install in 64 MB,
+(`build/thirdparty.txt`), recompressed with gzip so they install with little free RAM,
 until SpareMiNT builds its own.
 
 `build/spm-repo.sh SITE` assembles the repository locally.

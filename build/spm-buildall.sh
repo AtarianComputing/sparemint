@@ -1,5 +1,5 @@
 #!/bin/bash
-# Build the SpareMiNT 2 base set in dependency order. Libraries (specs that
+# Build the SpareMiNT 2 base and network sets in dependency order. Libraries (specs that
 # loop over ALL_CPUS) are built as cross packages first, so later packages
 # can link against them. Usage: WORK=~/atari-work spm-buildall.sh [NAME...]
 : "${WORK:?set WORK}"
@@ -12,10 +12,12 @@ gmp mpfr libgpg-error libgcrypt libbeecrypt db libunistring libxml2 libidn2 libp
 openssl c-ares nghttp2 libssh2 libmetalink libarchive curl wget
 bash coreutils sed grep gawk findutils gzip tar cpio patch make file
 unzip zip pkgconf info tree"
+# network set: user tables, TLS root certificates, FTP client, SSH
+NET="setup ca-certificates tnftp openssh"
 # Not built yet; Thorsten Otto's packages are used for now:
 #   timezone (no spec in rpmint), perl (needs his perl-cross-mint.tar.gz, which
 #   was never published), rpm (needs perl).
-list=${*:-$BASE}
+list=${*:-$BASE $NET}
 ok=""; bad=""
 for n in $list; do
 	spec=$RPMINT/www/rpm/SPECS/$n.spec

@@ -58,6 +58,10 @@ chmod 1777 "$A/root/tmp" "$A/root/var/tmp"
 cp "$OLD/mintara.prg" "$A/"
 rm -rf "$M/sys-root" && cp -r "$OLD/drive_c/mint/1-19-cur/sys-root" "$M/"
 cp "$FM/sys/xfs/ext2fs/.compile_02060/ext2.xfs" "$M/"
+# TCP/IP stack (loopback only: the ssh test talks to itself). Build it with
+# make -C $FM/sys/sockets CROSSPREFIX=m68k-atari-mintelf- 02060
+I4=$FM/sys/sockets/.compile_02060/inet4.xdd
+if [ -f "$I4" ]; then cp "$I4" "$M/"; else echo "note: no $I4, no networking"; fi
 cp "$REPO/test/mint.cnf" "$M/mint.cnf"
 cp "$REPO/test/spmtest.sh" "$A/drive_c/spmtest.sh"
 

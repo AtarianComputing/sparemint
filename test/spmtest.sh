@@ -45,5 +45,33 @@ echo "1 2 3" | gawk '{print $1+$2+$3}'
 file /bin/bash
 printf 'ab\n' > /tmp/t.txt && (cd /tmp && zip -q t.zip t.txt && unzip -l t.zip | tail -1)
 cat /kern/meminfo | head -2
+echo "== network set"
+printf '%-22s ' "tnftp:"; tnftp -? 2>&1 | head -1
+printf '%-22s ' "CA bundle:"; grep -c "BEGIN CERTIFICATE" /etc/ssl/cert.pem
+openssl verify -CAfile /etc/ssl/cert.pem /etc/ssl/cert.pem 2>&1 | tail -1
+printf '%-22s ' "ssh -V:"; ssh -V 2>&1
+ls -l /etc/ssh/ssh_host_ed25519_key.pub /var/empty -d
+echo "== sshd over loopback"
+# rpm owns /var/empty; /root and its .ssh are made here, so chown them for
+# sshd's StrictModes check
+chown root:root /root
+mkdir -p /root/.ssh && chmod 700 /root/.ssh
+SECONDS=0
+ssh-keygen -q -t ed25519 -N '' -f /root/.ssh/id_ed25519
+echo "client key: ${SECONDS}s"
+cp /root/.ssh/id_ed25519.pub /root/.ssh/authorized_keys
+chmod 600 /root/.ssh/authorized_keys
+/usr/sbin/sshd -E /tmp/sshd.log; echo "sshd rc=$?"
+sleep 3
+SO="-o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=60"
+SECONDS=0
+ssh $SO root@127.0.0.1 'echo SSH-OK; id; echo $SSH_CONNECTION'; echo "ssh rc=$? (${SECONDS}s)"
+SECONDS=0
+scp -q $SO /bin/bash root@127.0.0.1:/tmp/bash.copy && [ "$(md5sum < /bin/bash)" = "$(md5sum < /tmp/bash.copy)" ] && echo "scp OK (${SECONDS}s, $(wc -c < /bin/bash) bytes)"
+printf 'cd /tmp\nput /etc/ssl/cert.pem cert.copy\nls -l cert.copy\n' | sftp -q $SO -b - root@127.0.0.1 && [ "$(md5sum < /etc/ssl/cert.pem)" = "$(md5sum < /tmp/cert.copy)" ] && echo "sftp OK"
+echo "-- sshd.log"; cat /tmp/sshd.log
+sync
+echo "== pty login"
+ssh -tt $SO root@127.0.0.1 'tty; echo PTY-OK'; echo "pty rc=$?"
 echo DONE
 /bin/touch /h/spmtest.done
