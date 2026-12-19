@@ -7,7 +7,7 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 REPO=$(cd "$HERE/.." && pwd)
 RPMINT=${RPMINT:-$WORK/src/rpmint}
 BASE="filesystem
-zlib bzip2 xz zstd gettext libiconv ncurses readline expat popt lua53 sqlite3
+zlib bzip2 xz zstd libiconv gettext libiconv ncurses readline expat popt lua53 sqlite3
 gmp mpfr libgpg-error libgcrypt libbeecrypt db libunistring libxml2 libidn2 libpsl
 openssl c-ares nghttp2 libssh2 libmetalink libarchive curl wget
 bash coreutils sed grep gawk findutils gzip tar cpio patch make file

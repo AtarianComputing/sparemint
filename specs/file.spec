@@ -194,6 +194,10 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 %{_isysroot}%{_rpmint_target_prefix}/include/*
 %{_isysroot}%{_rpmint_target_prefix}/lib/*.a
 %{_isysroot}%{_rpmint_target_prefix}/lib/*/*.a
+%{_isysroot}%{_rpmint_target_prefix}/lib/pkgconfig
+%if "%{buildtype}" == "cross"
+%{_rpmint_cross_pkgconfigdir}
+%endif
 %{_isysroot}%{_rpmint_target_prefix}/share/man/*/*
 %{_isysroot}%{_rpmint_target_prefix}/share/misc/magic*
 
@@ -201,6 +205,7 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 %changelog
 * Sat Dec 19 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - file 5.45 has README.md instead of README
+- Package the libmagic.pc pkg-config file
 
 * Thu Apr 06 2023 Thorsten Otto <admin@tho-otto.de>
 - Rewritten as RPMint spec file

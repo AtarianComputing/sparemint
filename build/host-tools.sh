@@ -15,9 +15,13 @@ cd "$D"
 PKGS="rpm rpm-common rpm2cpio librpm9t64 librpmbuild9t64 librpmio9t64 librpmsign9t64
 debugedit libfsverity0 liblua5.3-0 libarchive13t64 cpio zstd libzstd1
 gettext autopoint autoconf-archive libgpgme-dev
-tcl8.6 libtcl8.6 lzip xsltproc libxslt1.1 docbook-xsl docbook-xml help2man gperf"
+tcl8.6 libtcl8.6 lzip xsltproc libxslt1.1 docbook-xsl docbook-xml sgml-data help2man gperf"
 apt-get download $PKGS
 for p in $PKGS; do
 	for d in "${p}"_*.deb; do dpkg-deb -x "$d" root; done
+done
+# some files are links to /etc (Debian conffiles): point them into root/etc
+find root/usr -type l -lname "/etc/*" | while read -r l; do
+	ln -sfn "$D/root$(readlink "$l")" "$l"
 done
 echo "host tools in $D/root"

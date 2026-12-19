@@ -104,6 +104,12 @@ rmdir %{buildroot}%{_rpmint_installdir} || :
 rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 %endif
 
+# Bootstrap: gettext needs libiconv, and libiconv's translations need
+# gettext's libintl. Built before gettext, libiconv has no translations, so
+# keep the locale directory for %files (spm-buildall.sh builds libiconv
+# again after gettext).
+mkdir -p %{buildroot}%{_isysroot}%{_rpmint_target_prefix}/share/locale
+
 %clean
 [ "%{buildroot}" != "/" ] && rm -rf %{buildroot}
 
@@ -122,6 +128,7 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 %changelog
 * Sat Dec 19 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Update to 1.18, as in Thorsten Otto's libiconv-1.18-build.sh (crossmint)
+- Keep the locale directory when built before gettext (bootstrap order)
 
 * Wed Mar 1 2023 Thorsten Otto <admin@tho-otto.de>
 - RPMint spec file

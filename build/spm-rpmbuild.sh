@@ -25,7 +25,7 @@ export TCL_LIBRARY=$H/usr/share/tcltk/tcl8.6
 export TCL8_6_TM_PATH=$H/usr/share/tcltk/tcl8.6/tcl8
 # DocBook stylesheets and DTDs from the docbook-xsl/docbook-xml packages, so
 # xsltproc finds them locally instead of fetching them from the internet
-export XML_CATALOG_FILES="$H/usr/share/xml/docbook/stylesheet/docbook-xsl/catalog.xml $H/usr/share/xml/docbook/schema/dtd/catalog.xml"
+export XML_CATALOG_FILES="$H/usr/share/xml/docbook/stylesheet/docbook-xsl/catalog.xml $(echo $H/usr/share/xml/docbook/schema/dtd/*/catalog.xml) $H/usr/share/xml/entities/xml-iso-entities-8879.1986/catalog.xml"
 [ -x "$H/usr/bin/tclsh8.6" ] && ln -sfn tclsh8.6 "$H/usr/bin/tclsh"
 [ -x "$H/usr/bin/lzip.lzip" ] && ln -sfn lzip.lzip "$H/usr/bin/lzip"
 name=$1; shift

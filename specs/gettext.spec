@@ -150,13 +150,11 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 %{_rpmint_includedir}
 %{_rpmint_libdir}
 %{_rpmint_datadir}
-%{_rpmint_prefix}/libexec/%{pkgname}
 %else
 %{_rpmint_target_prefix}/bin
 %{_rpmint_target_prefix}/include
 %{_rpmint_target_prefix}/lib
 %{_rpmint_target_prefix}/share
-%{_rpmint_target_prefix}/libexec/%{pkgname}
 %endif
 
 
@@ -164,6 +162,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 %changelog
 * Sat Dec 19 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Build from the GNU release tarball; its configure is used as is (no autogen.sh)
+- Drop the gettext-gnulib.patch hunk for tests/Makefile.gnulib, which the
+  release tarball does not have
+- Its helper programs install into lib/gettext (release configure default)
 
 * Tue Mar 7 2023 Thorsten Otto <admin@tho-otto.de>
 - RPMint spec file

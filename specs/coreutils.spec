@@ -158,9 +158,12 @@ do
 
 	# GCC 13 with 68060 tuning at -O2 emits an invalid sub.l in dd.c (the
 	# assembler rejects it; freemint/m68k-atari-mint-gcc#54): build that
-	# one object at -O1, through a make target-specific variable
-	printf 'src/dd.o: CFLAGS += -O1\n' > spm-dd-o1.mk
-	make %{?_smp_mflags} -f Makefile -f spm-dd-o1.mk
+	# one object at -O1, through a make target-specific variable added to
+	# the generated Makefile (so the recursive makes see it too). The first
+	# make reruns automake and config.status, so let that happen first.
+	make Makefile
+	printf '\nsrc/dd.o: CFLAGS += -O1\n' >> Makefile
+	make %{?_smp_mflags}
 	make DESTDIR=%{buildroot}%{_rpmint_sysroot} install
 
 	# remove obsolete pkg config files for multilibs
