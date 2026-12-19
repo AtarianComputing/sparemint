@@ -6,9 +6,9 @@ SpareMiNT 2 brings it up to date: current packages built with GCC 13,
 rpm 4, a package repository on the web, and (in a separate project) a new
 installer and online updater.
 
-> **SpareMiNT 2 is at an early stage.** The build system works and the first
-> packages install and verify in ARAnyM, but there is no package repository
-> to download from yet. Follow the progress here.
+> **SpareMiNT 2 is at an early stage.** The base set of 50 packages builds,
+> and installs with dependency checks on a 64 MB machine in ARAnyM. It has
+> not been tested on real hardware yet. Follow the progress here.
 
 ## Why SpareMiNT 2
 
@@ -42,7 +42,8 @@ More detail: [docs/findings.md](docs/findings.md).
 | `build/` | Build scripts, build macros, replacement source URLs |
 | `rpm-config/` | rpm configuration for the Atari (platform m68020) |
 | `test/` | ARAnyM test machine: boots FreeMiNT and installs packages with rpm |
-| `tools/` | `rpmtool.py`: inspect and unpack RPMs without rpm |
+| `tools/` | `rpmtool.py`: inspect, unpack, repack and index RPMs without rpm |
+| `.github/` | GitHub Actions: build the packages and publish the repository |
 
 ## Package versions
 
@@ -51,6 +52,33 @@ published for each package: usually the rpmint spec, sometimes a newer build
 from Thorsten's crossmint downloads (coreutils 9.7, libiconv 1.18, zlib
 1.3.1). Updates to current upstream versions come once the base system is
 solid, starting with the network and security libraries.
+
+## Package repository
+
+GitHub Actions (`.github/workflows/packages.yml`) builds the whole set when
+specs or build scripts change, and publishes it with GitHub Pages:
+<https://atariancomputing.github.io/sparemint/>
+
+| Path | Contents |
+| --- | --- |
+| `m68020/`, `noarch/` | the RPM packages |
+| `SPMINDEX` | the package index, for EasyMiNT and scripts |
+| `index.html` | the same as a web page |
+
+`SPMINDEX` is plain text in the style of Debian's `Packages` file: one
+record per package, one `Field: value` per line, records separated by an
+empty line. Fields: `Package`, `Version`, `Arch`, `File` (path in the
+repository), `Size`, `Installed-Size`, `SHA256`, `Summary`, `License`,
+`Vendor`, `Depends` (the packages in the repository that provide what this
+one requires, space-separated), and one line per `Provides` and `Requires`.
+The build fails if a requirement is not provided within the repository.
+
+Packages are not signed yet: check downloads against the SHA256 sums.
+perl, rpm and timezone are Thorsten Otto's packages
+(`build/thirdparty.txt`), recompressed with gzip so they install in 64 MB,
+until SpareMiNT builds its own.
+
+`build/spm-repo.sh SITE` assembles the repository locally.
 
 ## Building packages
 

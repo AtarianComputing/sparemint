@@ -4,6 +4,8 @@
   rpmtool.py info  PKG.rpm...          name, version, arch/os, rpm version, payload, requires
   rpmtool.py files PKG.rpm             file list (from the header)
   rpmtool.py deps  PKG.rpm...          requirements the given set does not provide
+  rpmtool.py index DIR                 write DIR/SPMINDEX for the RPMs under DIR; fails if a
+                                       requirement is not provided within DIR
   rpmtool.py repack PKG.rpm... DIR     recompress payloads with gzip -9 into DIR
                                        (low memory to install; drops GPG signature)
   rpmtool.py x     PKG.rpm DESTDIR     unpack the payload into DESTDIR (needs zstd/xz/gzip
@@ -19,7 +21,8 @@ TAGS = {1000: 'NAME', 1001: 'VERSION', 1002: 'RELEASE', 1006: 'BUILDTIME',
         1050: 'REQUIREVERSION', 1064: 'RPMVERSION', 1085: 'PREINPROG', 1086: 'POSTINPROG',
         1116: 'DIRINDEXES', 1117: 'BASENAMES', 1118: 'DIRNAMES', 1124: 'PAYLOADFORMAT',
         1125: 'PAYLOADCOMPRESSOR', 1126: 'PAYLOADFLAGS', 1132: 'PLATFORM', 5011: 'FILEDIGESTALGO',
-        1027: 'OLDFILENAMES', 1030: 'FILEMODES'}
+        1027: 'OLDFILENAMES', 1030: 'FILEMODES', 1004: 'SUMMARY', 1009: 'SIZE',
+        1011: 'VENDOR', 1014: 'LICENSE'}
 
 
 def read_header(b, off):
@@ -200,6 +203,58 @@ def repack(src, dst):
     return len(b), 96 + len(sb) + len(hb) + len(gz)
 
 
+def _ver(h):
+    return '%s-%s' % (h['VERSION'], h['RELEASE'])
+
+
+def _first(v):
+    return v[0] if isinstance(v, list) else v
+
+
+def index(paths, root):
+    """Write root/SPMINDEX: one record per package (Debian Packages style,
+    one field per line, records separated by a blank line). Depends lists
+    the packages of this set that satisfy the package's requirements
+    (versions are not compared). Returns the unresolved requirements."""
+    import hashlib
+    pk = []
+    for p in sorted(paths):
+        h, _ = parse(p)
+        pk.append((p, h))
+    prov, files = {}, {}
+    for p, h in pk:
+        for n in h.get('PROVIDENAME', []):
+            prov.setdefault(n, h['NAME'])
+        for f in filelist(h):
+            files.setdefault(f, h['NAME'])
+    out, missing = ['# SpareMiNT package index, format 1', ''], {}
+    for p, h in pk:
+        name = h['NAME']
+        dep = set()
+        for r in h.get('REQUIRENAME', []):
+            if r.startswith('rpmlib('):
+                continue
+            who = prov.get(r) or files.get(r)
+            if who is None:
+                missing.setdefault(r, set()).add(name)
+            elif who != name:
+                dep.add(who)
+        data = open(p, 'rb').read()
+        rec = [('Package', name), ('Version', _ver(h)), ('Arch', h.get('ARCH')),
+               ('File', os.path.relpath(p, root).replace(os.sep, '/')),
+               ('Size', len(data)), ('Installed-Size', _first(h.get('SIZE', [0]))),
+               ('SHA256', hashlib.sha256(data).hexdigest()),
+               ('Summary', _first(h.get('SUMMARY', ''))),
+               ('License', h.get('LICENSE', '')), ('Vendor', h.get('VENDOR', '')),
+               ('Depends', ' '.join(sorted(dep)))]
+        rec += [('Provides', n) for n in h.get('PROVIDENAME', [])]
+        rec += [('Requires', r) for r in requires(h) if not r.startswith('rpmlib(')]
+        out += ['%s: %s' % (k, v) for k, v in rec] + ['']
+    with open(os.path.join(root, 'SPMINDEX'), 'w', encoding='utf-8', newline='\n') as fh:
+        fh.write('\n'.join(out))
+    return missing
+
+
 def main(argv):
     if len(argv) < 3:
         sys.exit(__doc__)
@@ -235,6 +290,14 @@ def main(argv):
             missing.setdefault(n, set()).add(who)
         for n in sorted(missing):
             print('%-40s needed by %s' % (n, ' '.join(sorted(missing[n]))))
+    elif cmd == 'index':
+        root = argv[2]
+        paths = [os.path.join(d, f) for d, _, fs in os.walk(root) for f in fs if f.endswith('.rpm')]
+        missing = index(paths, root)
+        print('%s/SPMINDEX: %d packages' % (root, len(paths)))
+        for n in sorted(missing):
+            print('unresolved: %-34s needed by %s' % (n, ' '.join(sorted(missing[n]))))
+        sys.exit(1 if missing else 0)
     elif cmd == 'repack':
         for path in argv[2:-1]:
             dst = os.path.join(argv[-1], os.path.basename(path))

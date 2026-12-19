@@ -1,0 +1,105 @@
+# Build the SpareMiNT 2 package set and publish it as the package repository
+# on GitHub Pages (https://atariancomputing.github.io/sparemint/).
+name: Packages
+
+on:
+  push:
+    branches: [main]
+    paths: [specs/**, patches/**, build/**, tools/**, .github/workflows/packages.yml]
+  workflow_dispatch:
+
+concurrency:
+  group: packages
+  cancel-in-progress: false
+
+env:
+  WORK: /home/runner/atari-work
+  # th-otto/rpmint (Thorsten Otto's specs and patches), pinned
+  RPMINT_COMMIT: 6655ed02d37632b366a03a946c05ade3cc1e4432
+  HOST_PKGS: build-essential bison flex texinfo libgmp-dev libmpfr-dev libmpc-dev
+    autoconf automake libtool m4 gettext bc
+
+jobs:
+  toolchain:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    outputs:
+      key: ${{ steps.key.outputs.key }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: key
+        run: echo "key=toolchain-v1-${{ hashFiles('build/build-toolchain.sh', 'patches/mintlib/**') }}" >> "$GITHUB_OUTPUT"
+      - id: cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ env.WORK }}/cross-spm
+          key: ${{ steps.key.outputs.key }}
+          lookup-only: true
+      - name: Build the m68k-atari-mintelf toolchain
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q $HOST_PKGS
+          PREFIX=$WORK/cross-spm SRC=$WORK/src BLD=$WORK/build build/build-toolchain.sh
+      - if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ env.WORK }}/cross-spm
+          key: ${{ steps.key.outputs.key }}
+
+  packages:
+    needs: toolchain
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with:
+          path: ${{ env.WORK }}/cross-spm
+          key: ${{ needs.toolchain.outputs.key }}
+          fail-on-cache-miss: true
+      - name: Host packages and host tools
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q $HOST_PKGS
+          build/host-tools.sh
+      - name: th-otto/rpmint
+        run: |
+          git init -q $WORK/src/rpmint && cd $WORK/src/rpmint
+          git fetch -q --depth 1 https://github.com/th-otto/rpmint.git $RPMINT_COMMIT
+          git checkout -q FETCH_HEAD
+      - name: Source cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ${{ env.WORK }}/spm-build/SOURCES
+            ${{ env.WORK }}/thirdparty
+          key: sources-${{ hashFiles('build/sources.txt', 'build/thirdparty.txt', 'specs/**') }}
+          restore-keys: sources-
+      - name: Build the base set
+        run: |
+          build/spm-buildall.sh | tee buildall.log
+          grep -q '^=== FAILED:$' buildall.log
+      - name: Assemble the repository
+        run: build/spm-repo.sh site
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-logs
+          path: |
+            buildall.log
+            ${{ env.WORK }}/spm-build/logs
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: packages
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4
