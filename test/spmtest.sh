@@ -37,7 +37,8 @@ for c in "bash --version" "ls --version" "sed --version" "grep --version" \
 	"iconv --version" "sqlite3 --version"; do
 	printf '%-22s ' "$c:"; $c 2>&1 | grep -v "^$" | head -1
 done
-echo hello sparemint | xz -c | xz -dc
+# xz -6 (the default) needs ~94 MB to compress; -1 about 10 MB
+echo hello sparemint | xz -1 -c | xz -dc
 echo hello sparemint | bzip2 | bzip2 -dc
 echo hello sparemint | zstd -q | zstd -dqc
 echo "1 2 3" | gawk '{print $1+$2+$3}'
