@@ -53,8 +53,11 @@ for CPU in %{buildtype}
 do
 	eval CPU_CFLAGS=\${CPU_CFLAGS_$CPU}
 
+	# with libiconv present, gnulib wants to run an iconv test (impossible when
+	# cross-compiling); libiconv converts fine
 	CFLAGS="$CPU_CFLAGS $COMMON_CFLAGS" \
 	LDFLAGS="$CPU_CFLAGS $COMMON_CFLAGS ${STACKSIZE} -s" \
+	texinfo_cv_sys_iconv_converts_euc_cn=yes \
 	./configure --host=${TARGET} --prefix=%{_rpmint_target_prefix} \
 		--disable-nls --disable-perl-xs --disable-threads
 
@@ -94,4 +97,5 @@ done
 
 %changelog
 * Sat Dec 19 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Cache texinfo_cv_sys_iconv_converts_euc_cn=yes (iconv test cannot run when cross-compiling)
 - First version for SpareMiNT 2: install-info only, also as /sbin/install-info
