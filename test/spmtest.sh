@@ -1,11 +1,10 @@
-# Test 6: SpareMiNT 2 packages (filesystem, pkgconf, info, xz, tree) plus
-# Thorsten's base set, all with dependency checks (no --nodeps).
-# Bootstrap: rpm, bash, coreutils unpacked. One package per rpm run, repeated
-# passes until nothing more installs.
+# Test 7: the SpareMiNT 2 base set built from our specs (build/spm-buildall.sh)
+# plus Thorsten Otto's perl, rpm and timezone, all with dependency checks
+# (no --nodeps). Bootstrap: rpm, bash, coreutils unpacked. One package per rpm
+# run, repeated passes until nothing more installs.
 exec >/h/spmtest.log 2>&1
 cd /root/rpms
-LIBS="zlib popt db lua53 libarchive sqlite3 libbeecrypt libgcrypt libgpg-error libmetalink c-ares nghttp2 libssh2 expat libiconv libunistring libidn2 libpsl"
-ALL=$(for f in *.rpm; do n=${f%-*-*}; case " $LIBS " in *" $n "*) ;; *) echo $f;; esac; done)
+ALL=$(ls *.rpm)
 rpm --initdb
 rpm --import /root/rpms/atari-mint-cross.asc
 echo "== dependency check of the whole set"
@@ -27,10 +26,23 @@ echo "total ${SECONDS}s; not installed: $left"
 for f in $left; do rpm -i --replacefiles $f; done
 echo "== rpm -Va"
 rpm -Va; echo "Va rc=$?"
-rpm -qa | wc -l
+echo "installed: $(rpm -qa | wc -l)"
 echo "== tools"
-for c in "xz --version" "pkg-config --version" "install-info --version" "tree --version"; do $c 2>&1 | head -1; done
+for c in "bash --version" "ls --version" "sed --version" "grep --version" \
+	"gawk --version" "find --version" "tar --version" "gzip --version" \
+	"bzip2 --help" "xz --version" "zstd --version" "cpio --version" \
+	"patch --version" "make --version" "file --version" "unzip -v" "zip -v" \
+	"pkg-config --version" "install-info --version" "tree --version" \
+	"openssl version" "curl --version" "wget --version" "gettext --version" \
+	"iconv --version" "sqlite3 --version"; do
+	printf '%-22s ' "$c:"; $c 2>&1 | grep -v "^$" | head -1
+done
 echo hello sparemint | xz -c | xz -dc
+echo hello sparemint | bzip2 | bzip2 -dc
+echo hello sparemint | zstd -q | zstd -dqc
+echo "1 2 3" | gawk '{print $1+$2+$3}'
+file /bin/bash
+printf 'ab\n' > /tmp/t.txt && (cd /tmp && zip -q t.zip t.txt && unzip -l t.zip | tail -1)
 cat /kern/meminfo | head -2
 echo DONE
 /bin/touch /h/spmtest.done
