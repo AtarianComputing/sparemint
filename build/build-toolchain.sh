@@ -4,7 +4,7 @@
 # 68020-60 and ColdFire 5475), fdlibm, gemlib, mintbin. All from the FreeMiNT
 # GitHub sources.
 #
-#   PREFIX=~/atari-work/cross SRC=~/atari-work/src BLD=~/atari-work/build \
+#   PREFIX=~/atari-work/cross-spm SRC=~/atari-work/src BLD=~/atari-work/build \
 #       build/build-toolchain.sh
 #
 # Needs a host GCC, make, bison, flex, texinfo, libgmp/mpfr/mpc headers.

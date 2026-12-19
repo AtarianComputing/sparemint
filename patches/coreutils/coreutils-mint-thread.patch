@@ -1,0 +1,295 @@
+diff -rup ../coreutils-9.7.orig/./lib/pthread-mutex.c ./lib/pthread-mutex.c
+--- coreutils-9.7.orig/./lib/pthread-mutex.c	2025-01-01 10:32:29.000000000 +0100
++++ coreutils-9.7/lib/pthread-mutex.c	2025-07-20 21:49:03.476691869 +0200
+@@ -18,6 +18,8 @@
+ 
+ #include <config.h>
+ 
++#if HAVE_PTHREAD_H
++
+ /* Specification.  */
+ #include <pthread.h>
+ 
+@@ -256,3 +258,5 @@ pthread_mutex_destroy (_GL_UNUSED pthrea
+ }
+ 
+ #endif
++
++#endif
+diff -rup ../coreutils-9.7.orig/./lib/pthread-thread.c ./lib/pthread-thread.c
+--- coreutils-9.7.orig/./lib/pthread-thread.c	2025-01-01 10:32:29.000000000 +0100
++++ coreutils-9.7/lib/pthread-thread.c	2025-07-20 21:49:03.476691869 +0200
+@@ -18,6 +18,8 @@
+ 
+ #include <config.h>
+ 
++#if HAVE_PTHREAD_H
++
+ /* Specification.  */
+ #include <pthread.h>
+ 
+@@ -176,3 +178,5 @@ pthread_exit (void *value)
+ }
+ 
+ #endif
++
++#endif
+diff -rup ../coreutils-9.7.orig/./src/ls.c ./src/ls.c
+--- coreutils-9.7.orig/./src/ls.c	2025-07-20 21:43:06.588116299 +0200
++++ coreutils-9.7/src/ls.c	2025-07-20 21:49:03.463358589 +0200
+@@ -791,7 +791,12 @@ static bool format_needs_capability;
+    of remote clients.  1000 bytes should be enough for any practical
+    timestamp format.  */
+ 
++#if defined(__GNUC__) && 0
+ enum { TIME_STAMP_LEN_MAXIMUM = MAX (1000, INT_STRLEN_BOUND (time_t)) };
++#else
++/* avoid error: braced-group within expression allowed only inside a function */
++enum { TIME_STAMP_LEN_MAXIMUM = 1000 };
++#endif
+ 
+ /* strftime formats for non-recent and recent files, respectively, in
+    -l output.  */
+diff -rup ../coreutils-9.7.orig/./src/od.c ./src/od.c
+--- coreutils-9.7.orig/./src/od.c	2025-02-03 14:48:01.000000000 +0100
++++ coreutils-9.7/src/od.c	2025-07-20 21:49:03.463358589 +0200
+@@ -106,6 +106,8 @@ enum output_format
+    the trailing nul.  Each format string expects a variable amount of
+    padding (guaranteed to be at least 1 plus the field width), then an
+    element that will be formatted in the field.  */
++#undef MAX
++# define MAX(a,b) ((a) > (b) ? (a) : (b))
+ enum
+   {
+     FMT_BYTES_ALLOCATED =
+diff -rup ../coreutils-9.7.orig/./src/pr.c ./src/pr.c
+--- coreutils-9.7.orig/./src/pr.c	2025-07-20 20:20:41.437775439 +0200
++++ coreutils-9.7/src/pr.c	2025-07-20 21:49:03.466691909 +0200
+@@ -318,6 +318,7 @@
+ /* MB_LEN_MAX is incorrectly defined to be 1 in at least one GCC
+    installation; work around this configuration error.  */
+ #if !defined MB_LEN_MAX || MB_LEN_MAX == 1
++# undef MB_LEN_MAX
+ # define MB_LEN_MAX 16
+ #endif
+ 
+diff -rup ../coreutils-9.7.orig/./src/sort.c ./src/sort.c
+--- coreutils-9.7.orig/./src/sort.c	2025-07-20 20:20:41.437775439 +0200
++++ coreutils-9.7/src/sort.c	2025-07-20 21:53:27.542304613 +0200
+@@ -24,7 +24,9 @@
+ 
+ #include <ctype.h>
+ #include <getopt.h>
++#ifdef HAVE_PTHREAD_H
+ #include <pthread.h>
++#endif
+ #include <sys/resource.h>
+ #include <sys/types.h>
+ #include <sys/wait.h>
+@@ -277,16 +279,20 @@ struct merge_node
+   struct merge_node *hi_child;  /* HI child node. */
+   unsigned int level;           /* Level in merge tree. */
+   bool queued;                  /* Node is already in heap. */
++#ifdef HAVE_PTHREAD_H
+   pthread_mutex_t lock;         /* Lock for node operations. */
++#endif
+ };
+ 
+ /* Priority queue of merge nodes. */
+ struct merge_node_queue
+ {
+   struct heap *priority_queue;  /* Priority queue of merge tree nodes. */
++#ifdef HAVE_PTHREAD_H
+   pthread_mutex_t mutex;        /* Lock for queue operations. */
+   pthread_cond_t cond;          /* Conditional wait for empty queue to populate
+                                    when popping. */
++#endif
+ };
+ 
+ /* Used to implement --unique (-u).  */
+@@ -342,6 +348,8 @@ static struct month monthtab[] =
+ /* The number of bytes needed for a merge or check buffer, which can
+    function relatively efficiently even if it holds only one line.  If
+    a longer line is seen, this value is increased.  */
++#undef MAX
++#define MAX(a,b) ((a) > (b) ? (a) : (b))
+ static size_t merge_buffer_size = MAX (MIN_MERGE_BUFFER_SIZE, 256 * 1024);
+ 
+ /* The approximate maximum number of bytes of main memory to use, as
+@@ -668,8 +676,12 @@ struct cs_status
+ static void
+ cs_enter (struct cs_status *status)
+ {
++#ifdef HAVE_PTHREAD_H
+   int ret = pthread_sigmask (SIG_BLOCK, &caught_signals, &status->sigs);
+   status->valid = ret == 0;
++#else
++  status->valid = 1;
++#endif
+ }
+ 
+ /* Leave a critical section.  */
+@@ -679,7 +691,9 @@ cs_leave (struct cs_status const *status
+   if (status->valid)
+     {
+       /* Ignore failure when restoring the signal mask. */
++#ifdef HAVE_PTHREAD_H
+       pthread_sigmask (SIG_SETMASK, &status->sigs, nullptr);
++#endif
+     }
+ }
+ 
+@@ -853,6 +867,12 @@ static int
+ static int
+ (*numcompare) (const char *, const char *);
+ 
++#if HAVE_MBRTOWC
++#ifndef HAVE_NL_LANGINFO
++#undef HAVE_MBRTOWC
++#endif
++#endif
++
+ /* Test for white space multibyte character.
+    Set LENGTH the byte length of investigated multibyte character. */
+ #if HAVE_MBRTOWC
+@@ -4049,7 +4069,9 @@ merge_tree_init (size_t nthreads, size_t
+   root->parent = nullptr;
+   root->level = MERGE_END;
+   root->queued = false;
++#ifdef HAVE_PTHREAD_H
+   pthread_mutex_init (&root->lock, nullptr);
++#endif
+ 
+   init_node (root, root + 1, dest, nthreads, nlines, false);
+   return merge_tree;
+@@ -4064,7 +4086,9 @@ merge_tree_destroy (size_t nthreads, str
+ 
+   while (n_nodes--)
+     {
++#ifdef HAVE_PTHREAD_H
+       pthread_mutex_destroy (&node->lock);
++#endif
+       node++;
+     }
+ 
+@@ -4100,7 +4124,9 @@ init_node (struct merge_node *restrict p
+   node->parent = parent;
+   node->level = parent->level + 1;
+   node->queued = false;
++#ifdef HAVE_PTHREAD_H
+   pthread_mutex_init (&node->lock, nullptr);
++#endif
+ 
+   if (nthreads > 1)
+     {
+@@ -4139,7 +4165,9 @@ compare_nodes (void const *a, void const
+ static inline void
+ lock_node (struct merge_node *node)
+ {
++#ifdef HAVE_PTHREAD_H
+   pthread_mutex_lock (&node->lock);
++#endif
+ }
+ 
+ /* Unlock a merge tree NODE. */
+@@ -4147,7 +4175,9 @@ lock_node (struct merge_node *node)
+ static inline void
+ unlock_node (struct merge_node *node)
+ {
++#ifdef HAVE_PTHREAD_H
+   pthread_mutex_unlock (&node->lock);
++#endif
+ }
+ 
+ /* Destroy merge QUEUE. */
+@@ -4156,8 +4186,10 @@ static void
+ queue_destroy (struct merge_node_queue *queue)
+ {
+   heap_free (queue->priority_queue);
++#ifdef HAVE_PTHREAD_H
+   pthread_cond_destroy (&queue->cond);
+   pthread_mutex_destroy (&queue->mutex);
++#endif
+ }
+ 
+ /* Initialize merge QUEUE, allocating space suitable for a maximum of
+@@ -4170,8 +4202,10 @@ queue_init (struct merge_node_queue *que
+      time, the heap should accommodate all of them.  Counting a null
+      dummy head for the heap, reserve 2 * NTHREADS nodes.  */
+   queue->priority_queue = heap_alloc (compare_nodes, 2 * nthreads);
++#ifdef HAVE_PTHREAD_H
+   pthread_mutex_init (&queue->mutex, nullptr);
+   pthread_cond_init (&queue->cond, nullptr);
++#endif
+ }
+ 
+ /* Insert NODE into QUEUE.  The caller either holds a lock on NODE, or
+@@ -4180,11 +4214,15 @@ queue_init (struct merge_node_queue *que
+ static void
+ queue_insert (struct merge_node_queue *queue, struct merge_node *node)
+ {
++#ifdef HAVE_PTHREAD_H
+   pthread_mutex_lock (&queue->mutex);
++#endif
+   heap_insert (queue->priority_queue, node);
+   node->queued = true;
++#ifdef HAVE_PTHREAD_H
+   pthread_cond_signal (&queue->cond);
+   pthread_mutex_unlock (&queue->mutex);
++#endif
+ }
+ 
+ /* Pop the top node off the priority QUEUE, lock the node, return it.  */
+@@ -4193,10 +4231,17 @@ static struct merge_node *
+ queue_pop (struct merge_node_queue *queue)
+ {
+   struct merge_node *node;
++#ifdef HAVE_PTHREAD_H
+   pthread_mutex_lock (&queue->mutex);
++#endif
+   while (! (node = heap_remove_top (queue->priority_queue)))
+-    pthread_cond_wait (&queue->cond, &queue->mutex);
++#ifdef HAVE_PTHREAD_H
++    pthread_cond_wait (&queue->cond, &queue->mutex)
++#endif
++    ;
++#ifdef HAVE_PTHREAD_H
+   pthread_mutex_unlock (&queue->mutex);
++#endif
+   lock_node (node);
+   node->queued = false;
+   return node;
+@@ -4437,10 +4482,13 @@ sortlines (struct line *restrict lines,
+   /* Calculate thread arguments. */
+   size_t lo_threads = nthreads / 2;
+   size_t hi_threads = nthreads - lo_threads;
++#ifdef HAVE_PTHREAD_H
+   pthread_t thread;
++#endif
+   struct thread_args args = {lines, lo_threads, total_lines,
+                              node->lo_child, queue, tfp, temp_output};
+ 
++#ifdef HAVE_PTHREAD_H
+   if (nthreads > 1 && SUBTHREAD_LINES_HEURISTIC <= nlines
+       && pthread_create (&thread, nullptr, sortlines_thread, &args) == 0)
+     {
+@@ -4449,6 +4497,7 @@ sortlines (struct line *restrict lines,
+       pthread_join (thread, nullptr);
+     }
+   else
++#endif
+     {
+       /* Nthreads = 1, this is a leaf NODE, or pthread_create failed.
+          Sort with 1 thread. */
+diff -rup ../coreutils-9.7.orig/./src/stat.c ./src/stat.c
+--- coreutils-9.7.orig/./src/stat.c	2025-01-07 13:36:53.000000000 +0100
++++ coreutils-9.7/src/stat.c	2025-07-20 21:49:03.473358549 +0200
+@@ -1136,6 +1136,8 @@ print_it (char const *format, int fd, ch
+ 
+   /* Add 2 to accommodate our conversion of the stat '%s' format string
+      to the longer printf '%llu' one.  */
++#undef MAX
++#define MAX(a,b) ((a) > (b) ? (a) : (b))
+   enum
+     {
+       MAX_ADDITIONAL_BYTES =

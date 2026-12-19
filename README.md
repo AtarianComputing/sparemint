@@ -37,11 +37,20 @@ More detail: [docs/findings.md](docs/findings.md).
 
 | Folder | Contents |
 | --- | --- |
-| `specs/` | SpareMiNT's own spec files, and corrected copies of rpmint specs |
+| `specs/` | SpareMiNT's own spec files, and corrected or newer copies of rpmint specs |
+| `patches/` | Patches newer than rpmint's, from Thorsten Otto's crossmint downloads |
 | `build/` | Build scripts, build macros, replacement source URLs |
 | `rpm-config/` | rpm configuration for the Atari (platform m68020) |
 | `test/` | ARAnyM test machine: boots FreeMiNT and installs packages with rpm |
 | `tools/` | `rpmtool.py`: inspect and unpack RPMs without rpm |
+
+## Package versions
+
+The baseline is the newest version Thorsten Otto or Vincent Rivière
+published for each package: usually the rpmint spec, sometimes a newer build
+from Thorsten's crossmint downloads (coreutils 9.7, libiconv 1.18, zlib
+1.3.1). Updates to current upstream versions come once the base system is
+solid, starting with the network and security libraries.
 
 ## Building packages
 
@@ -51,7 +60,8 @@ of the same name in `specs/` takes precedence.
 
 You need:
 
-- the `m68k-atari-mintelf` GCC 13 toolchain in `$WORK/cross`
+- the `m68k-atari-mintelf` GCC 13 toolchain with C++ in `$WORK/cross-spm`,
+  built by `build/build-toolchain.sh` from the FreeMiNT GitHub sources
 - rpm 4.18 (`rpmbuild`); `build/spm-rpmbuild.sh` uses Ubuntu's packages
   unpacked into `$WORK/hosttools/root`, so no root access is needed
 - a clone of th-otto/rpmint in `$WORK/src/rpmint`

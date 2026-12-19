@@ -1,0 +1,71 @@
+--- coreutils-9.7.orig/lib/boot-time-aux.h	2025-01-01 10:32:29.000000000 +0100
++++ coreutils-9.7/lib/boot-time-aux.h	2025-07-20 21:13:31.761939346 +0200
+@@ -253,6 +253,31 @@ get_bsd_boot_time_final_fallback (struct
+       return 0;
+     }
+   return -1;
++}
++
++#endif
++
++#ifdef __MINT__
++/* FreeMiNT */
++static int
++get_mint_boot_time(struct timespec *p_boot_time)
++{
++  static int request[2] = { CTL_KERN, KERN_BOOTTIME };
++  struct timeval result;
++  size_t result_len = sizeof result;
++
++# if defined(CLOCK_BOOTTIME)
++  if (clock_gettime (CLOCK_BOOTTIME, p_boot_time) >= 0)
++    return 0;
++# endif
++
++  if (sysctl (request, 2, &result, &result_len, NULL, 0) >= 0)
++    {
++      p_boot_time->tv_sec = result.tv_sec;
++      p_boot_time->tv_nsec = result.tv_usec * 1000;
++      return 0;
++    }
++  return -1;
+ }
+ 
+ #endif
+diff -rup ../coreutils-9.7.orig/lib/readutmp.c ./lib/readutmp.c
+--- coreutils-9.7.orig/lib/readutmp.c	2025-02-20 13:57:52.000000000 +0100
++++ coreutils-9.7/lib/readutmp.c	2025-07-21 00:35:01.850057696 +0200
+@@ -46,6 +46,9 @@
+ # endif
+ # include <sys/sysctl.h>
+ #endif
++#ifdef __MINT__
++#include <mint/sysctl.h>
++#endif
+ 
+ #if HAVE_OS_H
+ # include <OS.h>
+@@ -448,6 +451,23 @@ read_utmp_from_file (char const *file, i
+             a = add_utmp (a, options,
+                           "reboot", strlen ("reboot"),
+                           "", 0,
++                          "~", strlen ("~"),
++                          "", 0,
++                          0, BOOT_TIME, boot_time, 0, 0, 0);
++        }
++    }
++#   endif
++
++#   if defined __MINT__
++  if ((options & (READ_UTMP_USER_PROCESS | READ_UTMP_NO_BOOT_TIME)) == 0)
++    {
++      if (!have_boot_time (a))
++        {
++          struct timespec boot_time;
++          if (get_mint_boot_time (&boot_time) >= 0)
++            a = add_utmp (a, options,
++                          "reboot", strlen ("reboot"),
++                          "", 0,
+                           "~", strlen ("~"),
+                           "", 0,
+                           0, BOOT_TIME, boot_time, 0, 0, 0);

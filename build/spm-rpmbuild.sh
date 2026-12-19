@@ -9,7 +9,9 @@ REPO=$(cd "$(dirname "$0")/.." && pwd)
 RPMINT=${RPMINT:-$WORK/src/rpmint}
 B=$WORK/spm-build
 H=$WORK/hosttools/root
-export PATH=$WORK/cross/bin:$H/usr/bin:$PATH
+# toolchain from build/build-toolchain.sh (default $WORK/cross-spm)
+CROSS=${CROSS:-$WORK/cross-spm}
+export PATH=$CROSS/bin:$H/usr/bin:$PATH
 export LD_LIBRARY_PATH=$H/usr/lib/x86_64-linux-gnu
 export RPM_CONFIGDIR=$H/usr/lib/rpm
 name=$1; shift
@@ -23,14 +25,15 @@ ln -sfn "$REPO/build/macros.sparemint" "$RPM_CONFIGDIR/macros.d/macros.sparemint
 spec=$RPMINT/www/rpm/SPECS/$name.spec
 [ -f "$REPO/specs/$name.spec" ] && spec=$REPO/specs/$name.spec
 # rpm 4.18 looks up Source/Patch files by basename only, so link the spec's
-# local files flat into SOURCES: "patches/x/y" as given, a bare name searched
-# for in rpmint's patches/ (the spec's own folder first).
+# local files flat into SOURCES: "patches/x/y" from our patches/ (newer patches
+# from Thorsten's crossmint downloads) or rpmint's, a bare name searched for.
 for f in $(rpmspec -P --define "buildtype 020" --define "_topdir $B" "$spec" 2>/dev/null |
 		sed -n 's/^\(Source\|Patch\)[0-9]*:[[:space:]]*\([^[:space:]]*\).*/\2/p' | grep -v '://'); do
 	base=${f##*/}
-	if [ -f "$RPMINT/$f" ]; then src=$RPMINT/$f
+	if [ -f "$REPO/$f" ]; then src=$REPO/$f
+	elif [ -f "$RPMINT/$f" ]; then src=$RPMINT/$f
 	elif [ -f "$RPMINT/patches/$name/$base" ]; then src=$RPMINT/patches/$name/$base
-	else src=$(find "$RPMINT/patches" -name "$base" | head -1); fi
+	else src=$(find "$REPO/patches" "$RPMINT/patches" -name "$base" | head -1); fi
 	[ -n "$src" ] && ln -sfn "$src" "$B/SOURCES/$base"
 done
 # Download missing sources into SOURCES: sources.txt first (dead or missing
@@ -51,7 +54,7 @@ for cpu in $cpus; do
 		# installed into our toolchain's sys-root so later packages build.
 		rpmbuild -bb --nodeps \
 			--define "_topdir $B" \
-			--define "_rpmint_installdir $WORK/cross/m68k-atari-mintelf" \
+			--define "_rpmint_installdir $CROSS/m68k-atari-mintelf" \
 			--define "buildtype cross" \
 			"$spec" > "$B/logs/$name-cross.log" 2>&1 || { tail -25 "$B/logs/$name-cross.log"; exit 1; }
 		for r in $(sed -n 's|^Wrote: \(.*/RPMS/noarch/.*\.rpm\)$|\1|p' "$B/logs/$name-cross.log"); do
@@ -63,7 +66,7 @@ for cpu in $cpus; do
 	case $cpu in 000) arch=m68k;; 020) arch=m68020;; v4e) arch=m5475;; esac
 	rpmbuild -bb --nodeps \
 		--define "_topdir $B" \
-		--define "_rpmint_installdir $WORK/cross/m68k-atari-mintelf" \
+		--define "_rpmint_installdir $CROSS/m68k-atari-mintelf" \
 		--define "buildtype $cpu" --define "_arch $arch" \
 		--target "$arch-atari-mint" \
 		"$spec" > "$B/logs/$name-$cpu.log" 2>&1 || { tail -25 "$B/logs/$name-$cpu.log"; exit 1; }

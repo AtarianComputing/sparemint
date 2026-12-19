@@ -1,0 +1,191 @@
+diff -rup openssh-10.2p1.orig/configure.ac openssh-10.2p1/configure.ac
+--- openssh-10.2p1.orig/configure.ac	2025-10-10 04:38:31.000000000 +0200
++++ openssh-10.2p1/configure.ac	2026-02-27 14:07:16.181989214 +0100
+@@ -2956,7 +2956,7 @@ AC_ARG_WITH([ssl-engine],
+ 
+ nocrypto_saved_LIBS="$LIBS"
+ if test "x$openssl" = "xyes" ; then
+-	LIBS="-lcrypto $LIBS"
++	LIBS="-lcrypto -lz $LIBS"
+ 	CHANNELLIBS="-lcrypto $CHANNELLIBS"
+ 	AC_TRY_LINK_FUNC([RAND_add], ,
+ 	    [AC_MSG_ERROR([*** working libcrypto not found, check config.log])])
+diff -rup openssh-10.2p1.orig/misc.c openssh-10.2p1/misc.c
+--- openssh-10.2p1.orig/misc.c	2025-10-10 04:38:31.000000000 +0200
++++ openssh-10.2p1/misc.c	2026-02-27 14:13:23.850461570 +0100
+@@ -22,7 +22,9 @@
+ 
+ #include <sys/types.h>
+ #include <sys/ioctl.h>
++#ifdef HAVE_SYS_MMAN_H
+ #include <sys/mman.h>
++#endif
+ #include <sys/socket.h>
+ #include <sys/stat.h>
+ #include <sys/time.h>
+@@ -3102,6 +3104,8 @@ lib_contains_symbol(const char *path, co
+  out:
+ 	free(nl[0].n_name);
+ 	return ret;
++#elif defined(__MINT__)
++	return -1;
+ #else /* HAVE_NLIST */
+ 	int fd, ret = -1;
+ 	struct stat st;
+diff -rup openssh-10.2p1.orig/openbsd-compat/bsd-statvfs.h openssh-10.2p1/openbsd-compat/bsd-statvfs.h
+--- openssh-10.2p1.orig/openbsd-compat/bsd-statvfs.h	2025-10-10 04:38:31.000000000 +0200
++++ openssh-10.2p1/openbsd-compat/bsd-statvfs.h	2026-02-27 14:07:16.181989214 +0100
+@@ -23,7 +23,7 @@
+ #ifdef HAVE_SYS_MOUNT_H
+ #include <sys/mount.h>
+ #endif
+-#ifdef HAVE_SYS_STATFS_H
++#ifdef HAVE_STATFS
+ #include <sys/statfs.h>
+ #endif
+ #ifdef HAVE_SYS_VFS_H
+@@ -44,6 +44,9 @@ typedef unsigned long fsfilcnt_t;
+ #define ST_NOSUID	2
+ #endif
+ 
++#ifdef __MINT__
++#include <sys/statvfs.h>
++#else
+ 	/* as defined in IEEE Std 1003.1, 2004 Edition */
+ struct statvfs {
+ 	unsigned long f_bsize;	/* File system block size. */
+@@ -61,6 +64,8 @@ struct statvfs {
+ 	unsigned long f_flag;	/* BBit mask of f_flag values. */
+ 	unsigned long f_namemax;/*  Maximum filename length. */
+ };
++#endif /* __MINT__ */
++
+ #endif
+ 
+ #ifndef HAVE_STATVFS
+diff -rup openssh-10.2p1.orig/platform-misc.c openssh-10.2p1/platform-misc.c
+--- openssh-10.2p1.orig/platform-misc.c	2025-10-10 04:38:31.000000000 +0200
++++ openssh-10.2p1/platform-misc.c	2026-02-27 14:07:16.185322533 +0100
+@@ -25,6 +25,9 @@
+ int
+ platform_sys_dir_uid(uid_t uid)
+ {
++#ifdef __MINT__
++	return 0;
++#endif
+ 	if (uid == 0)
+ 		return 1;
+ #ifdef PLATFORM_SYS_DIR_UID
+diff -rup openssh-10.2p1.orig/sandbox-seccomp-filter.c openssh-10.2p1/sandbox-seccomp-filter.c
+--- openssh-10.2p1.orig/sandbox-seccomp-filter.c	2025-10-10 04:38:31.000000000 +0200
++++ openssh-10.2p1/sandbox-seccomp-filter.c	2026-02-27 14:13:23.853794889 +0100
+@@ -46,7 +46,9 @@
+ #include <sys/types.h>
+ #include <sys/resource.h>
+ #include <sys/prctl.h>
++#ifdef HAVE_SYS_MMAN_H
+ #include <sys/mman.h>
++#endif
+ #include <sys/syscall.h>
+ 
+ #include <netinet/ip.h>
+diff -rup openssh-10.2p1.orig/session.c openssh-10.2p1/session.c
+--- openssh-10.2p1.orig/session.c	2025-10-10 04:38:31.000000000 +0200
++++ openssh-10.2p1/session.c	2026-02-27 14:07:16.185322533 +0100
+@@ -1012,6 +1012,12 @@ do_setup_env(struct ssh *ssh, Session *s
+ 
+ 	if (getenv("TZ"))
+ 		child_set_env(&env, &envsize, "TZ", getenv("TZ"));
++#ifdef __MINT__
++	if (getenv("UNIXMODE"))
++		child_set_env(&env, &envsize, "UNIXMODE", getenv("UNIXMODE"));
++	if (getenv("PCONVERT"))
++		child_set_env(&env, &envsize, "PCONVERT", getenv("PCONVERT"));
++#endif
+ 	if (s->term)
+ 		child_set_env(&env, &envsize, "TERM", s->term);
+ 	if (s->display)
+diff -rup openssh-10.2p1.orig/sftp.c openssh-10.2p1/sftp.c
+--- openssh-10.2p1.orig/sftp.c	2025-10-10 04:38:31.000000000 +0200
++++ openssh-10.2p1/sftp.c	2026-02-27 14:07:16.181989214 +0100
+@@ -941,7 +941,7 @@ sglob_comp(const void *aa, const void *b
+ 	if (sort_flag & LS_NAME_SORT)
+ 		return (rmul * strcmp(ap, bp));
+ 	else if (sort_flag & LS_TIME_SORT) {
+-#if defined(HAVE_STRUCT_STAT_ST_MTIM)
++#if defined(HAVE_STRUCT_STAT_ST_MTIM) && !defined(__MINT__)
+ 		if (timespeccmp(&as->st_mtim, &bs->st_mtim, ==))
+ 			return 0;
+ 		return timespeccmp(&as->st_mtim, &bs->st_mtim, <) ?
+diff -rup openssh-10.2p1.orig/sshd.c openssh-10.2p1/sshd.c
+--- openssh-10.2p1.orig/sshd.c	2025-10-10 04:38:31.000000000 +0200
++++ openssh-10.2p1/sshd.c	2026-02-27 14:09:57.451318995 +0100
+@@ -1742,6 +1742,8 @@ main(int ac, char **av)
+ 		if (check_ntsec(_PATH_PRIVSEP_CHROOT_DIR) &&
+ 		    (sb.st_uid != getuid () ||
+ 		    (sb.st_mode & (S_IWGRP|S_IWOTH)) != 0))
++#elif defined(__MINT__)
++		if (0)
+ #else
+ 		if (sb.st_uid != 0 || (sb.st_mode & (S_IWGRP|S_IWOTH)) != 0)
+ #endif
+diff -rup openssh-10.2p1.orig/sshkey.c openssh-10.2p1/sshkey.c
+--- openssh-10.2p1.orig/sshkey.c	2025-10-10 04:38:31.000000000 +0200
++++ openssh-10.2p1/sshkey.c	2026-02-27 14:13:03.170547479 +0100
+@@ -28,7 +28,9 @@
+ #include "includes.h"
+ 
+ #include <sys/types.h>
++#ifdef HAVE_SYS_MMAN_H
+ #include <sys/mman.h>
++#endif
+ #include <netinet/in.h>
+ 
+ #ifdef WITH_OPENSSL
+--- openssh-10.2p1.orig/misc.c	2026-02-27 14:32:01.319157659 +0100
++++ openssh-10.2p1/misc.c	2026-02-27 14:37:20.861167219 +0100
+@@ -2288,12 +2288,14 @@
+ 		snprintf(err, errlen, "%s is not a regular file", buf);
+ 		return -1;
+ 	}
++#ifndef __MINT__
+ 	if ((!platform_sys_dir_uid(stp->st_uid) && stp->st_uid != uid) ||
+ 	    (stp->st_mode & 022) != 0) {
+ 		snprintf(err, errlen, "bad ownership or modes for file %s",
+ 		    buf);
+ 		return -1;
+ 	}
++#endif
+ 
+ 	/* for each component of the canonical path, walking upwards */
+ 	for (;;) {
+@@ -2308,9 +2310,13 @@
+ 		}
+ 		strlcpy(buf, cp, sizeof(buf));
+ 
+-		if (stat(buf, &st) == -1 ||
++		if (stat(buf, &st) == -1
++#ifndef __MINT__
++		    ||
+ 		    (!platform_sys_dir_uid(st.st_uid) && st.st_uid != uid) ||
+-		    (st.st_mode & 022) != 0) {
++		    (st.st_mode & 022) != 0
++#endif
++		    ) {
+ 			snprintf(err, errlen,
+ 			    "bad ownership or modes for directory %s", buf);
+ 			return -1;
+--- openssh-10.2p1.orig/readconf.c	2026-02-27 14:45:08.135902723 +0100
++++ openssh-10.2p1/readconf.c	2026-02-27 14:45:53.955714031 +0100
+@@ -2617,9 +2617,11 @@
+ 
+ 		if (fstat(fileno(f), &sb) == -1)
+ 			fatal("fstat %s: %s", filename, strerror(errno));
++#ifndef __MINT__
+ 		if (((sb.st_uid != 0 && sb.st_uid != getuid()) ||
+ 		    (sb.st_mode & 022) != 0))
+ 			fatal("Bad owner or permissions on %s", filename);
++#endif
+ 	}
+ 
+ 	debug("Reading configuration data %.200s", filename);

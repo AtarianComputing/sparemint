@@ -1,0 +1,62 @@
+diff -rup ../coreutils-9.7.orig/./lib/c-file-type.c ./lib/c-file-type.c
+--- coreutils-9.7.orig/./lib/c-file-type.c	2025-01-01 10:32:29.000000000 +0100
++++ coreutils-9.7/lib/c-file-type.c	2025-07-20 21:45:03.240984046 +0200
+@@ -107,5 +107,8 @@ c_file_type (struct stat const *st)
+   if (S_ISWHT (st->st_mode))
+     return N_("whiteout");
+ 
++  if (S_ISMEM (st->st_mode))
++    return N_("memory");
++
+   return N_("weird file");
+ }
+diff -rup ../coreutils-9.7.orig/./lib/filemode.c ./lib/filemode.c
+--- coreutils-9.7.orig/./lib/filemode.c	2025-01-01 10:32:29.000000000 +0100
++++ coreutils-9.7/lib/filemode.c	2025-07-20 21:43:06.588116299 +0200
+@@ -67,7 +67,7 @@ ftypelet (mode_t bits)
+     return 'C';
+   if (S_ISDOOR (bits))
+     return 'D';
+-  if (S_ISMPB (bits) || S_ISMPC (bits) || S_ISMPX (bits))
++  if (S_ISMPB (bits) || S_ISMPC (bits) || S_ISMPX (bits) || S_ISMEM (bits))
+     return 'm';
+   if (S_ISNWK (bits))
+     return 'n';
+diff -rup ../coreutils-9.7.orig/./lib/sys_stat.in.h ./lib/sys_stat.in.h
+--- coreutils-9.7.orig/./lib/sys_stat.in.h	2025-01-01 10:32:29.000000000 +0100
++++ coreutils-9.7/lib/sys_stat.in.h	2025-07-20 21:43:06.588116299 +0200
+@@ -209,6 +209,7 @@ struct stat
+ # undef S_ISNWK
+ # undef S_ISREG
+ # undef S_ISSOCK
++# undef S_ISMEM
+ #endif
+ 
+ #ifndef S_ISBLK
+@@ -305,6 +306,14 @@ struct stat
+ # endif
+ #endif
+ 
++#ifndef S_ISMEM
++# ifdef __S_IFMEM
++#  define S_ISMEM(m) (((m) & S_IFMT) == __S_IFMEM)
++# else
++#  define S_ISMEM(m) 0
++# endif
++#endif
++
+ 
+ #ifndef S_TYPEISMQ
+ # define S_TYPEISMQ(p) 0
+diff -rup ../coreutils-9.7.orig/./src/ls.c ./src/ls.c
+--- coreutils-9.7.orig/./src/ls.c	2025-04-08 13:09:03.000000000 +0200
++++ coreutils-9.7/src/ls.c	2025-07-20 21:43:06.588116299 +0200
+@@ -4932,6 +4932,8 @@ get_type_indicator (bool stat_ok, mode_t
+         c = '=';
+       else if (stat_ok && S_ISDOOR (mode))
+         c = '>';
++      else if (stat_ok && S_ISMEM (mode))
++        c = '>';
+       else
+         c = 0;
+     }
