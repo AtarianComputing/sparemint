@@ -54,7 +54,7 @@ MLARGS="SHELL=/bin/bash CROSS_TOOL=$T WITH_V4E_LIB=yes WITH_DEBUG_LIB=no"
 make -C "$SRC/mintlib" $MLARGS -C include prefix="$SYS/usr" install
 # GCC made its limits.h before the mintlib headers existed, so it doesn't chain
 # to them (no PATH_MAX). Regenerate it the way fixincludes would have.
-GINC=$(dirname "$("$PREFIX/bin/$T-gcc" -print-libgcc-file-name)")/include
+GINC=$("$PREFIX/bin/$T-gcc" -print-file-name=include)
 cat "$SRC/gcc/gcc/limitx.h" "$SRC/gcc/gcc/glimits.h" "$SRC/gcc/gcc/limity.h" > "$GINC/limits.h"
 cp "$SRC/gcc/gcc/gsyslimits.h" "$GINC/syslimits.h"
 cd "$BLD/gcc-cxx" && make -j$J all-target-libgcc && make install-target-libgcc
