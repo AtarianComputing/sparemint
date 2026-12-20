@@ -11,7 +11,7 @@ packages here.
 
 > **SpareMiNT 2 is at an early stage.** 62 packages (the base set plus a
 > network set with OpenSSH) build and install with dependency checks in
-> ARAnyM. ssh, sftp and pty logins work; scp sometimes fails
+> ARAnyM, where ssh, scp, sftp and pty logins work
 > ([findings](docs/findings.md#openssh)). Installing them one at a time, rpm needs at most about 11 MB of
 > free RAM; the test machine had 44 MB. There is no installer yet, and
 > nothing has been tested on real hardware. Follow the progress here.

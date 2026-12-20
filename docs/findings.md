@@ -86,6 +86,12 @@ them. Drive C: stays FAT, because TOS can't boot from ext2.
 - sshd logs `setsid: Bad file descriptor` for each connection: mintlib's
   `setsid()` gives up when `/dev/tty` can't be opened, before calling
   `Psetpgrp`. Logins work regardless.
-- Open: `scp` sometimes fails with `Connection closed`. The ssh process scp
-  starts dies with a memory violation (a write to 0x3100003C in `memset`)
-  right after authentication. ssh, sftp and pty logins work.
+- mintlib's `getaddrinfo()` wrote the canonical name (`AI_CANONNAME`) 32
+  bytes past the end of its allocation, over the next heap block
+  (`patches/mintlib/0005-*`). ssh asks for it; when the block after the
+  addrinfo was an Ed25519 key, `"127.0.0.1"` landed on the key's private-key
+  pointer and ssh crashed freeing it (a write to 0x3100003C in `bzero`). Which
+  block came next depended on the heap layout, so it showed only with some
+  argument lists: every `scp -q` or `scp -v`, never plain `scp` or `ssh`.
+  Found by catching the bad `explicit_bzero()` call, then dumping the key and
+  the memory before it from `ssh_ed25519_cleanup()`.

@@ -1,0 +1,34 @@
+From e5e1977a8315a3eb2713e70ad658ebd367e621db Mon Sep 17 00:00:00 2001
+From: AtarianComputing <AtarianComputing@users.noreply.github.com>
+Date: Sun, 20 Dec 2026 07:01:21 +0200
+Subject: [PATCH] Fix heap overflow in getaddrinfo() with AI_CANONNAME
+
+makeaddrinfo() allocates the addrinfo, the socket address and the
+canonical name in one block, with ai_addr pointing just past the
+struct. The canonical name was placed at ai_addr + sizeof(struct
+addrinfo) + addrlen, counting the struct twice, so it was written 32
+bytes past the end of the allocation, over the next heap block.
+
+OpenSSH's ssh asks for AI_CANONNAME; the overflow wrote "127.0.0.1"
+over an Ed25519 key that happened to be allocated next, and ssh
+crashed freeing it.
+---
+ socket/getaddrinfo.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/socket/getaddrinfo.c b/socket/getaddrinfo.c
+index 3fbf79b..f01509e 100644
+--- a/socket/getaddrinfo.c
++++ b/socket/getaddrinfo.c
+@@ -67,7 +67,7 @@ static struct addrinfo *makeaddrinfo(
+ 
+ 		if (canonname != NULL)
+ 		{
+-			res->ai_canonname = (char *)res->ai_addr + sizeof(struct addrinfo) + addrlen;
++			res->ai_canonname = (char *)res->ai_addr + addrlen;
+ 			strcpy(res->ai_canonname, canonname);
+ 		}
+ 	}
+-- 
+2.43.0
+

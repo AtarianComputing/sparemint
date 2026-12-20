@@ -3,6 +3,8 @@
 # toolchain. Usage: WORK=~/atari-work spm-rpmbuild.sh NAME [CPU...]
 #   CPU: 020 (default), 000, v4e, or cross (library headers+archives, installed
 #   into the toolchain sys-root). Output: $WORK/spm-build/RPMS/<arch>/
+# SPM_RPMBUILD=-bc stops after %build, before packaging and stripping (for
+# addr2line, remove the spec's closing "make distclean" first).
 set -e
 : "${WORK:?set WORK}"
 REPO=$(cd "$(dirname "$0")/.." && pwd)
@@ -81,11 +83,11 @@ for cpu in $cpus; do
 		continue
 	fi
 	case $cpu in 000) arch=m68k;; 020) arch=m68020;; v4e) arch=m5475;; esac
-	rpmbuild -bb --nodeps \
+	rpmbuild ${SPM_RPMBUILD:--bb} --nodeps \
 		--define "_topdir $B" \
 		--define "_rpmint_installdir $CROSS/m68k-atari-mintelf" \
 		--define "buildtype $cpu" --define "_arch $arch" \
 		--target "$arch-atari-mint" \
 		"$spec" > "$B/logs/$name-$cpu.log" 2>&1 || { tail -25 "$B/logs/$name-$cpu.log"; exit 1; }
-	grep '^Wrote:' "$B/logs/$name-$cpu.log"
+	grep '^Wrote:' "$B/logs/$name-$cpu.log" || true
 done

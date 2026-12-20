@@ -20,8 +20,9 @@ clone() { [ -d "$SRC/$2" ] || git clone -q --depth 1 ${3:+-b $3} "https://github
 clone m68k-atari-mint-binutils-gdb binutils binutils-2_42-mintelf
 clone m68k-atari-mint-gcc gcc gcc-13-mintelf
 for r in mintlib fdlibm gemlib mintbin; do clone $r $r; done
-# mintlib fixes sent upstream (freemint/mintlib#96, #97, #98, #99) that SpareMiNT
-# packages need; skipped once mintlib contains them
+# mintlib fixes that SpareMiNT packages need (sent upstream: freemint/mintlib#96,
+# #97, #98, #99; 0005, the getaddrinfo() overflow, not sent yet); skipped once
+# mintlib contains them
 REPO=$(cd "$(dirname "$0")/.." && pwd)
 for p in "$REPO"/patches/mintlib/*.patch; do
 	if git -C "$SRC/mintlib" apply --check "$p" 2>/dev/null; then
