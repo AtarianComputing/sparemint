@@ -186,3 +186,26 @@ Speed in ARAnyM (relative; real hardware is slower):
   instead of -1/ECHILD when called with WNOHANG and there are no children
   (a "work-around for kernel bug" in `unix/wait4.c`; current kernels report
   the error correctly).
+
+## Thorsten's other specs
+
+- rpmint has about 200 specs ported to rpm 4 (`www/rpm/SPECS`) and 215 old
+  SpareMiNT specs that were never ported (`todo/s`: less, nano, rsync, sudo,
+  e2fsprogs, psmisc and more).
+- Of the ported specs, 54 build as they are (`EXTRA` in
+  `build/spm-buildall.sh`) and install together with the other sets in
+  ARAnyM (121 packages, `rpm -Va` clean apart from `/etc/shells`).
+- 29 of them need archives that exist only in Thorsten's source rpms (his
+  git snapshots, or the original URL is dead). `build/sources.txt` points to
+  the `.src.rpm` on tho-otto.m68k.eu, and `spm-rpmbuild.sh` takes the archive
+  out of it.
+- Built but held back, because their dependencies aren't packaged yet: man
+  (groff, less), help2man (perl-gettext), xpdf, chkfontpath, urw-fonts and
+  gdos-X-fonts (X11), ImageMagick and tiff (ask for `libjpeg`, which the jpeg
+  package doesn't provide under that name).
+- Still failing, December 2026 (75): X11 and GTK programs; cmake missing on
+  the build host (graphite2, libaom, libsolv); no threads in mintlib
+  (libvpx, libde265, zita-resampler); link errors (arc, dhcp, gdbm, mksh,
+  pixman, pth and others); autoconf, automake and x3270 don't know
+  `m68k-atari-mintelf`; git needs a newer curl API; groff, mintbin, python
+  and gcc need work of their own; about ten archives are still missing.

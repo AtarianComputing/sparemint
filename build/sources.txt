@@ -16,3 +16,34 @@ zip30.tgz https://downloads.sourceforge.net/project/infozip/Zip%203.x%20%28lates
 tree-1.8.0.tgz http://deb.debian.org/debian/pool/main/t/tree/tree_1.8.0.orig.tar.gz
 mingetty-0.9.4.tar.gz https://src.fedoraproject.org/repo/pkgs/mingetty/mingetty-0.9.4.tar.gz/2366883ee2253c7116b2ee0d9aafbb06/mingetty-0.9.4.tar.gz
 shadow-4.1.4.3.tar.bz2 https://src.fedoraproject.org/repo/pkgs/shadow-utils/shadow-4.1.4.3.tar.bz2/b8608d8294ac88974f27b20f991c0e79/shadow-4.1.4.3.tar.bz2
+# Archives found only in Thorsten Otto's source rpms (his git snapshots, or the
+# original URL is dead); spm-rpmbuild.sh takes them out of the .src.rpm
+a52dec-0.8.0.tar.gz https://tho-otto.m68k.eu/download/rpm/RPMS/src/a52dec-0.8.0-1.src.rpm
+asap-5.0.1.tar.gz https://tho-otto.m68k.eu/download/rpm/RPMS/src/asap-5.0.1-1.src.rpm
+cflib-21.tar.xz https://tho-otto.m68k.eu/download/rpm/RPMS/src/cflib-21-20181123.src.rpm
+ctris-0.42.tar.bz2 https://tho-otto.m68k.eu/download/rpm/RPMS/src/ctris-0.42-1.src.rpm
+dosfstools-4.1+git.tar.xz https://tho-otto.m68k.eu/download/rpm/RPMS/src/dosfstools-4.1+git-1.src.rpm
+faad2-2.10.1.tar.gz https://tho-otto.m68k.eu/download/rpm/RPMS/src/faad2-2.10.1-1.src.rpm
+fdlibm-20240425.tar.xz https://tho-otto.m68k.eu/download/rpm/RPMS/src/fdlibm-20240425-2.src.rpm
+freetype-1.4.tar.gz https://tho-otto.m68k.eu/download/rpm/RPMS/src/freetype-1.4-2.src.rpm
+gemlib-0.44.0.tar.xz https://tho-otto.m68k.eu/download/rpm/RPMS/src/gemlib-0.44.0-20240425.src.rpm
+gnucobol-3.0rc1.tar.xz https://tho-otto.m68k.eu/download/rpm/RPMS/src/gnucobol-3.0rc1-1.src.rpm
+ldg-20171014.tar.xz https://tho-otto.m68k.eu/download/rpm/RPMS/src/ldg-20171014-1.src.rpm
+lha-1.14i.tar.xz https://tho-otto.m68k.eu/download/rpm/RPMS/src/lha-1.14i-1.src.rpm
+libexif-0.6.22.tar.bz2 https://tho-otto.m68k.eu/download/rpm/RPMS/src/libexif-0.6.22-1.src.rpm
+libffi-3.2.1.git.tar.xz https://tho-otto.m68k.eu/download/rpm/RPMS/src/libffi-3.2.1.git-1.src.rpm
+libmikmod-3.3.7.tar.gz https://tho-otto.m68k.eu/download/rpm/RPMS/src/libmikmod-3.3.7-1.src.rpm
+libpng-1.6.39.tar.xz https://tho-otto.m68k.eu/download/rpm/RPMS/src/libpng-1.6.39-1.src.rpm
+libxmp-4.6.0.tar.gz https://tho-otto.m68k.eu/download/rpm/RPMS/src/libxmp-4.6.0-1.src.rpm
+libyuv-1837.tar.xz https://tho-otto.m68k.eu/download/rpm/RPMS/src/libyuv-1837-1.src.rpm
+mp4v2-2.1.1.tar.gz https://tho-otto.m68k.eu/download/rpm/RPMS/src/mp4v2-2.1.1-1.src.rpm
+mpeg_lib-1.3.1.tar.gz https://tho-otto.m68k.eu/download/rpm/RPMS/src/mpeg_lib-1.3.1-1.src.rpm
+mtm-1.2.1.tar.gz https://tho-otto.m68k.eu/download/rpm/RPMS/src/mtm-1.2.1-1.src.rpm
+opkg-0.6.1.tar.gz https://tho-otto.m68k.eu/download/rpm/RPMS/src/opkg-0.6.1-1.src.rpm
+ping-20190714.tar.xz https://tho-otto.m68k.eu/download/rpm/RPMS/src/ping-20190714-1.src.rpm
+povray-3.6.1.tar.bz2 https://tho-otto.m68k.eu/download/rpm/RPMS/src/povray-3.6.1-1.src.rpm
+rhash-1.3.8.tar.gz https://tho-otto.m68k.eu/download/rpm/RPMS/src/rhash-1.3.8-1.src.rpm
+traceroute-1.4a5.tar.xz https://tho-otto.m68k.eu/download/rpm/RPMS/src/traceroute-1.4a5-1.src.rpm
+windom-2.0.1.tar.xz https://tho-otto.m68k.eu/download/rpm/RPMS/src/windom-2.0.1-1.src.rpm
+slang-1.4.9.tar.gz https://tho-otto.m68k.eu/download/rpm/RPMS/src/slang-1.4.9-2.src.rpm
+newt-0.50.tar.gz https://tho-otto.m68k.eu/download/rpm/RPMS/src/newt-0.50-5.src.rpm

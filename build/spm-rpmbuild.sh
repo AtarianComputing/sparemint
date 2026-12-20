@@ -64,6 +64,16 @@ for u in $(rpmspec -P --define "buildtype 020" --define "_topdir $B" "$spec" 2>/
 	alt=$(awk -v f="$f" '$1 == f { print $2 }' "$REPO/build/sources.txt")
 	case $u in *://*) ;; *) [ -n "$alt" ] || continue;; esac
 	url=${alt:-$u}; url=${url/#ftp:\/\/ftp.gnu.org/https://ftp.gnu.org}
+	case $url in *.src.rpm)
+		# only in Thorsten Otto's source rpm (his own snapshot, or a dead
+		# URL): take the archive out of it
+		mkdir -p "$B/SRPMS-cache"
+		s=$B/SRPMS-cache/${url##*/}
+		[ -f "$s" ] || curl -fsSL --retry 2 --connect-timeout 30 -o "$s" "$url" || rm -f "$s"
+		[ -f "$s" ] && (cd "$B/SOURCES" && rpm2cpio "$s" | cpio -i --quiet "$f")
+		[ -f "$B/SOURCES/$f" ] || { echo "download failed: $f ($url)"; exit 1; }
+		continue;;
+	esac
 	curl -fsSL --retry 2 --connect-timeout 30 -o "$B/SOURCES/$f" "$url" ||
 		{ rm -f "$B/SOURCES/$f"; echo "download failed: $f ($url); add it to build/sources.txt"; exit 1; }
 done
