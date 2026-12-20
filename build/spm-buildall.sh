@@ -14,10 +14,12 @@ bash coreutils sed grep gawk findutils gzip tar cpio patch make file
 unzip zip pkgconf info tree"
 # network set: user tables, TLS root certificates, FTP client, SSH
 NET="setup ca-certificates tnftp openssh"
+# boot set: init (MiNTOS), getty, login and account tools
+BOOT="mintos mingetty shadow"
 # Not built yet; Thorsten Otto's packages are used for now:
 #   timezone (no spec in rpmint), perl (needs his perl-cross-mint.tar.gz, which
 #   was never published), rpm (needs perl).
-list=${*:-$BASE $NET}
+list=${*:-$BASE $NET $BOOT}
 ok=""; bad=""
 for n in $list; do
 	spec=$RPMINT/www/rpm/SPECS/$n.spec

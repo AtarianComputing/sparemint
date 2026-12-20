@@ -9,10 +9,11 @@ yet) a new installer and online updater. As piku proposed for RPMint, the distri
 what lives on the ext2 partition; the kernel, XaAES and the installer are not
 packages here.
 
-> **SpareMiNT 2 is at an early stage.** 62 packages (the base set plus a
-> network set with OpenSSH) build and install with dependency checks in
-> ARAnyM, where ssh, scp, sftp and pty logins work
-> ([findings](docs/findings.md#openssh)). Installing them one at a time, rpm needs at most about 11 MB of
+> **SpareMiNT 2 is at an early stage.** 65 packages (the base set, a network
+> set with OpenSSH, and a boot set with MiNTOS init) build and install with
+> dependency checks in ARAnyM. There the machine boots through init, which
+> starts sshd and a login on the console, and ssh, scp, sftp and pty logins
+> work ([findings](docs/findings.md#openssh), [init](docs/findings.md#init)). Installing them one at a time, rpm needs at most about 11 MB of
 > free RAM; the test machine had 44 MB. There is no installer yet, and
 > nothing has been tested on real hardware. Follow the progress here.
 
@@ -172,7 +173,12 @@ libraries are built for (68020-60, ColdFire and 68000).
 ```
 WORK=~/atari-work test/spm-machine.sh RPM...      # build $WORK/spm
 WORK=~/atari-work test/spm-machine.sh --run 300   # boot it, print the log
+SPM_INIT=1 WORK=~/atari-work test/spm-machine.sh --run 120   # boot through init
 ```
+
+The first boot runs `test/spmtest.sh`, which installs every package with rpm.
+With `SPM_INIT=1` the machine boots the installed system through `/sbin/init`
+(`test/mint-init.cnf`), and `test/inittest.sh` checks it.
 
 It needs ARAnyM, EmuTOS, a FreeMiNT 1.19 kernel and sys-root in
 `$WORK/aranym`, and a FreeMiNT source tree with a built `ext2.xfs` in

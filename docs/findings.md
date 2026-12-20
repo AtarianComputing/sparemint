@@ -95,3 +95,26 @@ them. Drive C: stays FAT, because TOS can't boot from ext2.
   argument lists: every `scp -q` or `scp -v`, never plain `scp` or `ssh`.
   Found by catching the bad `explicit_bzero()` call, then dumping the key and
   the memory before it from `ssh_ed25519_cleanup()`.
+
+## Init
+
+The boot set is MiNTOS 1.4.1 init (Stephen Usher), mingetty and shadow
+(login, su, passwd), from Sparemint's source RPMs.
+
+- init builds with today's mintlib after small changes (`patches/mintos/`):
+  mintlib's `logwtmp()` and `logout()` for wtmp and utmp, `struct dirent`
+  without `d_namlen`, `Fxattr()` for the hidden-process check,
+  `setpgid(0, 0)`.
+- FreeMiNT reboots whenever init exits, so "halt" (init's `exit(0)`) came
+  back up as a reboot. init now ends with `Shutdown()`: halt on SIGTERM,
+  reboot on SIGUSR1 (`/sbin/halt`, `/sbin/reboot`).
+- On shutdown init skipped the `update` process only if its pid was lower
+  than init's. On FreeMiNT `update` is a kernel thread, started after init,
+  that ignores SIGKILL, so init waited for it and warned that some processes
+  would not die. It now skips `update` by name.
+- init, login and last append only to wtmp and lastlog files that exist:
+  the mintos package ships empty ones.
+- mintlib's `gethostname()` reads `/etc/hostname`; without it the console
+  prompt said "unknown login:". setup now ships one ("atari").
+- shadow 4.1.4.3's config.sub predates `m68k-atari-mintelf`: configure with
+  `--host=m68k-atari-mint` and name the tools. crypt() is in libc.

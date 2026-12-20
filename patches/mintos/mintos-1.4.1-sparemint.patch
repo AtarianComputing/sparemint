@@ -1,0 +1,195 @@
+SpareMiNT 2: build MiNTOS init with today's mintlib and FreeMiNT.
+- modern headers (sys/ioctl.h, dirent.h, mint/mintbind.h), strerror()
+- utmp/wtmp through mintlib (logwtmp/logout, paths from <paths.h>)
+- process scan of u:/proc: no d_namlen, hidden check with Fxattr()
+- setpgid(0, 0) for the BSD two-argument setpgrp()
+- shutdown: skip the update kernel thread whatever its pid; utmp 0644
+- halt with Shutdown() (FreeMiNT reboots when init exits); SIGUSR1 reboots
+
+diff -ruN pa/lib/getttyent.c pb/lib/getttyent.c
+--- a/lib/getttyent.c	2026-12-20 08:10:03.049097342 +0200
++++ b/lib/getttyent.c	2026-12-20 08:10:03.049097342 +0200
+@@ -17,6 +17,7 @@
+  */
+  
+ #include <stdio.h>
++#include <string.h>
+ #include <ctype.h>
+ #include <ttyent.h>
+ 
+diff -ruN pa/usrsbin/init/init.c pb/usrsbin/init/init.c
+--- a/usrsbin/init/init.c	2026-12-20 08:10:03.049097342 +0200
++++ b/usrsbin/init/init.c	2026-12-20 08:10:03.049097342 +0200
+@@ -56,6 +56,12 @@
+ #define VERSION 1.6
+ 
+ #include <stdio.h>
++#include <stdlib.h>
++#include <string.h>
++#include <unistd.h>
++#include <time.h>
++#include <errno.h>
++#include <utmp.h>
+ #include <fcntl.h>
+ #include <signal.h>
+ #include <sys/types.h>
+@@ -66,14 +72,31 @@
+ #include <sys/resource.h>
+ 
+ #ifdef MINT
+-#include <ioctl.h>
+-#include <sys/dir.h>
++#include <sys/ioctl.h>
++#include <dirent.h>
+ #include <sys/stat.h>
+-#include <mintbind.h>
++#include <mint/mintbind.h>
++#include <mint/ostruct.h>
+ 
+ #include "version.h"
+ 
+-extern char *strchr();
++/* SpareMiNT 2: wtmp and utmp through mintlib (paths from <paths.h>) */
++#define write_wtmp(l, n, h, t)	(logwtmp(l, n, h), 0)
++#define write_utmp(l, n, h, t)	logout(l)
++
++/* Fxattr() record of the kernel (no mintlib header has it) */
++typedef struct {
++	unsigned short mode;
++	long index;
++	unsigned short dev, rdev, nlink, uid, gid;
++	long size, blksize, nblocks;
++	unsigned short mtime, mdate, atime, adate, ctime, cdate;
++	unsigned short attr, reserved2;
++	long reserved3[2];
++} XATTR;
++#ifndef FA_HIDDEN
++#define FA_HIDDEN 0x02
++#endif
+ #endif
+ 
+ #define SKIP_RC_BOOT	0x01
+@@ -88,7 +111,8 @@
+ 
+ int flags;
+ 
+-void reread_ttys(), do_single_user(), cease_new_ttys(), generic(), do_shutdown();
++void reread_ttys(), do_single_user(), cease_new_ttys(), generic(), do_shutdown(), do_reboot();
++static int reboot_after = 0;
+ void handle_sigalrm();
+ 
+ #ifdef BANANA
+@@ -145,6 +169,7 @@
+ 	signal(SIGHUP, reread_ttys);
+ 	signal(SIGINT, do_single_user);
+ 	signal(SIGTERM, do_shutdown);
++	signal(SIGUSR1, do_reboot);
+ 	signal(SIGTSTP, cease_new_ttys);
+ 	signal(SIGALRM, handle_sigalrm);
+ 
+@@ -164,20 +189,21 @@
+ 		single_user();
+ 
+ 	if (write_wtmp("~", "reboot", "\0", time(0L)) == -1)
+-		fprintf(console, "init: reboot: writing wtmp entry: %s\n", sys_errlist[errno]);
++		fprintf(console, "init: reboot: writing wtmp entry: %s\n", strerror(errno));
+ 
+ /*
+  * Clear out the utmp file...
+  */
+-	unlink("/etc/utmp");
++	unlink(_PATH_UTMP);
+ 	
+ /*
+  * Re-create it... this is cludge... I don't know why, but creat() produces a
+  * file of zero length which acts rather like /dev/null, the only thing which
+  * gets bigger when you write to it is the size given by ls(1)!
+  */
+-	if ((fp = fopen("/etc/utmp", "w")) != NULL)
++	if ((fp = fopen(_PATH_UTMP, "w")) != NULL)
+ 	{
++		fchmod(fileno(fp), 0644);
+ 		fclose(fp);
+ 	}
+ 
+@@ -202,7 +228,7 @@
+ 	}
+ 
+ 	if (write_wtmp("~", "shutdown", "\0", time(0L)) == -1)
+-		fprintf(console, "init: shutdown: writing wtmp entry: %s\n", sys_errlist[errno]);
++		fprintf(console, "init: shutdown: writing wtmp entry: %s\n", strerror(errno));
+ 	exit(0);
+ }
+ 
+@@ -432,9 +458,17 @@
+ #endif
+ 
+ 	fprintf(console, "done.\n");
++	fflush(console);
++	Shutdown(reboot_after ? 2 : 0);	/* SHUT_COLD or SHUT_HALT */
+ 	exit(0);
+ }
+ 
++void do_reboot()
++{
++	reboot_after = 1;
++	do_shutdown();
++}
++
+ do_killprocs()
+ {
+ 	register int i, j, doit, waitpid, wontdie = 0;
+@@ -443,7 +477,7 @@
+ #ifdef MINT
+ 	int pid, deadpid;
+ 	DIR *procdir;
+-	struct direct *entry;
++	struct dirent *entry;
+ 	char *pointer;
+ 	int num_procs;
+ 	int first_time = 1;
+@@ -478,20 +512,20 @@
+ 			while ((entry = readdir(procdir)) != NULL)
+ 			{
+ 				char statf[0x80] = "u:/proc/";
+-				struct stat st;
++				XATTR st;
+ 
+-				entry->d_name[entry->d_namlen] = '\0';
+-				pointer = strchr(entry->d_name, '.');
++				if ((pointer = strchr(entry->d_name, '.')) == NULL)
++					continue;
+ 				sscanf(++pointer, "%3d", &pid);
+-				if (!updatepid && pid < getpid() && !strncmp
++				if (!updatepid && !strncmp
+ 				    (entry->d_name, "update.", pointer-1-entry->d_name))
+ 					updatepid = pid;
+ 
+ 				/* don't wait() for update or TSRs...	-nox */
+ 				strcpy (statf+sizeof "u:/proc", entry->d_name);
+ 				if ((pid != getpid()) && (pid != 0) &&
+-				    (pid != updatepid) && !stat (statf, &st) &&
+-				    !(st.st_attr & FA_HIDDEN))
++				    (pid != updatepid) && Fxattr(0, statf, &st) == 0 &&
++				    !(st.attr & FA_HIDDEN))
+ 				{
+ 					num_procs++;
+ 					switch (first_time)
+@@ -535,7 +569,7 @@
+ 	setttyent();
+ 
+ 	if ((entry = getttynam(name)) == NULL)
+-		return;
++		return 0;
+ 
+ 	endttyent();
+ 
+@@ -573,7 +607,7 @@
+ 
+ 	if ((pid = vfork()) == 0)
+ 	{
+-		setpgrp(getpid(), getpid());
++		setpgid(0, 0);
+ 
+ 		tty = open(ttyname, O_RDWR);
+ 

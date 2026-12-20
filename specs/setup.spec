@@ -1,7 +1,7 @@
 Summary:        The SpareMiNT user, group and shell tables
 Name:           setup
 Version:        2.0
-Release:        1
+Release:        2
 License:        Public Domain
 Group:          System/Base
 URL:            https://github.com/AtarianComputing/sparemint
@@ -16,8 +16,8 @@ Requires:       filesystem
 
 %description
 The system tables every multi-user program reads: /etc/passwd and
-/etc/group with the root, nobody and sshd accounts, /etc/shells and
-/etc/hosts. They are configuration files: rpm keeps local changes on
+/etc/group with the root, nobody and sshd accounts, /etc/shells,
+/etc/hosts and /etc/hostname (the machine name, "atari" to begin with). They are configuration files: rpm keeps local changes on
 update.
 
 root has no password. Programs that check passwords (sshd) then refuse
@@ -46,8 +46,9 @@ cat > %{buildroot}/etc/shells <<'EOF'
 /bin/bash
 EOF
 cat > %{buildroot}/etc/hosts <<'EOF'
-127.0.0.1	localhost
+127.0.0.1	localhost atari
 EOF
+echo atari > %{buildroot}/etc/hostname
 
 %files
 %defattr(-,root,root)
@@ -55,7 +56,10 @@ EOF
 %config(noreplace) /etc/group
 %config(noreplace) /etc/shells
 %config(noreplace) /etc/hosts
+%config(noreplace) /etc/hostname
 
 %changelog
+* Sun Dec 20 2026 AtarianComputing <AtarianComputing@users.noreply.github.com>
+- /etc/hostname (mintlib reads the machine name from it)
 * Sat Dec 19 2026 AtarianComputing <AtarianComputing@users.noreply.github.com>
 - SpareMiNT 2: first version

@@ -45,6 +45,12 @@ echo "1 2 3" | gawk '{print $1+$2+$3}'
 file /bin/bash
 printf 'ab\n' > /tmp/t.txt && (cd /tmp && zip -q t.zip t.txt && unzip -l t.zip | tail -1)
 cat /kern/meminfo | head -2
+echo "== init set"
+ls -l /sbin/init /sbin/mingetty /bin/login /bin/su /etc/ttytab /etc/rc /etc/rc.d/sshd
+su -s /bin/sh nobody -c id; echo "su rc=$?"
+# the next boot (spm-machine.sh with SPM_INIT=1) runs init; /etc/rc.local
+# then starts the init test
+echo '[ -f /h/inittest.sh ] && /bin/bash /h/inittest.sh &' >> /etc/rc.local
 echo "== network set"
 printf '%-22s ' "tnftp:"; tnftp -? 2>&1 | head -1
 printf '%-22s ' "CA bundle:"; grep -c "BEGIN CERTIFICATE" /etc/ssl/cert.pem

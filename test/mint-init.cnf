@@ -1,0 +1,14 @@
+# SpareMiNT test machine, booting through init (spm-machine.sh, SPM_INIT=1)
+sln d:/bin  u:/bin
+sln d:/sbin u:/sbin
+sln d:/usr  u:/usr
+sln d:/etc  u:/etc
+sln d:/var  u:/var
+sln d:/tmp  u:/tmp
+sln d:/root u:/root
+sln d:/mnt  u:/mnt
+sln d:/home u:/home
+sln d:/opt  u:/opt
+setenv PATH /bin:/usr/bin:/sbin:/usr/sbin
+setenv TMPDIR /tmp
+INIT=u:/sbin/init

@@ -5,7 +5,7 @@
 Summary:        Secure Shell client and server (remote login program)
 Name:           %{pkgname}
 Version:        10.6p2
-Release:        1
+Release:        2
 License:        BSD-2-Clause AND MIT
 Group:          Productivity/Networking/SSH
 
@@ -36,8 +36,9 @@ server (sshd).
 
 On first install an Ed25519 host key is made (a few seconds on a 68060).
 To also offer RSA and ECDSA host keys, run "ssh-keygen -A" (RSA takes
-minutes on a 68030). Start the server with /usr/sbin/sshd; log in with a
-key in ~/.ssh/authorized_keys.
+minutes on a 68030). With mintos, /etc/rc starts the server at boot
+(/etc/rc.d/sshd; chmod -x it to stop that); otherwise run /usr/sbin/sshd.
+Log in with a key in ~/.ssh/authorized_keys.
 
 SpareMiNT build notes: no PAM, no PKCS#11 or FIDO tokens (FreeMiNT has
 no dlopen), no sandbox for the pre-authentication process (privilege
@@ -100,7 +101,18 @@ done
 [ "%{buildroot}" != "/" ] && rm -rf %{buildroot}%{_rpmint_sysroot}
 rmdir %{buildroot}%{_rpmint_installdir} || :
 rmdir %{buildroot}%{_prefix} 2>/dev/null || :
-mkdir -p %{buildroot}/var/empty
+mkdir -p %{buildroot}/var/empty %{buildroot}/etc/rc.d
+# service script for /etc/rc (mintos): chmod -x to keep sshd from starting
+cat > %{buildroot}/etc/rc.d/sshd <<'EOF'
+#!/bin/sh
+# /etc/rc.d/sshd: start or stop the OpenSSH server
+case "$1" in
+start)	echo "Starting sshd"; /usr/sbin/sshd ;;
+stop)	[ -f /var/run/sshd.pid ] && kill "$(cat /var/run/sshd.pid)" ;;
+*)	echo "usage: $0 start|stop" >&2; exit 1 ;;
+esac
+EOF
+chmod 755 %{buildroot}/etc/rc.d/sshd
 # PKCS#11 and FIDO providers are shared libraries, which FreeMiNT cannot load
 rm -f %{buildroot}%{_rpmint_target_prefix}/libexec/ssh/ssh-pkcs11-helper \
 	%{buildroot}%{_rpmint_target_prefix}/libexec/ssh/ssh-sk-helper \
@@ -132,6 +144,8 @@ fi
 %config(noreplace) /etc/ssh/ssh_config
 %config(noreplace) /etc/ssh/sshd_config
 %config /etc/ssh/moduli
+%dir /etc/rc.d
+%config(noreplace) /etc/rc.d/sshd
 %{_isysroot}%{_rpmint_target_prefix}/bin/*
 %{_isysroot}%{_rpmint_target_prefix}/sbin/sshd
 %{_isysroot}%{_rpmint_target_prefix}/libexec/ssh
@@ -141,6 +155,8 @@ fi
 %ghost %attr(0644,root,root) %config(noreplace) /etc/ssh/ssh_host_ed25519_key.pub
 
 %changelog
+* Sun Dec 20 2026 AtarianComputing <AtarianComputing@users.noreply.github.com>
+- /etc/rc.d/sshd service script; rebuilt with mintlib's getaddrinfo() fix.
 * Sat Dec 19 2026 AtarianComputing <AtarianComputing@users.noreply.github.com>
 - SpareMiNT 2: OpenSSH 10.6p2 for FreeMiNT, with OpenSSL 1.1.1. Patch: no
   mmap in lib_contains_symbol(), use mintlib's struct statvfs.

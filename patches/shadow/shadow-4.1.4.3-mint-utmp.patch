@@ -1,0 +1,40 @@
+--- shadow-4.1.4.3.orig/libmisc/utmp.c	2011-02-13 12:58:11.000000000 +0000
++++ shadow-4.1.4.3/libmisc/utmp.c	2015-04-17 00:35:44.000000000 +0000
+@@ -246,37 +246,6 @@
+ 		utent->ut_syslen = MIN (strlen (hostname),
+ 		                        sizeof (utent->ut_host));
+ #endif				/* HAVE_STRUCT_UTMP_UT_SYSLEN */
+-#if defined(HAVE_STRUCT_UTMP_UT_ADDR) || defined(HAVE_STRUCT_UTMP_UT_ADDR_V6)
+-		if (getaddrinfo (hostname, NULL, NULL, &info) == 0) {
+-			/* getaddrinfo might not be reliable.
+-			 * Just try to log what may be useful.
+-			 */
+-			if (info->ai_family == AF_INET) {
+-				struct sockaddr_in *sa =
+-					(struct sockaddr_in *) info->ai_addr;
+-#ifdef HAVE_STRUCT_UTMP_UT_ADDR
+-				memcpy (&(utent->ut_addr),
+-				        &(sa->sin_addr),
+-				        MIN (sizeof (utent->ut_addr),
+-				             sizeof (sa->sin_addr)));
+-#endif				/* HAVE_STRUCT_UTMP_UT_ADDR */
+-#ifdef HAVE_STRUCT_UTMP_UT_ADDR_V6
+-				memcpy (utent->ut_addr_v6,
+-				        &(sa->sin_addr),
+-				        MIN (sizeof (utent->ut_addr_v6),
+-				             sizeof (sa->sin_addr)));
+-			} else if (info->ai_family == AF_INET6) {
+-				struct sockaddr_in6 *sa =
+-					(struct sockaddr_in6 *) info->ai_addr;
+-				memcpy (utent->ut_addr_v6,
+-				        &(sa->sin6_addr),
+-				        MIN (sizeof (utent->ut_addr_v6),
+-				             sizeof (sa->sin6_addr)));
+-#endif				/* HAVE_STRUCT_UTMP_UT_ADDR_V6 */
+-			}
+-			freeaddrinfo (info);
+-		}
+-#endif		/* HAVE_STRUCT_UTMP_UT_ADDR || HAVE_STRUCT_UTMP_UT_ADDR_V6 */
+ 		free (hostname);
+ 	}
+ 	/* ut_exit is only for DEAD_PROCESS */

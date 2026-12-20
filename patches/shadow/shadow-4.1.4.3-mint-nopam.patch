@@ -1,0 +1,10 @@
+--- shadow-4.1.4.3.orig/etc/Makefile.in	2011-02-15 17:18:14.000000000 +0000
++++ shadow-4.1.4.3/etc/Makefile.in	2015-04-17 23:49:51.000000000 +0000
+@@ -274,7 +274,6 @@
+ 	$(sysconf_DATA) \
+ 	$(default_DATA)
+ 
+-SUBDIRS = pam.d
+ all: all-recursive
+ 
+ .SUFFIXES:

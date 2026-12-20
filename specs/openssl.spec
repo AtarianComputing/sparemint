@@ -9,7 +9,7 @@
 Summary:        Secure Sockets and Transport Layer Security
 Name:           %{crossmint}%{pkgname}
 Version:        1.1.1p
-Release:        2
+Release:        3
 License:        OpenSSL
 Group:          Productivity/Networking/Security
 
@@ -105,6 +105,10 @@ mv %{buildroot}%{_rpmint_sysroot}/etc %{buildroot}/etc
 [ "%{buildroot}" != "/" ] && rm -rf %{buildroot}%{_rpmint_sysroot}
 rmdir %{buildroot}%{_rpmint_installdir} || :
 rmdir %{buildroot}%{_prefix} 2>/dev/null || :
+# "man passwd" is shadow's passwd(1); this page is for "openssl passwd"
+for f in $(find %{buildroot} -path '*/man1/passwd.1*'); do
+	mv "$f" "$(dirname "$f")/openssl-passwd.1.gz"
+done
 %endif
 
 %clean
@@ -132,6 +136,8 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Sun Dec 20 2026 AtarianComputing <AtarianComputing@users.noreply.github.com>
+- man1/passwd.1 renamed openssl-passwd.1 (passwd.1 is shadow's)
 * Sat Dec 19 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Do not require perl(WWW::Curl::Easy) (only tsget.pl uses it)
 

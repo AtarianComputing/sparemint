@@ -7,6 +7,7 @@
 #
 #   WORK=~/atari-work scripts/spm-machine.sh RPM...      build $WORK/spm
 #   WORK=~/atari-work scripts/spm-machine.sh --run [secs] boot it, show the log
+#   SPM_INIT=1 ... --run 90   boot the installed system through /sbin/init
 #
 # The partition holds the unpacked packages ("bootstrap" root, like EasyMiNT's
 # ROOTFS.TGZ) plus /root/rpms with every RPM given, so rpm can reinstall them.
@@ -23,6 +24,12 @@ if [ "${1:-}" = "--run" ]; then
 	export DISPLAY=:99 SDL_AUDIODRIVER=dummy
 	pkill -f aranym-mmu || true
 	rm -f "$A/drive_c/spmtest.log" "$A/drive_c/spmtest.done"
+	# SPM_INIT=1: boot through /sbin/init (mintos) instead of running the
+	# install test; /etc/rc.local then runs H:\inittest.sh
+	if [ "${SPM_INIT:-}" ]; then cnf=$REPO/test/mint-init.cnf; else cnf=$REPO/test/mint.cnf; fi
+	# (TOS rewrites a boot sector field mtools checks)
+	MTOOLS_SKIP_CHECK=1 mcopy -o -i "$A/boot.img" "$cnf" ::/mint/1-19-cur/mint.cnf
+	cp "$REPO/test/inittest.sh" "$A/drive_c/inittest.sh"
 	cd "$A" && (timeout $((WAIT + 10)) "$WORK/aranym-bin/bin/aranym-mmu" -c config >"$A/aranym.log" 2>&1 &)
 	for _ in $(seq "$WAIT"); do [ -f "$A/drive_c/spmtest.done" ] && break; sleep 1; done
 	sleep 2

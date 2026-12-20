@@ -14,3 +14,5 @@ file-5.45.tar.gz https://astron.com/pub/file/file-5.45.tar.gz
 unzip60.tgz https://downloads.sourceforge.net/project/infozip/UnZip%206.x%20%28latest%29/UnZip%206.0/unzip60.tar.gz
 zip30.tgz https://downloads.sourceforge.net/project/infozip/Zip%203.x%20%28latest%29/3.0/zip30.tar.gz
 tree-1.8.0.tgz http://deb.debian.org/debian/pool/main/t/tree/tree_1.8.0.orig.tar.gz
+mingetty-0.9.4.tar.gz https://src.fedoraproject.org/repo/pkgs/mingetty/mingetty-0.9.4.tar.gz/2366883ee2253c7116b2ee0d9aafbb06/mingetty-0.9.4.tar.gz
+shadow-4.1.4.3.tar.bz2 https://src.fedoraproject.org/repo/pkgs/shadow-utils/shadow-4.1.4.3.tar.bz2/b8608d8294ac88974f27b20f991c0e79/shadow-4.1.4.3.tar.bz2
