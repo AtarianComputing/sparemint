@@ -49,3 +49,4 @@ traceroute-1.4a5.tar.xz https://github.com/AtarianComputing/sparemint/releases/d
 windom-2.0.1.tar.xz https://github.com/AtarianComputing/sparemint/releases/download/sources/windom-2.0.1.tar.xz # windom-2.0.1-1.src.rpm
 slang-1.4.9.tar.gz https://github.com/AtarianComputing/sparemint/releases/download/sources/slang-1.4.9.tar.gz # slang-1.4.9-2.src.rpm
 newt-0.50.tar.gz https://github.com/AtarianComputing/sparemint/releases/download/sources/newt-0.50.tar.gz # newt-0.50-5.src.rpm
+man-1.5g.tar.gz https://github.com/AtarianComputing/sparemint/releases/download/sources/man-1.5g.tar.gz # man-1.5g-4.src.rpm

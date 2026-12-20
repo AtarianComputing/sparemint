@@ -43,6 +43,10 @@ echo hello sparemint | bzip2 | bzip2 -dc
 echo hello sparemint | zstd -q | zstd -dqc
 echo "1 2 3" | gawk '{print $1+$2+$3}'
 file /bin/bash
+# man pages: man unpacks the page, groff formats it, less is the pager
+# (coreutils ships no man pages: they are made by running the programs)
+GROFF_NO_SGR=1 MANPAGER=cat man less 2>&1 | sed "s/.\x08//g" | grep -m1 -A1 "^NAME"; echo "man rc=$? (0)"
+printf "line1\nline2\n" | less -F -X | tail -1
 printf 'ab\n' > /tmp/t.txt && (cd /tmp && zip -q t.zip t.txt && unzip -l t.zip | tail -1)
 cat /kern/meminfo | head -2
 echo "== init set"

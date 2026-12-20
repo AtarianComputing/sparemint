@@ -16,12 +16,13 @@ unzip zip pkgconf info tree"
 NET="setup ca-certificates tnftp openssh"
 # boot set: init (MiNTOS), getty, login and account tools
 BOOT="mintos mingetty shadow"
-# Thorsten Otto's other ported specs that build as they are (in dependency
-# order): tools, GEM libraries, image and audio libraries
+# Thorsten Otto's other ported specs (a few with fixes in specs/), in dependency
+# order: tools, GEM libraries, image and audio libraries, man pages
 EXTRA="m4 bison flex autoconf-archive diffutils dosfstools lha rhash ninja libuv
 isl mpc libffi glib libedit dash slang newt fribidi libxml opkg gnucobol
 cflib gemlib ldg windom fdlibm freetype ctris mtm ping traceroute
-jpeg libpng lcms2 libexif libyuv povray
+jpeg libpng lcms2 tiff libexif libyuv povray ImageMagick
+groff less man help2man
 libogg libvorbis libtheora flac libsndfile vorbis-tools lame libmad mpg123 a52dec
 faad2 mp4v2 mpeg_lib libmikmod libxmp asap"
 # Not built yet; Thorsten Otto's packages are used for now:

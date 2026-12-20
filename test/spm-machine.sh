@@ -80,7 +80,7 @@ mcopy -s -i "$A/boot.img" "$A/boot/mint" ::/
 # D: ext2 root partition (features old ext2.xfs understands)
 rm -f "$A/rootfs.img"
 mke2fs -q -t ext2 -b 1024 -I 128 -O ^dir_index,^resize_inode,^ext_attr,^large_file \
-	-L spmroot -d "$A/root" "$A/rootfs.img" "${SPM_SIZE_KB:-1048576}"
+	-L spmroot -d "$A/root" "$A/rootfs.img" "${SPM_SIZE_KB:-2097152}"
 
 sed -e "s|^EmuTOS = .*|EmuTOS = $A/emutos/emutos-aranym.img|" \
     -e "s|^C = .*drive_c|C =|" -e "0,/^H =.*/s|^H =.*|H = $A/drive_c|" \

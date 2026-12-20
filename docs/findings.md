@@ -192,18 +192,27 @@ Speed in ARAnyM (relative; real hardware is slower):
 - rpmint has about 200 specs ported to rpm 4 (`www/rpm/SPECS`) and 215 old
   SpareMiNT specs that were never ported (`todo/s`: less, nano, rsync, sudo,
   e2fsprogs, psmisc and more).
-- Of the ported specs, 54 build as they are (`EXTRA` in
-  `build/spm-buildall.sh`) and install together with the other sets in
-  ARAnyM (121 packages, `rpm -Va` clean apart from `/etc/shells`).
+- Of the ported specs, 60 build (`EXTRA` in `build/spm-buildall.sh`), most
+  as they are, and install together with the other sets in ARAnyM (130
+  packages, `rpm -Va` clean apart from `/etc/shells`).
 - 29 of them need archives that exist only in Thorsten's source rpms (his
   git snapshots, or the original URL is dead). They are mirrored as the
   `sources` release of this repository (checked byte for byte against his
   `.src.rpm`), so the build doesn't depend on tho-otto.m68k.eu staying online.
   `spm-rpmbuild.sh` can also take an archive straight out of a `.src.rpm`.
-- Built but held back, because their dependencies aren't packaged yet: man
-  (groff, less), help2man (perl-gettext), xpdf, chkfontpath, urw-fonts and
-  gdos-X-fonts (X11), ImageMagick and tiff (ask for `libjpeg`, which the jpeg
-  package doesn't provide under that name).
+- Fixed in `specs/`: jpeg installs a `libjpeg.pc` and provides `libjpeg`
+  (tiff-devel and ImageMagick asked for them); ImageMagick doesn't require
+  the statically linked jpeg and tiff at run time; groff builds without X11,
+  gdiffmk runs `/bin/bash`, and groff requires plain `perl` (the generated
+  `perl >= 1:5.6` has an epoch that Thorsten's perl 5.26.1 lacks); man's
+  program paths point to `/usr/bin` (configure found them in the build
+  host's `/bin`, so man couldn't find gunzip and showed no compressed page);
+  help2man drops perl-gettext (built with `--disable-nls`, it isn't used).
+- less is a new rpm 4 spec (710; the old SpareMiNT spec was 458).
+- coreutils ships no man pages: they are made by running the programs,
+  which a cross build can't do.
+- Built but held back until X11 is packaged: xpdf, chkfontpath, urw-fonts and
+  gdos-X-fonts.
 - Still failing, December 2026 (75): X11 and GTK programs; cmake missing on
   the build host (graphite2, libaom, libsolv); no threads in mintlib
   (libvpx, libde265, zita-resampler); link errors (arc, dhcp, gdbm, mksh,
