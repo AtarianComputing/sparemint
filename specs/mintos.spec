@@ -5,7 +5,7 @@
 Summary:        BSD-style init for MiNT, with lean rc scripts
 Name:           %{pkgname}
 Version:        1.4.1
-Release:        1
+Release:        2
 # init.c carries only "(c) S.R.Usher 1991-94"; getttyent.c and ttyent.h
 # were placed into the public domain on 10 September 1994. The rc
 # scripts, halt, reboot and this spec are SpareMiNT's (GPL-3.0).
@@ -35,8 +35,9 @@ and restarts it when the session ends.
 Boot with INIT=u:/sbin/init in mint.cnf. /etc/rc runs every executable
 script in /etc/rc.d with "start" (chmod -x a script to disable it), then
 /etc/rc.local. "halt" stops all processes, syncs the file systems and
-halts the machine; "reboot" restarts it. "kill -HUP 1" rereads /etc/ttytab; "kill -INT 1" goes to
-single-user mode.
+halts the machine; "reboot" restarts it. Both first run /etc/rc.shutdown,
+which stops the /etc/rc.d services. "kill -HUP 1" rereads /etc/ttytab;
+"kill -INT 1" goes to single-user mode.
 
 Only init itself comes from MiNTOS; getty and login are mingetty and
 shadow's login.
@@ -93,6 +94,19 @@ cat > %{buildroot}/etc/rc.local <<'EOF'
 # /etc/rc.local: run at the end of /etc/rc. Add local commands here.
 EOF
 
+cat > %{buildroot}/etc/rc.shutdown <<'EOF'
+#!/bin/sh
+# /etc/rc.shutdown: run by init(8) on halt and reboot, before it stops the
+# remaining processes. Stops the services in /etc/rc.d (in reverse order),
+# after /etc/rc.shutdown.local.
+PATH=/bin:/usr/bin:/sbin:/usr/sbin; export PATH
+[ -f /etc/rc.shutdown.local ] && . /etc/rc.shutdown.local
+for s in $(ls -r /etc/rc.d); do
+	[ -x "/etc/rc.d/$s" ] && "/etc/rc.d/$s" stop
+done
+exit 0
+EOF
+
 cat > %{buildroot}/etc/rc.single <<'EOF'
 #!/bin/sh
 # /etc/rc.single: run by init(8) before the single-user shell.
@@ -112,7 +126,7 @@ cat > %{buildroot}/sbin/reboot <<'EOF'
 echo "System is going down for reboot."
 kill -USR1 1
 EOF
-chmod 755 %{buildroot}/sbin/halt %{buildroot}/sbin/reboot %{buildroot}/etc/rc %{buildroot}/etc/rc.single
+chmod 755 %{buildroot}/sbin/halt %{buildroot}/sbin/reboot %{buildroot}/etc/rc %{buildroot}/etc/rc.shutdown %{buildroot}/etc/rc.single
 ln -s halt %{buildroot}/sbin/shutdown
 
 %clean
@@ -129,11 +143,19 @@ ln -s halt %{buildroot}/sbin/shutdown
 %config(noreplace) /etc/ttytab
 %config(noreplace) /etc/rc
 %config(noreplace) /etc/rc.local
+%config(noreplace) /etc/rc.shutdown
 %config(noreplace) /etc/rc.single
 %attr(0644,root,root) %config(noreplace) %verify(not md5 size mtime) /var/log/wtmp
 %attr(0644,root,root) %config(noreplace) %verify(not md5 size mtime) /var/log/lastlog
 
 %changelog
+* Sun Dec 20 2026 AtarianComputing <AtarianComputing@users.noreply.github.com>
+- /etc/rc.shutdown stops the /etc/rc.d services on halt and reboot; then
+  init sends SIGTERM twice and SIGKILL, 1 s apart (was SIGHUP first and
+  5 s per round). The process scan skips "." and "..", which it counted
+  as processes that never died: every shutdown waited for the 30 s alarm.
+  Halt now takes about 2 s.
+
 * Sun Dec 20 2026 AtarianComputing <AtarianComputing@users.noreply.github.com>
 - SpareMiNT 2: MiNTOS 1.4.1 init, ported to today's mintlib; own rc
   scripts, ttytab, halt and reboot. init ends with Shutdown(), since

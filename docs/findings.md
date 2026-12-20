@@ -112,9 +112,49 @@ The boot set is MiNTOS 1.4.1 init (Stephen Usher), mingetty and shadow
   than init's. On FreeMiNT `update` is a kernel thread, started after init,
   that ignores SIGKILL, so init waited for it and warned that some processes
   would not die. It now skips `update` by name.
+- The first port of init's `u:/proc` scan (no `d_namlen` in mintlib) let
+  "." and ".." through: init counted them as processes that would not die,
+  and ".." even passed the `update` name test. Every halt waited for init's
+  30 s alarm. With them skipped, shutdown takes about 2 s: `/etc/rc.shutdown`
+  stops the services, then SIGTERM twice and SIGKILL, one second apart
+  (the original sent SIGHUP first, which makes sshd restart, and waited
+  five seconds per round).
 - init, login and last append only to wtmp and lastlog files that exist:
   the mintos package ships empty ones.
 - mintlib's `gethostname()` reads `/etc/hostname`; without it the console
   prompt said "unknown login:". setup now ships one ("atari").
 - shadow 4.1.4.3's config.sub predates `m68k-atari-mintelf`: configure with
   `--host=m68k-atari-mint` and name the tools. crypt() is in libc.
+
+## OpenSSL 3
+
+OpenSSL 3.5.10 (LTS) cross-compiles for MiNT without source patches: a
+ten-line target (`-m68020-60`, `-DB_ENDIAN`, `-DOPENSSL_NO_SECURE_MEMORY`,
+no threads, no asm) passed to `Configure --config=`. Measured against
+1.1.1p in December 2026, static binaries, stripped, built with GCC 13.5:
+
+| Binary | 1.1.1p | 3.5 | 3.5 lean | no OpenSSL |
+| --- | ---: | ---: | ---: | ---: |
+| ssh | 2.39 MB | 3.53 MB | 3.16 MB | 1.07 MB |
+| sshd-session | 2.47 MB | 3.61 MB | 3.24 MB | 1.15 MB |
+| ssh-keygen | 2.05 MB | 3.14 MB | 2.77 MB | 0.64 MB |
+| openssl | 2.58 MB | 4.43 MB | 3.50 MB | |
+
+"Lean" drops legacy ciphers, engines, DTLS, QUIC, SRP, CT, OCSP, TS, CMP and
+binary-field curves. "No OpenSSL" is OpenSSH's `--without-openssl`, which
+keeps Ed25519 keys, ChaCha20-Poly1305 and the post-quantum key exchanges
+but drops RSA and ECDSA keys and AES.
+
+Speed in ARAnyM (relative; real hardware is slower):
+
+- TLS 1.3 handshakes (ECDSA P-256 certificate, loopback): 5.9 per second
+  with 1.1.1p on both ends, 5.4 to 5.5 with 3.5: about 8% slower. The
+  X25519+ML-KEM hybrid that 3.5 offers by default took no measurable extra
+  time for one connection.
+- Bulk AES-128-GCM and SHA-256 are the same speed at 1 KB and larger; for
+  16-byte blocks 3.5 is about five times slower (per-call overhead of its
+  provider layer), which matters little for file transfers.
+- ECDSA P-256: 3.5 signs about 10% faster (0.114 s against 0.127 s) and
+  verifies at the same speed.
+- ssh logins (5 in a row to the same sshd): 3 s with the 1.1.1p client,
+  4 s with 3.5, 3 s without OpenSSL.

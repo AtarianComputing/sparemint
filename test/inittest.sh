@@ -16,4 +16,6 @@ sync
 # no spmtest.done: --run waits its full time, so the screenshot shows what
 # halt left on the console (a login prompt there means it rebooted)
 sed -i /inittest/d /etc/rc.local
+# /etc/rc.shutdown runs this before the services are stopped
+echo "echo rc.shutdown ran >> /h/spmtest.log" > /etc/rc.shutdown.local
 /sbin/halt

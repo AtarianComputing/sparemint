@@ -26,11 +26,11 @@ jobs:
     outputs:
       key: ${{ steps.key.outputs.key }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - id: key
         run: echo "key=toolchain-v1-${{ hashFiles('build/build-toolchain.sh', 'patches/mintlib/**') }}" >> "$GITHUB_OUTPUT"
       - id: cache
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v5
         with:
           path: ${{ env.WORK }}/cross-spm
           key: ${{ steps.key.outputs.key }}
@@ -41,7 +41,7 @@ jobs:
           sudo apt-get update -q && sudo apt-get install -y -q $HOST_PKGS
           PREFIX=$WORK/cross-spm SRC=$WORK/src BLD=$WORK/build build/build-toolchain.sh
       - if: steps.cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v5
         with:
           path: ${{ env.WORK }}/cross-spm
           key: ${{ steps.key.outputs.key }}
@@ -51,8 +51,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 340
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/cache/restore@v4
+      - uses: actions/checkout@v5
+      - uses: actions/cache/restore@v5
         with:
           path: ${{ env.WORK }}/cross-spm
           key: ${{ needs.toolchain.outputs.key }}
@@ -67,7 +67,7 @@ jobs:
           git fetch -q --depth 1 https://github.com/th-otto/rpmint.git $RPMINT_COMMIT
           git checkout -q FETCH_HEAD
       - name: Source cache
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: |
             ${{ env.WORK }}/spm-build/SOURCES

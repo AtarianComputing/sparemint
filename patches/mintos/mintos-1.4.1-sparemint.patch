@@ -5,10 +5,14 @@ SpareMiNT 2: build MiNTOS init with today's mintlib and FreeMiNT.
 - setpgid(0, 0) for the BSD two-argument setpgrp()
 - shutdown: skip the update kernel thread whatever its pid; utmp 0644
 - halt with Shutdown() (FreeMiNT reboots when init exits); SIGUSR1 reboots
+- shutdown runs /etc/rc.shutdown, then SIGTERM twice and SIGKILL, 1 s apart,
+  reaping without blocking
+- /proc scan skips "." and "..": they were counted as processes that never
+  died, which held every shutdown until the 30 s alarm
 
 diff -ruN pa/lib/getttyent.c pb/lib/getttyent.c
---- a/lib/getttyent.c	2026-12-20 08:10:03.049097342 +0200
-+++ b/lib/getttyent.c	2026-12-20 08:10:03.049097342 +0200
+--- a/lib/getttyent.c	2026-12-20 11:09:10.918973042 +0200
++++ b/lib/getttyent.c	2026-12-20 11:09:10.918973042 +0200
 @@ -17,6 +17,7 @@
   */
   
@@ -18,8 +22,8 @@ diff -ruN pa/lib/getttyent.c pb/lib/getttyent.c
  #include <ttyent.h>
  
 diff -ruN pa/usrsbin/init/init.c pb/usrsbin/init/init.c
---- a/usrsbin/init/init.c	2026-12-20 08:10:03.049097342 +0200
-+++ b/usrsbin/init/init.c	2026-12-20 08:10:03.049097342 +0200
+--- a/usrsbin/init/init.c	2026-12-20 11:09:10.918973042 +0200
++++ b/usrsbin/init/init.c	2026-12-20 11:09:10.918973042 +0200
 @@ -56,6 +56,12 @@
  #define VERSION 1.6
  
@@ -121,7 +125,17 @@ diff -ruN pa/usrsbin/init/init.c pb/usrsbin/init/init.c
  	exit(0);
  }
  
-@@ -432,9 +458,17 @@
+@@ -418,6 +444,9 @@
+ 
+ 	flags = HALT;
+ 
++	if (access("/etc/rc.shutdown", F_OK) == 0)
++		system("/bin/sh /etc/rc.shutdown");
++
+ 	do_killprocs();
+ 
+ 	fprintf(console, "Syncing file systems...");
+@@ -432,9 +461,17 @@
  #endif
  
  	fprintf(console, "done.\n");
@@ -139,7 +153,7 @@ diff -ruN pa/usrsbin/init/init.c pb/usrsbin/init/init.c
  do_killprocs()
  {
  	register int i, j, doit, waitpid, wontdie = 0;
-@@ -443,7 +477,7 @@
+@@ -443,7 +480,7 @@
  #ifdef MINT
  	int pid, deadpid;
  	DIR *procdir;
@@ -148,7 +162,7 @@ diff -ruN pa/usrsbin/init/init.c pb/usrsbin/init/init.c
  	char *pointer;
  	int num_procs;
  	int first_time = 1;
-@@ -478,20 +512,20 @@
+@@ -478,44 +515,43 @@
  			while ((entry = readdir(procdir)) != NULL)
  			{
  				char statf[0x80] = "u:/proc/";
@@ -157,7 +171,8 @@ diff -ruN pa/usrsbin/init/init.c pb/usrsbin/init/init.c
  
 -				entry->d_name[entry->d_namlen] = '\0';
 -				pointer = strchr(entry->d_name, '.');
-+				if ((pointer = strchr(entry->d_name, '.')) == NULL)
++				if (entry->d_name[0] == '.' ||
++				    (pointer = strchr(entry->d_name, '.')) == NULL)
 +					continue;
  				sscanf(++pointer, "%3d", &pid);
 -				if (!updatepid && pid < getpid() && !strncmp
@@ -175,7 +190,37 @@ diff -ruN pa/usrsbin/init/init.c pb/usrsbin/init/init.c
  				{
  					num_procs++;
  					switch (first_time)
-@@ -535,7 +569,7 @@
+ 					{
+ 					case 0:
+ 					case 1:
+-						kill(pid, SIGHUP);
+-						wait(NULL);
+-						break;
+ 					case 2:
+-					case 3:
+-					case 4:
+ 						kill(pid, SIGTERM);
+-						wait(NULL);
++						while (wait3(NULL, WNOHANG, NULL) > 0)
++							;
+ 						break;
+ 					default:
+ 						kill(pid, SIGKILL);
+-						wait(NULL);
++						while (wait3(NULL, WNOHANG, NULL) > 0)
++							;
+ 					}
+ 				}
+ 			}
+ 			closedir(procdir);
+ 		}
+-		sleep(5);
++		if (num_procs > 0)
++			sleep(1);
+ 		first_time++;
+ 	}
+ 	while ((num_procs > 0) && (times_up == 0));
+@@ -535,7 +571,7 @@
  	setttyent();
  
  	if ((entry = getttynam(name)) == NULL)
@@ -184,7 +229,7 @@ diff -ruN pa/usrsbin/init/init.c pb/usrsbin/init/init.c
  
  	endttyent();
  
-@@ -573,7 +607,7 @@
+@@ -573,7 +609,7 @@
  
  	if ((pid = vfork()) == 0)
  	{
