@@ -76,6 +76,29 @@ SECONDS=0
 scp -q $SO /bin/bash root@127.0.0.1:/tmp/bash.copy && [ "$(md5sum < /bin/bash)" = "$(md5sum < /tmp/bash.copy)" ] && echo "scp OK (${SECONDS}s, $(wc -c < /bin/bash) bytes)"
 printf 'cd /tmp\nput /etc/ssl/cert.pem cert.copy\nls -l cert.copy\n' | sftp -q $SO -b - root@127.0.0.1 && [ "$(md5sum < /etc/ssl/cert.pem)" = "$(md5sum < /tmp/cert.copy)" ] && echo "sftp OK"
 echo "-- sshd.log"; cat /tmp/sshd.log
+echo "== curl"
+# SFTP through libssh2, with the key made above
+curl -s --key /root/.ssh/id_ed25519 --pubkey /root/.ssh/id_ed25519.pub \
+	-o /tmp/bash.curl sftp://root@127.0.0.1/bin/bash -k &&
+	[ "$(md5sum < /bin/bash)" = "$(md5sum < /tmp/bash.curl)" ] && echo "curl sftp OK"
+# HTTPS: openssl s_server with a throwaway certificate, checked against it
+openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes \
+	-keyout /tmp/srv.key -out /tmp/srv.crt -days 2 -subj /CN=localhost 2>/dev/null
+# -HTTP serves files that hold a whole HTTP response; with Content-Length,
+# curl 8 accepts the end of the connection (-WWW sends none and closes
+# without close_notify, which curl reports as a truncated transfer)
+cp /etc/ssl/cert.pem /tmp/www.txt
+{ printf 'HTTP/1.0 200 OK\r\nContent-Length: %d\r\n\r\n' $(wc -c < /tmp/www.txt); cat /tmp/www.txt; } > /tmp/www.http
+cd /tmp   # files are served from the current folder
+openssl s_server -accept 4433 -cert /tmp/srv.crt -key /tmp/srv.key -HTTP </dev/null >/dev/null 2>&1 &
+cd - >/dev/null; sleep 3
+curl -s --cacert /tmp/srv.crt --resolve localhost:4433:127.0.0.1 \
+	-o /tmp/www.got https://localhost:4433/www.http &&
+	[ "$(md5sum < /tmp/www.txt)" = "$(md5sum < /tmp/www.got)" ] && echo "curl https OK"
+curl -s -o /dev/null -w "curl https verify against the CA bundle: %{ssl_verify_result}\n" \
+	--resolve localhost:4433:127.0.0.1 https://localhost:4433/www.http; echo "(rc=$? expected 60)"
+# s_server is left running: when it ends after sending a large response
+# over loopback, the whole machine stops (docs/findings.md, curl)
 sync
 echo "== pty login"
 ssh -tt $SO root@127.0.0.1 'tty; echo PTY-OK'; echo "pty rc=$?"

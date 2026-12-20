@@ -158,3 +158,20 @@ Speed in ARAnyM (relative; real hardware is slower):
   verifies at the same speed.
 - ssh logins (5 in a row to the same sshd): 3 s with the 1.1.1p client,
   4 s with 3.5, 3 s without OpenSSL.
+
+## curl
+
+- curl 8.18.0 and later need OpenSSL 3; 8.17.0 is the last release that
+  builds with 1.1.1. It needs none of the 7.56.0 patches: the release
+  tarball builds with config.sub replaced, and static libpsl gets its
+  libraries through `LIBS`.
+- `openssl s_server -WWW` sends no Content-Length and closes without a TLS
+  close_notify, which curl 8 reports as a truncated transfer (error 56) even
+  though the data arrived; the test uses `-HTTP` with a complete response.
+- **Open:** when `openssl s_server` ends (killed, or after `-naccept 1`)
+  after sending a 190 KB response over loopback, the whole ARAnyM machine
+  stops: not even a shell builtin runs after it. It happens with curl and
+  with `openssl s_client` as the client, but not when sshd sessions end
+  after scp, nor when s_server is killed after `s_time` connections that
+  carried no data. Probably in the TCP stack (inet4.xdd); not investigated
+  further yet. The install test leaves s_server running.
