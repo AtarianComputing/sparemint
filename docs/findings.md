@@ -196,9 +196,10 @@ Speed in ARAnyM (relative; real hardware is slower):
   `build/spm-buildall.sh`) and install together with the other sets in
   ARAnyM (121 packages, `rpm -Va` clean apart from `/etc/shells`).
 - 29 of them need archives that exist only in Thorsten's source rpms (his
-  git snapshots, or the original URL is dead). `build/sources.txt` points to
-  the `.src.rpm` on tho-otto.m68k.eu, and `spm-rpmbuild.sh` takes the archive
-  out of it.
+  git snapshots, or the original URL is dead). They are mirrored as the
+  `sources` release of this repository (checked byte for byte against his
+  `.src.rpm`), so the build doesn't depend on tho-otto.m68k.eu staying online.
+  `spm-rpmbuild.sh` can also take an archive straight out of a `.src.rpm`.
 - Built but held back, because their dependencies aren't packaged yet: man
   (groff, less), help2man (perl-gettext), xpdf, chkfontpath, urw-fonts and
   gdos-X-fonts (X11), ImageMagick and tiff (ask for `libjpeg`, which the jpeg
