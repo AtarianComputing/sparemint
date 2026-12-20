@@ -91,14 +91,15 @@ cp /etc/ssl/cert.pem /tmp/www.txt
 { printf 'HTTP/1.0 200 OK\r\nContent-Length: %d\r\n\r\n' $(wc -c < /tmp/www.txt); cat /tmp/www.txt; } > /tmp/www.http
 cd /tmp   # files are served from the current folder
 openssl s_server -accept 4433 -cert /tmp/srv.crt -key /tmp/srv.key -HTTP </dev/null >/dev/null 2>&1 &
-cd - >/dev/null; sleep 3
+SRV=$!; cd - >/dev/null; sleep 3
 curl -s --cacert /tmp/srv.crt --resolve localhost:4433:127.0.0.1 \
 	-o /tmp/www.got https://localhost:4433/www.http &&
 	[ "$(md5sum < /tmp/www.txt)" = "$(md5sum < /tmp/www.got)" ] && echo "curl https OK"
 curl -s -o /dev/null -w "curl https verify against the CA bundle: %{ssl_verify_result}\n" \
 	--resolve localhost:4433:127.0.0.1 https://localhost:4433/www.http; echo "(rc=$? expected 60)"
-# s_server is left running: when it ends after sending a large response
-# over loopback, the whole machine stops (docs/findings.md, curl)
+# stopping a background job and waiting for it hung bash before bash
+# 4.4.23-2 (docs/findings.md, bash)
+kill $SRV; wait $SRV; echo "s_server stopped (rc=$? expected 143)"
 sync
 echo "== pty login"
 ssh -tt $SO root@127.0.0.1 'tty; echo PTY-OK'; echo "pty rc=$?"

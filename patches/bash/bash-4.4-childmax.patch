@@ -1,0 +1,34 @@
+bash 4.4 hangs at 100% CPU after reaping a background job on FreeMiNT.
+
+sysconf(_SC_CHILD_MAX) returns 0x7fffffff (unlimited) on MiNT, and bash 4.4
+has its MAX_CHILD_MAX cap disabled (#if 0), so js.c_childmax becomes LONG_MAX.
+bgp_resize() then doubles its table size "while (nsize < js.c_childmax)": the
+int overflows to 0 and the loop never ends. Seen as "the machine froze" after
+"cmd & ... kill $!; wait $!", or when a background server exits.
+
+Re-enable the cap (MAX_CHILD_MAX, 8192) in both places.
+
+--- a/jobs.c
++++ b/jobs.c
+@@ -4239,10 +4239,8 @@
+   if (js.c_childmax < 0)
+     js.c_childmax = DEFAULT_CHILD_MAX;
+ 
+-#if 0
+   if (js.c_childmax > MAX_CHILD_MAX)
+     js.c_childmax = MAX_CHILD_MAX;
+-#endif
+ 
+   return job_control;
+ }
+@@ -4620,10 +4618,8 @@
+   if (js.c_childmax < 0)
+     js.c_childmax = DEFAULT_CHILD_MAX;
+ 
+-#if 0
+   if (js.c_childmax > MAX_CHILD_MAX)
+     js.c_childmax = MAX_CHILD_MAX;
+-#endif
+ 
+   /* Don't do anything if the number of dead processes is less than CHILD_MAX
+      and we're not forcing a cleanup. */

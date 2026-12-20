@@ -168,10 +168,21 @@ Speed in ARAnyM (relative; real hardware is slower):
 - `openssl s_server -WWW` sends no Content-Length and closes without a TLS
   close_notify, which curl 8 reports as a truncated transfer (error 56) even
   though the data arrived; the test uses `-HTTP` with a complete response.
-- **Open:** when `openssl s_server` ends (killed, or after `-naccept 1`)
-  after sending a 190 KB response over loopback, the whole ARAnyM machine
-  stops: not even a shell builtin runs after it. It happens with curl and
-  with `openssl s_client` as the client, but not when sshd sessions end
-  after scp, nor when s_server is killed after `s_time` connections that
-  carried no data. Probably in the TCP stack (inet4.xdd); not investigated
-  further yet. The install test leaves s_server running.
+- When `openssl s_server` ended after a large transfer, the test machine
+  seemed to stop. It did not: bash hung in `wait` (see bash, below).
+
+## bash
+
+- bash 4.4 hung at 100% CPU as soon as a background job it started had
+  ended and been reaped (`cmd & ... kill $!; wait $!`, or a background
+  server exiting): the machine kept running, but the script never went on.
+  MiNT's `sysconf(_SC_CHILD_MAX)` returns 0x7fffffff (unlimited), and bash
+  4.4 has its 8192 cap disabled (`#if 0` in `jobs.c`), so `bgp_resize()`
+  doubles its table size until the int overflows to 0, and loops forever.
+  bash 4.4.23-2 re-enables the cap (`patches/bash/bash-4.4-childmax.patch`).
+  Found with traces in inet4.xdd first (the TCP teardown was clean) and
+  then in bash itself; the kernel needs no change.
+- Not the cause, but noticed on the way: mintlib's `waitpid()` returns 0
+  instead of -1/ECHILD when called with WNOHANG and there are no children
+  (a "work-around for kernel bug" in `unix/wait4.c`; current kernels report
+  the error correctly).

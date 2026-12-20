@@ -8,7 +8,7 @@
 Summary:        The GNU Bourne-Again Shell
 Name:           %{crossmint}%{pkgname}
 Version:        %{baseversion}%{patchlevel}
-Release:        1
+Release:        2
 License:        GPL-3.0-or-later
 Group:          System/Shells
 
@@ -67,6 +67,8 @@ Patch39:        patches/bash/bash-4.4-paths.patch
 Patch40:        patches/bash/bash-4.4-profile.patch
 Patch41:        patches/bash/bash-4.4-mint.patch
 Patch42:        patches/bash/bash-cross-comp.patch
+# SpareMiNT: cap CHILD_MAX, MiNT reports unlimited (endless loop in bgp_resize)
+Patch43:        patches/bash/bash-4.4-childmax.patch
 
 %rpmint_essential
 BuildRequires:  autoconf
@@ -143,6 +145,7 @@ Again shell.
 %patch40 -p1
 %patch41 -p1
 %patch42 -p1
+%patch43 -p1
 
 autoconf
 rm -rf autom4te.cache config.h.in.orig
@@ -400,6 +403,10 @@ fi
 
 
 %changelog
+* Sun Dec 20 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Cap CHILD_MAX at 8192: MiNT reports it as unlimited, and bash looped
+  forever in bgp_resize() after reaping a background job
+
 * Sat Dec 19 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Build with -fcommon, so bash links with the ncurses 6.4 libtinfo
 
