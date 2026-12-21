@@ -8,7 +8,8 @@
                                        requirement is not provided within DIR
   rpmtool.py repack PKG.rpm... DIR     recompress payloads with gzip -9 into DIR
                                        (low memory to install; drops GPG signature)
-  rpmtool.py x     PKG.rpm DESTDIR     unpack the payload into DESTDIR (needs zstd/xz/gzip
+  rpmtool.py x     PKG.rpm DESTDIR [ONLY]  (ONLY: just files under this path)
+                                      unpack the payload into DESTDIR (needs zstd/xz/gzip
                                        on PATH or in $RPMTOOL_BIN; cpio newc parsed here)
 
 Works for old SpareMiNT RPMs (rpm 3.0.x, gzip) and new ones (rpm 4.x, zstd/xz).
@@ -88,7 +89,7 @@ def decompress(data, comp):
     return subprocess.run(tool, input=data, stdout=subprocess.PIPE, check=True).stdout
 
 
-def unpack(data, dest):
+def unpack(data, dest, only=None):
     """Extract a newc ('070701'/'070702') cpio archive."""
     p, links = 0, []
     while p < len(data):
@@ -104,6 +105,8 @@ def unpack(data, dest):
         if name == 'TRAILER!!!':
             break
         name = name[2:] if name.startswith('./') else name.lstrip('/')
+        if only and not (name + '/').startswith(only.strip('/') + '/'):
+            continue
         target = os.path.join(dest, name)
         os.makedirs(os.path.dirname(target), exist_ok=True)
         if stat.S_ISDIR(mode):
@@ -305,7 +308,7 @@ def main(argv):
             print("%s: %d -> %d bytes (gzip -9)" % (dst, a, z))
     elif cmd == 'x':
         h, pl = parse(argv[2])
-        unpack(decompress(pl, h.get('PAYLOADCOMPRESSOR')), argv[3])
+        unpack(decompress(pl, h.get('PAYLOADCOMPRESSOR')), argv[3], argv[4] if len(argv) > 4 else None)
     else:
         sys.exit(__doc__)
 

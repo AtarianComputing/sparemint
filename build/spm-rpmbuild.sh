@@ -30,6 +30,55 @@ export TCL8_6_TM_PATH=$H/usr/share/tcltk/tcl8.6/tcl8
 export XML_CATALOG_FILES="$H/usr/share/xml/docbook/stylesheet/docbook-xsl/catalog.xml $(echo $H/usr/share/xml/docbook/schema/dtd/*/catalog.xml) $H/usr/share/xml/entities/xml-iso-entities-8879.1986/catalog.xml"
 [ -x "$H/usr/bin/tclsh8.6" ] && ln -sfn tclsh8.6 "$H/usr/bin/tclsh"
 [ -x "$H/usr/bin/lzip.lzip" ] && ln -sfn lzip.lzip "$H/usr/bin/lzip"
+# the cross pkg-config files, also for checks in %prep (the SDL_* specs look
+# for sdl.pc there, before %rpmint_cflags sets this)
+export PKG_CONFIG_LIBDIR=$CROSS/m68k-atari-mintelf/lib/pkgconfig PKG_CONFIG_PATH=
+# cmake platform/toolchain file for "mintelf" (Thorsten's cmake package
+# installs it into the host's /usr/share/cmake): his file with our paths.
+# Specs in specs/ use it as -DCMAKE_TOOLCHAIN_FILE=%{_spm_cmake_toolchain}.
+mkdir -p "$B/cmake/Platform"
+for n in mintelf m68k-atari-mintelf; do
+	{ echo "list(APPEND CMAKE_MODULE_PATH \"$B/cmake\")"
+	  sed -e "s|/usr/\${TARGET}/sys-root|$CROSS/m68k-atari-mintelf/sys-root|" \
+	      -e "s|\"/usr/bin/\${TARGET}-|\"$CROSS/bin/\${TARGET}-|" \
+	      "$RPMINT/patches/cmake/cmake-mintelf-cross.cmake"
+	} > "$B/cmake/Platform/$n.cmake"
+done
+# autoconf macros our packages installed into the sys-root (sdl.m4, ogg.m4...),
+# for specs that run aclocal: only those the host doesn't have itself, so the
+# host's newer gettext etc. macros win
+mkdir -p "$B/aclocal-cross" && rm -f "$B/aclocal-cross"/*.m4
+for m in "$CROSS/m68k-atari-mintelf/sys-root/usr/share/aclocal"/*.m4; do
+	[ -e "$m" ] || continue
+	[ -e "$H/usr/share/aclocal/${m##*/}" ] || [ -e "/usr/share/aclocal/${m##*/}" ] ||
+		ln -s "$m" "$B/aclocal-cross/"
+done
+export ACLOCAL_PATH=$ACLOCAL_PATH:$B/aclocal-cross
+# Old *-config scripts that the newer packages no longer install (pkg-config
+# replaced them) but older configure scripts still look for: stand-ins that
+# ask pkg-config. First on PATH, so a build host's own copy is never used.
+mkdir -p "$B/config-shims" && rm -f "$B/config-shims"/*
+for s in freetype-config:freetype2 gpg-error-config:gpg-error; do
+	[ -e "$PKG_CONFIG_LIBDIR/${s#*:}.pc" ] || continue
+	cat > "$B/config-shims/${s%%:*}" <<-EOF
+	#!/bin/sh
+	for a; do case \$a in
+	--cflags) pkg-config --cflags ${s#*:};;
+	--libs|--mt-libs) pkg-config --libs ${s#*:};;
+	--version|--modversion|--ftversion) pkg-config --modversion ${s#*:};;
+	--prefix) pkg-config --variable=prefix ${s#*:};;
+	--exec-prefix) pkg-config --variable=exec_prefix ${s#*:};;
+	--host) pkg-config --variable=host ${s#*:};;
+	--variable=*) pkg-config "\$a" ${s#*:};;
+	esac; done
+	EOF
+	chmod +x "$B/config-shims/${s%%:*}"
+done
+# and the cross-prefixed pkg-config some configure scripts ask for (ffmpeg);
+# PKG_CONFIG_LIBDIR above points it at the cross packages
+printf '#!/bin/sh\nexec pkg-config "$@"\n' > "$B/config-shims/m68k-atari-mintelf-pkg-config"
+chmod +x "$B/config-shims/m68k-atari-mintelf-pkg-config"
+export PATH=$B/config-shims:$PATH
 name=$1; shift
 cpus=${*:-020}
 mkdir -p "$B"/{SOURCES,SPECS,BUILD,BUILDROOT,RPMS,SRPMS,logs}
@@ -46,8 +95,14 @@ spec=$RPMINT/www/rpm/SPECS/$name.spec
 # rpm 4.18 looks up Source/Patch files by basename only, so link the spec's
 # local files flat into SOURCES: "patches/x/y" from our patches/ (newer patches
 # from Thorsten's crossmint downloads) or rpmint's, a bare name searched for.
-for f in $(rpmspec -P --define "buildtype 020" --define "_topdir $B" "$spec" 2>/dev/null |
-		sed -n 's/^\(Source\|Patch\)[0-9]*:[[:space:]]*\([^[:space:]]*\).*/\2/p' | grep -v '://'); do
+srclines() {
+	# Source and Patch lines as the 020 and the cross build see them (some
+	# patches are only applied in one of them)
+	for t in 020 cross; do
+		rpmspec -P --define "buildtype $t" --define "_topdir $B" "$spec" 2>/dev/null
+	done | sed -n 's/^\(Source\|Patch\)[0-9]*:[[:space:]]*\([^[:space:]]*\).*/\1 \2/Ip' | sort -u
+}
+for f in $(srclines | awk '{print $2}' | grep -v '://'); do
 	base=${f##*/}
 	if [ -f "$REPO/$f" ]; then src=$REPO/$f
 	elif [ -f "$RPMINT/$f" ]; then src=$RPMINT/$f
@@ -56,9 +111,9 @@ for f in $(rpmspec -P --define "buildtype 020" --define "_topdir $B" "$spec" 2>/
 	[ -n "$src" ] && ln -sfn "$src" "$B/SOURCES/$base"
 done
 # Download missing sources into SOURCES: sources.txt first (dead or missing
-# URLs), else the spec's URL (ftp.gnu.org over https).
-for u in $(rpmspec -P --define "buildtype 020" --define "_topdir $B" "$spec" 2>/dev/null |
-		sed -n 's/^Source[0-9]*:[[:space:]]*\([^[:space:]]*\).*/\1/p'); do
+# URLs, and patches found only in a source rpm), else the spec's URL
+# (ftp.gnu.org over https).
+for u in $(srclines | awk '{print $2}'); do
 	f=${u##*/}
 	[ -e "$B/SOURCES/$f" ] && continue
 	alt=$(awk -v f="$f" '$1 == f { print $2 }' "$REPO/build/sources.txt")
@@ -84,10 +139,12 @@ for cpu in $cpus; do
 		rpmbuild -bb --nodeps \
 			--define "_topdir $B" \
 			--define "_rpmint_installdir $CROSS/m68k-atari-mintelf" \
+			--define "_spm_cmake_toolchain $B/cmake/Platform/mintelf.cmake" \
 			--define "buildtype cross" \
 			"$spec" > "$B/logs/$name-cross.log" 2>&1 || { tail -25 "$B/logs/$name-cross.log"; exit 1; }
 		for r in $(sed -n 's|^Wrote: \(.*/RPMS/noarch/.*\.rpm\)$|\1|p' "$B/logs/$name-cross.log"); do
-			python3 "$REPO/tools/rpmtool.py" x "$r" / >/dev/null
+			# only the sys-root part (some put docs in the host's /usr)
+			python3 "$REPO/tools/rpmtool.py" x "$r" / "$CROSS" >/dev/null
 			echo "installed into sys-root: ${r##*/}"
 		done
 		continue
@@ -96,6 +153,7 @@ for cpu in $cpus; do
 	rpmbuild ${SPM_RPMBUILD:--bb} --nodeps \
 		--define "_topdir $B" \
 		--define "_rpmint_installdir $CROSS/m68k-atari-mintelf" \
+		--define "_spm_cmake_toolchain $B/cmake/Platform/mintelf.cmake" \
 		--define "buildtype $cpu" --define "_arch $arch" \
 		--target "$arch-atari-mint" \
 		"$spec" > "$B/logs/$name-$cpu.log" 2>&1 || { tail -25 "$B/logs/$name-$cpu.log"; exit 1; }

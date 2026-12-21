@@ -219,9 +219,55 @@ Speed in ARAnyM (relative; real hardware is slower):
   which a cross build can't do.
 - Built but held back until X11 is packaged: xpdf, chkfontpath, urw-fonts and
   gdos-X-fonts.
-- Still failing, December 2026 (75): X11 and GTK programs; cmake missing on
-  the build host (graphite2, libaom, libsolv); no threads in mintlib
-  (libvpx, libde265, zita-resampler); link errors (arc, dhcp, gdbm, mksh,
-  pixman, pth and others); autoconf, automake and x3270 don't know
-  `m68k-atari-mintelf`; git needs a newer curl API; groff, mintbin, python
-  and gcc need work of their own; about ten archives are still missing.
+- Of the 75 that failed, 35 build now (21 December 2026). What it took:
+  - Build script (`spm-rpmbuild.sh`): Source and Patch lines are read as both
+    the 020 and the cross build see them, in any case (`patch2:`), and
+    `sources.txt` also covers patches; the cross pkg-config directory is set
+    for `%prep` too (the SDL_* specs check for `sdl.pc` there); aclocal also
+    finds macros installed into the sys-root (`sdl.m4`), but only those the
+    host lacks; Thorsten's cmake platform file `cmake-mintelf-cross.cmake` is
+    generated with our paths (`%{_spm_cmake_toolchain}`; his cmake package put
+    it in the host's `/usr/share/cmake`); stand-ins for `freetype-config`,
+    `gpg-error-config` and `m68k-atari-mintelf-pkg-config` ask pkg-config;
+    library packages are installed into the sys-root only (aalib's cross
+    package also has docs for the host's `/usr`).
+  - Host tools: cmake, unzip, dos2unix.
+  - Macros: `%ext_man` and `%ext_info` (`.gz`), SUSE macros the rpmint
+    macros never defined. Without them install-info in `%post` was given
+    `foo.info%{ext_info}` and did nothing, in every package with info pages
+    built so far.
+  - GCC 13 and newer binutils: `-fcommon` (arc, dhcp, gdbm), `-Wno-narrowing`
+    (p7zip), `-Wno-error` (elfutils); CPU flags for the linker (pth) and for
+    C++ (fdk-aac, openh264), since binutils now refuses to link ColdFire and
+    68000 objects together.
+  - mintlib: no stack protector (mksh), no thread-local storage (pixman).
+  - SDL 1.2: three audio variables kept their a.out underscore in Thorsten's
+    asm patch, so no program using SDL audio linked (new
+    `sdl-1.2.16-elf-symbols.patch`).
+  - Spec bugs: config.sub without mintelf (autoconf, automake), the old a.out
+    strip name (chkconfig), the host's `/usr/include` as a makefile
+    dependency (zoo), new headers not packaged (libwebp), curl 8 (git's
+    http.h), XFree86 required for an X11 driver that is never built (aalib),
+    update-alternatives (mksh: ksh is a plain link to lksh now), the host's X11
+    headers picked up by the FreeType demos (freetype2), no doxygen or xmlto
+    for manuals (opus, giflib, empty manual directories).
+- Still failing (40):
+  - X11 and GTK (13): XFree86, XServer, Xaw3d, xpaint, xpuzzles, xskat,
+    xswarm, xv, gimp, gtk+, xchat, netpbm, fltk, x3270 (the X11 terminal).
+  - Threads (6): libvpx, libde265, zita-resampler, x265, libheif (needs
+    libde265), ffmpeg (needs libvpx and x265). mintlib has no pthreads; pth
+    builds now and might stand in.
+  - The toolchain itself (about 15): binutils, gcc2 to gcc13, mintlib,
+    mintlib-headers, mintbin, cmake for MiNT, cross-mint-essential,
+    rpm-macros, test. Native compilers need their own plan.
+  - Python (python2, python3, meson): python3 needs a build python of the
+    same version (3.11).
+  - Work of their own: git (its manuals need asciidoc and xmlto), cairo
+    (needs meson and a meson cross file), libsolv (needs rpm's library),
+    source-highlight (needs Boost), gemma (links without libc, and GCC 13
+    calls memcpy), minicom (ncurses is built reentrant, so LINES and COLS are
+    functions), arj (mixes its mint and mintelf output folders), windom1
+    (WF_XAAES is gone from gemlib; windom 2 builds).
+  - Not worth chasing: pml and fdlibm-headers (replaced by fdlibm), Hermes,
+    wolfssl (OpenSSL is there), yum (no use on MiNT): their archives exist
+    nowhere official.

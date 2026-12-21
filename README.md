@@ -9,10 +9,10 @@ yet) a new installer and online updater. As piku proposed for RPMint, the distri
 what lives on the ext2 partition; the kernel, XaAES and the installer are not
 packages here.
 
-> **SpareMiNT 2 is at an early stage.** 130 packages (a base set, a network
-> set with OpenSSH, a boot set with MiNTOS init, and 60 more of Thorsten
-> Otto's ported packages: tools, man pages, GEM, image and audio libraries) build and install with
-> dependency checks in ARAnyM. There the machine boots through init, which
+> **SpareMiNT 2 is at an early stage.** 169 packages (a base set, a network
+> set with OpenSSH, a boot set with MiNTOS init, and 95 more of Thorsten
+> Otto's ported packages: tools, man pages, GEM, image, audio and video
+> libraries, SDL 1.2) build and install with dependency checks in ARAnyM. There the machine boots through init, which
 > starts sshd and a login on the console, and ssh, scp, sftp and pty logins
 > work ([findings](docs/findings.md#openssh), [init](docs/findings.md#init)). Installing them one at a time, rpm needs at most about 11 MB of
 > free RAM; the test machine had 44 MB. There is no installer yet, and

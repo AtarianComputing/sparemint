@@ -17,14 +17,19 @@ NET="setup ca-certificates tnftp openssh"
 # boot set: init (MiNTOS), getty, login and account tools
 BOOT="mintos mingetty shadow"
 # Thorsten Otto's other ported specs (a few with fixes in specs/), in dependency
-# order: tools, GEM libraries, image and audio libraries, man pages
+# order: tools, GEM libraries, image and audio libraries, man pages, SDL 1.2,
+# video codecs, more tools
 EXTRA="m4 bison flex autoconf-archive diffutils dosfstools lha rhash ninja libuv
 isl mpc libffi glib libedit dash slang newt fribidi libxml opkg gnucobol
 cflib gemlib ldg windom fdlibm freetype ctris mtm ping traceroute
 jpeg libpng lcms2 tiff libexif libyuv povray ImageMagick
 groff less man help2man
 libogg libvorbis libtheora flac libsndfile vorbis-tools lame libmad mpg123 a52dec
-faad2 mp4v2 mpeg_lib libmikmod libxmp asap"
+faad2 mp4v2 mpeg_lib libmikmod libxmp asap
+freetype2 libwebp giflib pixman graphite2 libwmf aalib
+SDL SDL_image SDL_mixer SDL_net SDL_sound SDL_ttf SDL_gfx smpeg physfs
+opus libaacplus fdk-aac x264 libaom pth openh264
+autoconf automake chkconfig p7zip elfutils zoo arc dhcp gdbm libassuan libksba mksh"
 # Not built yet; Thorsten Otto's packages are used for now:
 #   timezone (no spec in rpmint), perl (needs his perl-cross-mint.tar.gz, which
 #   was never published), rpm (needs perl).

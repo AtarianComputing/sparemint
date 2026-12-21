@@ -65,3 +65,9 @@ CPU_CFLAGS_v4e=-mcpu=5475 ; CPU_LIBDIR_v4e=/m5475     ; CPU_LIBEXECDIR_v4e=/m547
 export PKG_CONFIG_LIBDIR="%{_rpmint_cross_pkgconfigdir}" \
 export PKG_CONFIG_PATH="$PKG_CONFIG_LIBDIR" \
 %nil
+
+# SUSE's suffixes for compressed man and info pages, which some of Thorsten's
+# specs use (mksh, and rpmint_install_info's install-info calls). Without
+# them the scriptlets named "foo.info%{ext_info}" and install-info did nothing.
+%ext_man                  .gz
+%ext_info                 .gz
