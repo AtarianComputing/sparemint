@@ -157,7 +157,7 @@ for CPU in ${ALL_CPUS}; do
 
 	CFLAGS="$CPU_CFLAGS $COMMON_CFLAGS -DLUA_COMPAT_MODULE=1" \
 	LDFLAGS="$CPU_CFLAGS $COMMON_CFLAGS ${STACKSIZE}" \
-	LIBS="-lzstd -llzma -lbz2 -lz" \
+	LIBS="-lzstd -llzma -lbz2 -lz -lintl -liconv" \
 	./configure ${CONFIGURE_FLAGS} \
 		--libdir='${exec_prefix}/lib'$multilibdir
 	sed -i 's/-lpthread//' config.status
@@ -352,6 +352,7 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 * Mon Dec 21 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Built by SpareMiNT from the official rpm-4.15.1.1.tar.bz2
 - Link libmagic's compression libraries (our file has zstd, xz, bzip2)
+- Link libintl and libiconv too: popt uses them when built after gettext
 - No find-lang.sh: on a non-SUSE build host it deleted all translations
 - System name "mint" as in Thorsten's rpm (platform folders, %_os), not
   the toolchain's "mintelf"
