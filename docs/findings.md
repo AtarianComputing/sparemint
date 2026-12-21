@@ -293,7 +293,9 @@ Packages that neither Thorsten's ported specs nor the old SpareMiNT specs
 have, suggested by users:
 
 - BusyBox (suggested on atari-forum, December 2026): many small Unix tools in
-  one program. It has never been ported to MiNT, and it expects a lot from
-  Linux, so every applet would need testing. It would not replace bash: the
+  one program. Not in any rpmint or SpareMiNT spec, but a forum user built
+  it with Vincent Riviere's GCC and used its nc for network transfer tests
+  (NetUSBee), so it compiles; their configuration would be the place to
+  start. Every applet still needs testing on MiNT. It would not replace bash: the
   rpm scriptlets in Thorsten's packages use bash syntax. Lighter shells are
   already packaged: dash and mksh.
