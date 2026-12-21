@@ -269,6 +269,7 @@ fi
 if [ "$1" -ge "1" ]; then
     #service dhcpd condrestart >/dev/null 2>&1
     #service dhcrelay condrestart >/dev/null 2>&1
+    : # SpareMiNT: an if needs a command; POSIX shells reject an empty body
 fi
 %endif
 
@@ -277,6 +278,7 @@ fi
 * Mon Dec 21 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Build with -fcommon (GCC 10 and later no longer merge variables
   defined in several files)
+- %postun: the if had only comments, which POSIX shells reject
 
 * Wed Mar 29 2023 Thorsten Otto <admin@tho-otto.de>
 - Rewritten as RPMint spec file
