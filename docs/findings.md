@@ -192,8 +192,8 @@ Speed in ARAnyM (relative; real hardware is slower):
 - rpmint has about 200 specs ported to rpm 4 (`www/rpm/SPECS`) and 215 old
   SpareMiNT specs that were never ported (`todo/s`: less, nano, rsync, sudo,
   e2fsprogs, psmisc and more).
-- Of the ported specs, 60 build (`EXTRA` in `build/spm-buildall.sh`), most
-  as they are, and install together with the other sets in ARAnyM (130
+- Of the ported specs, 95 build (`EXTRA` in `build/spm-buildall.sh`), most
+  as they are, and install together with the other sets in ARAnyM (169
   packages, `rpm -Va` clean apart from `/etc/shells`).
 - 29 of them need archives that exist only in Thorsten's source rpms (his
   git snapshots, or the original URL is dead). They are mirrored as the
@@ -271,3 +271,14 @@ Speed in ARAnyM (relative; real hardware is slower):
   - Not worth chasing: pml and fdlibm-headers (replaced by fdlibm), Hermes,
     wolfssl (OpenSSL is there), yum (no use on MiNT): their archives exist
     nowhere official.
+
+## New ports to consider
+
+Packages that neither Thorsten's ported specs nor the old SpareMiNT specs
+have, suggested by users:
+
+- BusyBox (suggested on atari-forum, December 2026): many small Unix tools in
+  one program. It has never been ported to MiNT, and it expects a lot from
+  Linux, so every applet would need testing. It would not replace bash: the
+  rpm scriptlets in Thorsten's packages use bash syntax. Lighter shells are
+  already packaged: dash and mksh.
