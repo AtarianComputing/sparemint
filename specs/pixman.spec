@@ -57,7 +57,7 @@ for CPU in ${ALL_CPUS}; do
 	eval multilibexecdir=\${CPU_LIBEXECDIR_$CPU}
 
 	# SpareMiNT: no thread-local storage on MiNT (__m68k_read_tp)
-	CFLAGS="$CPU_CFLAGS $COMMON_CFLAGS" \
+	CFLAGS="$CPU_CFLAGS $COMMON_CFLAGS -DPIXMAN_NO_TLS" \
 	LDFLAGS="$CPU_CFLAGS $COMMON_CFLAGS ${STACKSIZE}" \
 	ac_cv_tls=none \
 	"./configure" ${CONFIGURE_FLAGS} \
@@ -116,7 +116,8 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 %changelog
 * Mon Dec 21 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
-- Build without thread-local storage (MiNT has no __m68k_read_tp)
+- Build without thread-local storage (MiNT has no __m68k_read_tp):
+  PIXMAN_NO_TLS, so it doesn't matter whether a threads library is installed
 - Skip the test programs (they clash with unistd.h's access)
 
 * Mon Nov 06 2023 Thorsten Otto <admin@tho-otto.de>

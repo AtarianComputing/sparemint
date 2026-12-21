@@ -5,6 +5,7 @@
 #   into the toolchain sys-root). Output: $WORK/spm-build/RPMS/<arch>/
 # SPM_RPMBUILD=-bc stops after %build, before packaging and stripping (for
 # addr2line, remove the spec's closing "make distclean" first).
+# SPM_FETCH_ONLY=1 stops once the sources are downloaded (to check them).
 set -e
 : "${WORK:?set WORK}"
 REPO=$(cd "$(dirname "$0")/.." && pwd)
@@ -92,6 +93,30 @@ ln -sfn "$REPO/build/macros.sparemint" "$RPM_CONFIGDIR/macros.d/macros.sparemint
 printf "%%__lzip %s\n" "$H/usr/bin/lzip" > "$RPM_CONFIGDIR/macros.d/macros.zz-host"
 spec=$RPMINT/www/rpm/SPECS/$name.spec
 [ -f "$REPO/specs/$name.spec" ] && spec=$REPO/specs/$name.spec
+# an rpmint spec listed in release-bumps.txt gets a higher Release and a
+# changelog entry, in a copy under $B/SPECS-bumped
+bump=$(awk -v n="$name" '$1 == n { print; exit }' "$REPO/build/release-bumps.txt")
+if [ -n "$bump" ] && [ "$spec" = "$RPMINT/www/rpm/SPECS/$name.spec" ]; then
+	mkdir -p "$B/SPECS-bumped"
+	echo "$bump" | awk -v spec="$spec" '{
+		by = $2; date = $3 " " $4 " " $5 " " $6
+		$1 = $2 = $3 = $4 = $5 = $6 = ""; sub(/^ +/, ""); note = $0
+		while ((getline l < spec) > 0) {
+			if (!r && l ~ /^Release:[ \t]*[0-9]+/) {
+				match(l, /[0-9]+/)
+				l = substr(l, 1, RSTART - 1) (substr(l, RSTART, RLENGTH) + by) substr(l, RSTART + RLENGTH)
+				r = 1
+			}
+			print l
+			if (!c && l ~ /^%changelog/) {
+				print "* " date " SpareMiNT <https://github.com/AtarianComputing/sparemint>"
+				print "- " note; print ""; c = 1
+			}
+		}
+		if (!r || !c) { print "release-bumps: no Release or %changelog in " spec > "/dev/stderr"; exit 1 }
+	}' > "$B/SPECS-bumped/$name.spec" || exit 1
+	spec=$B/SPECS-bumped/$name.spec
+fi
 # rpm 4.18 looks up Source/Patch files by basename only, so link the spec's
 # local files flat into SOURCES: "patches/x/y" from our patches/ (newer patches
 # from Thorsten's crossmint downloads) or rpmint's, a bare name searched for.
@@ -113,6 +138,9 @@ done
 # Download missing sources into SOURCES: sources.txt first (dead or missing
 # URLs, and patches found only in a source rpm), else the spec's URL
 # (ftp.gnu.org over https).
+# A spec can name one file under different URLs (the cross build's can be
+# wrong, e.g. gnu/cross-mint-m4/): a file fails only if no URL gives it.
+missing=
 for u in $(srclines | awk '{print $2}'); do
 	f=${u##*/}
 	[ -e "$B/SOURCES/$f" ] && continue
@@ -126,12 +154,19 @@ for u in $(srclines | awk '{print $2}'); do
 		s=$B/SRPMS-cache/${url##*/}
 		[ -f "$s" ] || curl -fsSL --retry 2 --connect-timeout 30 -o "$s" "$url" || rm -f "$s"
 		[ -f "$s" ] && (cd "$B/SOURCES" && rpm2cpio "$s" | cpio -i --quiet "$f")
-		[ -f "$B/SOURCES/$f" ] || { echo "download failed: $f ($url)"; exit 1; }
+		[ -f "$B/SOURCES/$f" ] || missing="$missing $f ($url)"
 		continue;;
 	esac
 	curl -fsSL --retry 2 --connect-timeout 30 -o "$B/SOURCES/$f" "$url" ||
-		{ rm -f "$B/SOURCES/$f"; echo "download failed: $f ($url); add it to build/sources.txt"; exit 1; }
+		{ rm -f "$B/SOURCES/$f"; missing="$missing $f ($url)"; }
 done
+for m in $missing; do
+	case $m in \(*) continue;; esac
+	[ -e "$B/SOURCES/$m" ] && continue
+	echo "download failed: $m; add it to build/sources.txt"; exit 1
+done
+# SPM_FETCH_ONLY=1: stop once the sources are there (to check downloads)
+[ -n "$SPM_FETCH_ONLY" ] && { echo "fetched: $name"; exit 0; }
 for cpu in $cpus; do
 	if [ "$cpu" = cross ]; then
 		# cross-mintelf-NAME (noarch): headers and libraries for all CPUs,

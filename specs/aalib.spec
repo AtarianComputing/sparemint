@@ -62,6 +62,9 @@ using AA-lib, you'll need to install aalib-devel.
 [ "%{buildroot}" == "/" -o "%{buildroot}" == "" ] && exit 1
 %setup -q -n %{pkgname}-%{version}
 %patch0 -p1
+# SpareMiNT: our ncurses hides WINDOW's fields (opaque); ask for the size
+sed -i -e "s/stdscr->_maxx + 1/getmaxx(stdscr)/" -e "s/stdscr->_maxy + 1/getmaxy(stdscr)/" src/aacurses.c
+! grep -q "stdscr->_max" src/aacurses.c || exit 1
 
 rm -f aclocal.m4 acinclude.m4 ltmain.sh ltconfig
 rm -rf autom4te.cache
@@ -160,6 +163,7 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 %changelog
 * Mon Dec 21 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - No X11 driver and no XFree86 requirement until X11 is packaged
+- Curses driver: getmaxx/getmaxy, since ncurses keeps WINDOW opaque
 
 * Sun Mar 26 2023 Thorsten Otto <admin@tho-otto.de>
 - Rewritten as RPMint spec file
