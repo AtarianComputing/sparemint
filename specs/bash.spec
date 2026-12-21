@@ -8,7 +8,7 @@
 Summary:        The GNU Bourne-Again Shell
 Name:           %{crossmint}%{pkgname}
 Version:        %{baseversion}%{patchlevel}
-Release:        2
+Release:        3
 License:        GPL-3.0-or-later
 Group:          System/Shells
 
@@ -403,6 +403,9 @@ fi
 
 
 %changelog
+* Mon Dec 21 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Rebuild: register the info pages (install-info)
+
 * Sun Dec 20 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Cap CHILD_MAX at 8192: MiNT reports it as unlimited, and bash looped
   forever in bgp_resize() after reaping a background job

@@ -4,7 +4,7 @@
 
 Name:           %{crossmint}%{pkgname}
 Version:        1.49.3
-Release:        2
+Release:        3
 Summary:        Script for generating man pages from --help output
 License:        GPL-3.0-or-later
 Group:          Development/Tools/Doc Generators
@@ -116,6 +116,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 %{_isysroot}%{_rpmint_target_prefix}/share/man/*/*
 
 %changelog
+* Mon Dec 21 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Rebuild: register the info pages (install-info)
+
 * Sun Dec 20 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Drop the perl-gettext requirement: built with --disable-nls, it is not used
 

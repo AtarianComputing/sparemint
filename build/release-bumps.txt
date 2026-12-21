@@ -1,0 +1,22 @@
+# Release bumps for unchanged rpmint specs: a rebuild that users should get
+# as an update, without copying the spec into specs/. spm-rpmbuild.sh adds
+# BUMP to the spec's Release and a changelog entry with DATE and NOTE.
+# Specs in specs/ are bumped in the spec itself instead.
+#
+# NAME             BUMP DATE (rpm changelog form) NOTE
+#
+# 21 Dec 2026: %{ext_info} was undefined, so the install-info calls in %post
+# and %preun named "foo.info%{ext_info}" and never registered the info pages.
+autoconf-archive   1    Mon Dec 21 2026   Rebuild: register the info pages (install-info)
+bison              1    Mon Dec 21 2026   Rebuild: register the info pages (install-info)
+diffutils          1    Mon Dec 21 2026   Rebuild: register the info pages (install-info)
+flex               1    Mon Dec 21 2026   Rebuild: register the info pages (install-info)
+gawk               1    Mon Dec 21 2026   Rebuild: register the info pages (install-info)
+gmp                1    Mon Dec 21 2026   Rebuild: register the info pages (install-info)
+grep               1    Mon Dec 21 2026   Rebuild: register the info pages (install-info)
+gzip               1    Mon Dec 21 2026   Rebuild: register the info pages (install-info)
+m4                 1    Mon Dec 21 2026   Rebuild: register the info pages (install-info)
+make               1    Mon Dec 21 2026   Rebuild: register the info pages (install-info)
+mpc                1    Mon Dec 21 2026   Rebuild: register the info pages (install-info)
+tar                1    Mon Dec 21 2026   Rebuild: register the info pages (install-info)
+wget               1    Mon Dec 21 2026   Rebuild: register the info pages (install-info)

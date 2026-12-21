@@ -214,6 +214,19 @@ Speed in ARAnyM (relative; real hardware is slower):
   `libltdl-dev`), groff (no ghostscript, so no PDF manuals and no pdf
   directory for its symlink) and newt (whiptail needs `-liconv` after
   `-lintl`). A package only counts as done once it builds on GitHub.
+- It happened again with the next 35 (21 December 2026): 20 failed on
+  GitHub. A local build folder hides three kinds of problems:
+  - archives already downloaded: 13 had no working URL (dead sites, or a
+    bare file name that only Thorsten's source rpm has). They are mirrored
+    now, or point at the official file where it is identical.
+  - the build script read Source lines as the cross build sees them too,
+    where some URLs are wrong (`gnu/cross-mint-m4/`), and one failed URL
+    failed the package. Now a file fails only if no URL gives it.
+  - packages installed earlier: pixman found pth's threads locally, and
+    aalib didn't find ncurses locally but did on GitHub.
+
+  `SPM_FETCH_ONLY=1 spm-rpmbuild.sh NAME` downloads a package's sources and
+  stops: run it with an empty `SOURCES` folder before pushing new packages.
 - less is a new rpm 4 spec (710; the old SpareMiNT spec was 458).
 - coreutils ships no man pages: they are made by running the programs,
   which a cross build can't do.
@@ -235,7 +248,9 @@ Speed in ARAnyM (relative; real hardware is slower):
   - Macros: `%ext_man` and `%ext_info` (`.gz`), SUSE macros the rpmint
     macros never defined. Without them install-info in `%post` was given
     `foo.info%{ext_info}` and did nothing, in every package with info pages
-    built so far.
+    built so far. The 20 affected packages are rebuilt with a higher
+    release (`build/release-bumps.txt` for unchanged rpmint specs), and the
+    install test now lists scriptlets with unexpanded macros.
   - GCC 13 and newer binutils: `-fcommon` (arc, dhcp, gdbm), `-Wno-narrowing`
     (p7zip), `-Wno-error` (elfutils); CPU flags for the linker (pth) and for
     C++ (fdk-aac, openh264), since binutils now refuses to link ColdFire and

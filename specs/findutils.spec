@@ -5,7 +5,7 @@
 Summary:        The GNU versions of find utilities (find and xargs)
 Name:           %{crossmint}%{pkgname}
 Version:        4.7.0
-Release:        1
+Release:        2
 License:        GPL-3.0-or-later
 Group:          Productivity/File utilities
 
@@ -158,6 +158,9 @@ install -m 644 %{S:2} %{buildroot}%{_isysroot}/etc/cron.daily/updatedb.cron
 %rpmint_uninstall_info %{pkgname}
 
 %changelog
+* Mon Dec 21 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Rebuild: register the info pages (install-info)
+
 * Sat Dec 19 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Also replace build-aux/config.sub, so configure knows m68k-atari-mintelf
 

@@ -9,7 +9,7 @@ Name:           cross-mint-%{pkgname}
 Name:           %{pkgname}
 %endif
 Version:        4.2.1
-Release:        1
+Release:        2
 License:        LGPL-3.0+
 Group:          Development/Libraries/C and C++
 
@@ -144,6 +144,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Mon Dec 21 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Rebuild: register the info pages (install-info)
+
 * Sat Dec 19 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Package the mpfr.pc pkg-config file
 

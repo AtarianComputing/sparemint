@@ -27,6 +27,9 @@ for f in $left; do rpm -i --replacefiles $f; done
 echo "== rpm -Va"
 rpm -Va; echo "Va rc=$?"
 echo "installed: $(rpm -qa | wc -l)"
+# an undefined macro ends up literally in a scriptlet (as %{ext_info} once did)
+bad=$(for p in $(rpm -qa); do rpm -q --scripts "$p" | grep -q '%{' && echo "$p"; done)
+echo "scripts with unexpanded macros: ${bad:-none}"
 echo "== tools"
 for c in "bash --version" "ls --version" "sed --version" "grep --version" \
 	"gawk --version" "find --version" "tar --version" "gzip --version" \

@@ -9,7 +9,7 @@ Name:           cross-mint-%{pkgname}
 Name:           %{pkgname}
 %endif
 Version:        2.13
-Release:        1
+Release:        2
 License:        GPL-3.0-only
 Group:          Productivity/Archiving/Backup
 
@@ -193,6 +193,9 @@ done
 
 
 %changelog
+* Mon Dec 21 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Rebuild: register the info pages (install-info)
+
 * Sat Dec 19 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Build with -fcommon: cpio 2.13 defines program_name twice, which GCC 10+ rejects
 
