@@ -17,7 +17,7 @@ env:
   # th-otto/rpmint (Thorsten Otto's specs and patches), pinned
   RPMINT_COMMIT: 6655ed02d37632b366a03a946c05ade3cc1e4432
   HOST_PKGS: build-essential bison flex texinfo libgmp-dev libmpfr-dev libmpc-dev
-    autoconf automake libtool m4 gettext bc
+    autoconf automake libtool libltdl-dev m4 gettext bc
 
 jobs:
   toolchain:
@@ -92,6 +92,8 @@ jobs:
           path: site
 
   deploy:
+    # a run started by hand on another branch only builds
+    if: github.ref == 'refs/heads/main'
     needs: packages
     runs-on: ubuntu-24.04
     permissions:

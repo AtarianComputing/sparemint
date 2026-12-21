@@ -240,8 +240,11 @@ do
 	install -m 644 %{S:3} %{buildroot}%{_isysroot}/etc/profile.d/zzz-groff.csh
 	install -m 644 %{S:4} %{buildroot}%{_isysroot}/etc/profile.d/zzz-groff.sh
 	
-	# fix a symlink
-	ln -s -f ../examples/mom/mom-pdf.pdf %{buildroot}%{_rpmint_docdir}/packages/%{pkgname}/pdf/mom-pdf.pdf
+	# fix a symlink (SpareMiNT: the PDFs are only made when the build host
+	# has ghostscript; without them there is no pdf directory)
+	if test -d %{buildroot}%{_rpmint_docdir}/packages/%{pkgname}/pdf; then
+		ln -s -f ../examples/mom/mom-pdf.pdf %{buildroot}%{_rpmint_docdir}/packages/%{pkgname}/pdf/mom-pdf.pdf
+	fi
 
 	%if "%{buildtype}" != "cross"
 	if test "%{buildtype}" != "$CPU"; then
@@ -322,6 +325,7 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 - Build without X11 (no gxditview package) until XFree86 is packaged
 - gdiffmk: /bin/bash, not the build host's /usr/bin/bash
 - No dependency on groff's private .pl files or on File::HomeDir (glilypond)
+- Build without ghostscript on the build host (no PDF manuals then)
 - Plain Requires: perl instead of "perl >= 1:5.6" (perl 5.26.1 has no epoch)
 
 * Sat Apr 01 2023 Thorsten Otto <admin@tho-otto.de>

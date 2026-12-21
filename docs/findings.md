@@ -208,6 +208,12 @@ Speed in ARAnyM (relative; real hardware is slower):
   program paths point to `/usr/bin` (configure found them in the build
   host's `/bin`, so man couldn't find gunzip and showed no compressed page);
   help2man drops perl-gettext (built with `--disable-nls`, it isn't used).
+- Six packages built locally but failed on GitHub, whose build machine has
+  fewer host packages: isl and ImageMagick (dead download sites; the local
+  copies hid it), libffi and mpg123 (libtool's ltdl macros need
+  `libltdl-dev`), groff (no ghostscript, so no PDF manuals and no pdf
+  directory for its symlink) and newt (whiptail needs `-liconv` after
+  `-lintl`). A package only counts as done once it builds on GitHub.
 - less is a new rpm 4 spec (710; the old SpareMiNT spec was 458).
 - coreutils ships no man pages: they are made by running the programs,
   which a cross build can't do.
