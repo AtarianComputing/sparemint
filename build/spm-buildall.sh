@@ -11,7 +11,7 @@ zlib bzip2 xz zstd libiconv gettext libiconv ncurses readline expat popt lua53 s
 gmp mpfr libgpg-error libgcrypt libbeecrypt db libunistring libxml2 libidn2 libpsl
 openssl c-ares nghttp2 libssh2 libmetalink libarchive curl wget
 bash coreutils sed grep gawk findutils gzip tar cpio patch make file
-unzip zip pkgconf info tree"
+unzip zip pkgconf info tree rpm"
 # network set: user tables, TLS root certificates, FTP client, SSH
 NET="setup ca-certificates tnftp openssh"
 # boot set: init (MiNTOS), getty, login and account tools
@@ -32,7 +32,8 @@ opus libaacplus fdk-aac x264 libaom pth openh264
 autoconf automake chkconfig p7zip elfutils zoo arc dhcp gdbm libassuan libksba mksh"
 # Not built yet; Thorsten Otto's packages are used for now:
 #   timezone (no spec in rpmint), perl (needs his perl-cross-mint.tar.gz, which
-#   was never published), rpm (needs perl).
+#   was never published). rpm itself is built (specs/rpm.spec), but needs
+#   perl at run time for its build scripts.
 list=${*:-$BASE $NET $BOOT $EXTRA}
 ok=""; bad=""
 for n in $list; do

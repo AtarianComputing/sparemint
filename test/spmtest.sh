@@ -1,5 +1,5 @@
 # Test 7: the SpareMiNT 2 base set built from our specs (build/spm-buildall.sh)
-# plus Thorsten Otto's perl, rpm and timezone, all with dependency checks
+# plus Thorsten Otto's perl and timezone, all with dependency checks
 # (no --nodeps). Bootstrap: rpm, bash, coreutils unpacked. One package per rpm
 # run, repeated passes until nothing more installs.
 exec >/h/spmtest.log 2>&1

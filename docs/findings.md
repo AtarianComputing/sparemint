@@ -299,3 +299,25 @@ have, suggested by users:
   start. Every applet still needs testing on MiNT. It would not replace bash: the
   rpm scriptlets in Thorsten's packages use bash syntax. Lighter shells are
   already packaged: dash and mksh.
+
+## Building rpm
+
+SpareMiNT 2 builds rpm 4.15.1.1 itself (`specs/rpm.spec`, from Thorsten's
+spec) instead of using his package. It needed four changes:
+
+- the official `rpm-4.15.1.1.tar.bz2`; Thorsten's spec names an `.xz` he
+  recompressed himself
+- libmagic's compression libraries on the link line (our `file` is built
+  with zstd, xz and bzip2; his older one wasn't)
+- no `find-lang.sh`: SUSE's version asks the build machine's rpm which
+  languages its `filesystem` package has and deletes the rest, which on
+  Ubuntu is all of them
+- the system named `mint`, not `mintelf`: configure takes the name from the
+  toolchain (`m68k-atari-mintelf`), but rpm on MiNT looks for
+  `platform/m68k-mint`, so without the rename it found no platform macros.
+  The compiler names (`m68k-atari-mintelf-gcc`) stay, as they are ours.
+
+rpm-build ships rpm's Python dependency scripts; it no longer requires
+`/usr/bin/python`, which MiNT doesn't have. Its file list matches Thorsten's
+package, plus three translations his build lost to `find-lang.sh`. perl and
+timezone still come from Thorsten.

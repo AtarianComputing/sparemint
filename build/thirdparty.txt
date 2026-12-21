@@ -2,5 +2,4 @@
 # repository and repacked with gzip -9 (tools/rpmtool.py repack) so they
 # install in 64 MB. Format: FILE SHA256-OF-THE-ORIGINAL URL
 perl-5.26.1-1.m68020.rpm      5796ecd53cc33a4eacbb45b0405371e9334e49b543648c7b093dd40c42541ccd https://tho-otto.m68k.eu/download/rpm/RPMS/m68020/perl-5.26.1-1.m68020.rpm
-rpm-4.15.1.1-2.m68020.rpm     7d66686010c9ac6f3fa773c9d0608cc77e7cfdd9f26fc9905c5db602b7ee0d12 https://tho-otto.m68k.eu/download/rpm/RPMS/m68020/rpm-4.15.1.1-2.m68020.rpm
 timezone-0.60.1-3.m68020.rpm  e221e92bd2bf93fe011be329f547dd34b7560c0635a131b546629c1959daf63f https://tho-otto.m68k.eu/download/rpm/RPMS/m68020/timezone-0.60.1-3.m68020.rpm

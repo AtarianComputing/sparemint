@@ -51,8 +51,13 @@ More detail: [docs/findings.md](docs/findings.md).
   BSD utilities ported to MiNT, and an init with rc boot scripts modelled on
   SunOS 4.1.x. Its `/sbin/init`, `shutdown` and `reboot` are still what
   SpareMiNT and EasyMiNT systems boot with.
-- **SpareMiNT** (rpm 3, about 400 packages, last updated 2013) carried that
-  system on as RPM packages, and **EasyMiNT** installed it.
+- **SpareMiNT** was announced by Frank Naumann and Guido Flohr on the MiNT
+  mailing list in September 1999
+  ([announcement](https://groups.google.com/g/muc.lists.mint/c/wxZuRtik76U/m/zkXMtJ-3jqcJ)):
+  one rpm archive of current packages, about 70 at first, because the KGMD
+  distribution most MiNT users ran never got its promised updates. It grew to
+  about 400 packages (rpm 3, last updated 2013), carrying that system on as
+  RPM packages, and **EasyMiNT** installed it.
 - **RPMint** was discussed in the atari-forum thread
   ["RPMint Distribution"](https://www.atari-forum.com/viewtopic.php?t=33105)
   from 2018 to 2023: piku's plans, Thorsten Otto's rpm 4 work, and debates
@@ -111,6 +116,14 @@ from Thorsten's crossmint downloads (coreutils 9.7, libiconv 1.18, zlib
 1.3.1). Updates to current upstream versions come once the base system is
 solid, starting with the network and security libraries.
 
+**rpm stays at version 4.** SpareMiNT 2 builds its own rpm 4.15.1.1 from the
+official sources with Thorsten Otto's MiNT patch. rpm 6 (2025) mainly brings a
+new package format and enforced signatures for large Linux distributions, and
+rpm's signature checking now relies on Sequoia, written in Rust, which has no
+MiNT target. Nothing is lost by waiting: rpm 6 still installs rpm 4 packages
+and builds rpm 4 spec files, and an rpm database can be converted with
+`rpm --rebuilddb`. A newer rpm 4 release may come first.
+
 ## Package repository
 
 GitHub Actions (`.github/workflows/packages.yml`) builds the whole set when
@@ -132,7 +145,7 @@ one requires, space-separated), and one line per `Provides` and `Requires`.
 The build fails if a requirement is not provided within the repository.
 
 Packages are not signed yet: check downloads against the SHA256 sums.
-perl, rpm and timezone are Thorsten Otto's packages
+perl and timezone are Thorsten Otto's packages
 (`build/thirdparty.txt`), recompressed with gzip so they install with little free RAM,
 until SpareMiNT builds its own.
 
@@ -189,7 +202,8 @@ It needs ARAnyM, EmuTOS, a FreeMiNT 1.19 kernel and sys-root in
 
 - **Stephen Usher**, for MiNTOS and the init, shutdown and reboot that MiNT
   systems still boot with.
-- The original SpareMiNT maintainers and packagers, who built the
+- **Frank Naumann** and **Guido Flohr**, who started SpareMiNT in 1999, and
+  the maintainers and packagers who carried it on, who built the
   distribution this continues.
 - **Thorsten Otto** (died 2026), whose RPMint spec files, patches and rpm 4
   port SpareMiNT 2 is built on.
