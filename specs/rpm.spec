@@ -22,6 +22,7 @@ BuildRequires : cross-mint-gettext-runtime
 BuildRequires : cross-mint-db-devel
 BuildRequires : cross-mint-bzip2-devel
 BuildRequires : cross-mint-popt-devel
+BuildRequires : cross-mint-elfutils
 BuildRequires : cross-mint-liblzma5
 BuildRequires : cross-mint-lua-devel
 BuildRequires : cross-mint-zlib-devel
@@ -352,6 +353,7 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 * Mon Dec 21 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Built by SpareMiNT from the official rpm-4.15.1.1.tar.bz2
 - Link libmagic's compression libraries (our file has zstd, xz, bzip2)
+- Build after elfutils: without libelf, elfdeps is not built
 - Link libintl and libiconv too: popt uses them when built after gettext
 - No find-lang.sh: on a non-SUSE build host it deleted all translations
 - System name "mint" as in Thorsten's rpm (platform folders, %_os), not
