@@ -1,5 +1,7 @@
 # SpareMiNT 2
 
+<p align="center"><img src="docs/logo/sparemint2.svg" alt="SpareMiNT 2 logo: a mint sprout growing out of a shipping box" width="240"></p>
+
 SpareMiNT is the RPM-based software distribution for
 [FreeMiNT](https://github.com/freemint/freemint) on Atari computers.
 SpareMiNT 2 brings it up to date: current packages built with GCC 13,

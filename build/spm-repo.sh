@@ -3,6 +3,7 @@
 #   SITE/m68020/*.rpm, SITE/noarch/*.rpm   packages for the Atari
 #   SITE/SPMINDEX                          package index (tools/rpmtool.py index)
 #   SITE/index.html                        the same as a web page
+#   SITE/logo.svg                          docs/logo/sparemint2.svg
 # Usage: WORK=~/atari-work spm-repo.sh SITE
 # Takes the target packages from $WORK/spm-build/RPMS (not the cross-mint*
 # packages, which are for the build host) plus build/thirdparty.txt.
@@ -15,6 +16,7 @@ TP=$WORK/thirdparty
 export RPMTOOL_BIN=${RPMTOOL_BIN:-$WORK/hosttools/root/usr/bin}
 rm -rf "$SITE" && mkdir -p "$SITE/m68020" "$SITE/noarch" "$TP"
 cp "$RPMS"/m68020/*.rpm "$SITE/m68020/"
+cp "$REPO/docs/logo/sparemint2.svg" "$SITE/logo.svg"
 for f in "$RPMS"/noarch/*.rpm; do
 	case ${f##*/} in cross-*) ;; *) cp "$f" "$SITE/noarch/";; esac
 done
@@ -45,9 +47,11 @@ rows = ''.join('<tr><td><a href="%s">%s</a></td><td>%s</td><td>%s</td><td class=
                   (int(p['Size']) + 1023) // 1024, e(p['Summary'])) for p in recs)
 open(os.path.join(site, 'index.html'), 'w', encoding='utf-8').write('''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>SpareMiNT 2 packages</title>
+<link rel="icon" href="logo.svg" type="image/svg+xml">
 <style>body{font-family:sans-serif;margin:2em;color:#222}table{border-collapse:collapse}
 td,th{padding:3px 10px;border-bottom:1px solid #ddd;text-align:left}.n{text-align:right}
 code{background:#f2f2f2;padding:1px 4px}</style></head><body>
+<img src="logo.svg" alt="SpareMiNT 2 logo" width="160" style="float:right">
 <h1>SpareMiNT 2 packages</h1>
 <p>RPM packages for FreeMiNT on 68020 to 68060 Ataris, built from
 <a href="https://github.com/AtarianComputing/sparemint">github.com/AtarianComputing/sparemint</a>.
