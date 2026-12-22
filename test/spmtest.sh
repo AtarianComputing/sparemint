@@ -1,5 +1,5 @@
 # Test 7: the SpareMiNT 2 base set built from our specs (build/spm-buildall.sh)
-# plus Thorsten Otto's timezone, all with dependency checks
+# all with dependency checks
 # (no --nodeps). Bootstrap: rpm, bash, coreutils unpacked. One package per rpm
 # run, repeated passes until nothing more installs.
 exec >/h/spmtest.log 2>&1
@@ -178,6 +178,10 @@ export GIT_SSH_COMMAND="ssh $SO"
 git clone -q root@127.0.0.1:/tmp/g/a /tmp/g/b && diff -r -x .git /tmp/g/a /tmp/g/b && [ -L /tmp/g/b/link ] && [ -x /tmp/g/b/run.sh ] && echo "git clone over ssh OK"
 cd /tmp/g/b && echo five > five && git add five && git commit -q -m fifth && git push -q origin HEAD:refs/heads/fromclone && git -C /tmp/g/a rev-parse -q --verify fromclone >/dev/null && echo "git push over ssh OK"
 cd /; rm -rf /tmp/g; unset GIT_AUTHOR_DATE GIT_COMMITTER_DATE GIT_SSH_COMMAND
+echo "== timezone"
+[ "$(TZ=Europe/Helsinki date -d @1782993600 '+%H:%M %Z')" = "15:00 EEST" ] && echo "timezone summer OK"
+[ "$(TZ=Europe/Helsinki date -d @1766491200 '+%H:%M %Z')" = "14:00 EET" ] && echo "timezone winter OK"
+zdump America/New_York | grep -q 'E[SD]T' && echo "zdump OK"
 echo "== arj, minicom"
 rm -rf /tmp/aj && mkdir -p /tmp/aj/in/sub /tmp/aj/out && cd /tmp/aj && cp /bin/sh in/sub/sh.bin && echo text > in/text
 arj a -r -y t.arj in > /dev/null; echo "arj rc=$?"; arj t t.arj | tail -1

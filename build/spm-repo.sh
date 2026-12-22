@@ -26,7 +26,8 @@ cp "$REPO/docs/logo/sparemint2.svg" "$SITE/logo.svg"
 for f in "$RPMS"/noarch/*.rpm; do
 	case ${f##*/} in cross-*) ;; *) cp "$f" "$SITE/noarch/";; esac
 done
-grep -v '^#' "$REPO/build/thirdparty.txt" | while read -r f sum url; do
+# (the list may be empty: grep then fails)
+{ grep -v '^#' "$REPO/build/thirdparty.txt" || :; } | while read -r f sum url; do
 	[ -n "$f" ] || continue
 	src=
 	[ "$f" = src ] && { src=1; f=$sum; sum=${url%% *}; url=${url#* }; }
