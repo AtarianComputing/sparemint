@@ -4,7 +4,7 @@
 
 Summary:        Library implementing the DEFLATE compression algorithm
 Name:           %{crossmint}%{pkgname}
-Version:        1.3.1
+Version:        1.4
 Release:        1
 License:        Zlib
 Group:          System/Libraries
@@ -18,7 +18,6 @@ BuildRoot:      %{_tmppath}/%{name}-root
 
 Source0: https://github.com/madler/zlib/releases/download/v%{version}/%{pkgname}-%{version}.tar.xz
 Patch0: zlib-pkgconfig.patch
-Patch1: zlib-shared.patch
 Patch2: zlib-1.2.12-0013-segfault.patch
 
 %rpmint_essential
@@ -34,8 +33,9 @@ format.
 
 %prep
 %setup -q -n %{pkgname}-%{version}
+# only used for a shared library, but checked anyway
+sed -i 's/ -fPIC//g' configure
 %patch0 -p1
-%patch1 -p1
 %patch2 -p1
 
 %build
@@ -45,7 +45,7 @@ format.
 export CHOST=$TARGET
 
 COMMON_CFLAGS="-O3 -fomit-frame-pointer -I."  # rpmint patch uses <zconf.h>
-CONFIGURE_FLAGS="--prefix=%{_rpmint_target_prefix}
+CONFIGURE_FLAGS="--static --prefix=%{_rpmint_target_prefix}
 "
 
 [ "%{buildroot}" != "/" ] && rm -rf %{buildroot}
@@ -112,6 +112,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Update to 1.4 (was 1.3.1)
+
 * Sat Dec 19 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Version 1.3.1, which the rpmint patches are made for; built for SpareMiNT 2
 

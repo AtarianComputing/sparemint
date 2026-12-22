@@ -12,7 +12,7 @@ Name:           cross-mint-%{pkgname}
 Name:           %{pkgname}
 %endif
 Version       : 4.15.1.1
-Release       : 3
+Release       : 4
 License       : GPL-2.0-or-later
 Group         : System/Packages
 
@@ -350,6 +350,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Rebuild with xz, zlib
+
 * Mon Dec 21 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Built by SpareMiNT from the official rpm-4.15.1.1.tar.bz2
 - Link libmagic's compression libraries (our file has zstd, xz, bzip2)

@@ -5,7 +5,7 @@
 Summary       : PhysicsFS file abstraction layer for games
 Name          : %{crossmint}%{pkgname}
 Version       : 3.2.0
-Release       : 1
+Release       : 2
 License       : (CPL-1.0 OR LGPL-2.1-or-later) AND Zlib
 Group         : System/Libraries
 
@@ -126,6 +126,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Rebuild with zlib
+
 * Sat Sep 16 2023 Thorsten Otto <admin@tho-otto.de>
 - RPMint spec file
 - Update to version 3.2.0

@@ -9,7 +9,7 @@ Name:           cross-mint-%{pkgname}
 Name:           %{pkgname}
 %endif
 Version       : 2.8.1
-Release       : 3
+Release       : 4
 License       : GPL-2.0-or-later
 Group         : System Environment/Libraries
 
@@ -197,6 +197,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Rebuild with libpng, zlib
+
 * Mon Dec 21 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Build the demos without the build host's X11 headers
 

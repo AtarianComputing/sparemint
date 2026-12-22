@@ -5,7 +5,7 @@
 Summary       : An X application for displaying and manipulating images
 Name          : %{crossmint}%{pkgname}
 Version       : 5.3.6
-Release       : 2
+Release       : 3
 License       : ImageMagick
 Group         : Applications/Multimedia
 
@@ -201,6 +201,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Rebuild with jpeg, libpng, libxml2, xz, zlib
+
 * Sun Dec 20 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - No run-time requirement on libjpeg and libtiff: both are linked statically
 

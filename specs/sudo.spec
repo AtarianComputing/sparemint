@@ -5,7 +5,7 @@
 Summary:        Run single commands as another user, usually root
 Name:           %{crossmint}%{pkgname}
 Version:        1.9.17p2
-Release:        1
+Release:        2
 License:        ISC
 Group:          System/Base
 
@@ -139,5 +139,8 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Rebuild with zlib
+
 * Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - New rpm 4 spec, sudo 1.9.17p2 (SpareMiNT had 1.5.9p1)

@@ -127,7 +127,9 @@ solid, starting with the network and security libraries.
 
 `tools/check-updates.py` lists the packages that have a newer version
 upstream, using [release-monitoring.org](https://release-monitoring.org), and
-`build/update-notes.txt` says why some stay where they are.
+`build/update-notes.txt` says why some stay where they are. After updating a
+library, `tools/rebuild-bumps.py SPMINDEX --apply` raises the release of every
+package that contains it, so that rpm offers those as updates too.
 
 **rpm stays at version 4.** SpareMiNT 2 builds its own rpm 4.15.1.1 from the
 official sources with Thorsten Otto's MiNT patch. rpm 6 (2025) mainly brings a

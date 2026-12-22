@@ -17,9 +17,23 @@ grep               1    Mon Dec 21 2026   Rebuild: register the info pages (inst
 m4                 1    Mon Dec 21 2026   Rebuild: register the info pages (install-info)
 make               1    Mon Dec 21 2026   Rebuild: register the info pages (install-info)
 mpc                1    Mon Dec 21 2026   Rebuild: register the info pages (install-info)
-tar                1    Mon Dec 21 2026   Rebuild: register the info pages (install-info)
 #
 # 22 Dec 2026: built before lame, mpg123 and opus until now
 libsndfile         1    Tue Dec 22 2026 Rebuild with MP3 and Opus support
 #
 # 22 Dec 2026: OpenSSL 3.5 (its first bump, for the info pages, is included)
+#
+# 22 Dec 2026: rebuilt with changed libraries (tools/rebuild-bumps.py)
+libmetalink        1    Tue Dec 22 2026   Rebuild with libxml2, xz, zlib
+libtheora          1    Tue Dec 22 2026   Rebuild with libpng, zlib
+libwmf             1    Tue Dec 22 2026   Rebuild with jpeg, libpng, libxml2, xz, zlib
+libxml             1    Tue Dec 22 2026   Rebuild with zlib
+opkg               1    Tue Dec 22 2026   Rebuild with curl, libidn2, libpsl, libssh2, libunistring, libxml2, nghttp2, openssl, xz, zlib
+povray             1    Tue Dec 22 2026   Rebuild with jpeg, libpng, zlib
+rhash              1    Tue Dec 22 2026   Rebuild with openssl
+SDL_image          1    Tue Dec 22 2026   Rebuild with jpeg, libpng, xz, zlib
+SDL_ttf            1    Tue Dec 22 2026   Rebuild with libpng, zlib
+sqlite3            1    Tue Dec 22 2026   Rebuild with zlib
+tiff               1    Tue Dec 22 2026   Rebuild with jpeg, xz, zlib
+tnftp              1    Tue Dec 22 2026   Rebuild with openssl, zlib
+zstd               1    Tue Dec 22 2026   Rebuild with zlib

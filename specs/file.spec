@@ -5,7 +5,7 @@
 Summary:        A Tool to Determine File Types
 Name:           %{crossmint}%{pkgname}
 Version:        5.45
-Release:        2
+Release:        3
 License:        BSD-2-Clause
 Group:          Productivity/File utilities
 
@@ -203,6 +203,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Rebuild with xz, zlib
+
 * Sat Dec 19 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - file 5.45 has README.md instead of README
 - Package the libmagic.pc pkg-config file

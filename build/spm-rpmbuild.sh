@@ -81,6 +81,9 @@ done
 printf '#!/bin/sh\nexec pkg-config "$@"\n' > "$B/config-shims/m68k-atari-mintelf-pkg-config"
 chmod +x "$B/config-shims/m68k-atari-mintelf-pkg-config"
 export PATH=$B/config-shims:$PATH
+# automake: write the full commands to the logs; tools/rebuild-bumps.py reads
+# from them which libraries a program contains
+export V=1
 name=$1; shift
 cpus=${*:-020}
 mkdir -p "$B"/{SOURCES,SPECS,BUILD,BUILDROOT,RPMS,SRPMS,logs}

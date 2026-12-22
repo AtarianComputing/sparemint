@@ -5,7 +5,7 @@
 Summary:        Library and tools for the WebP graphics format
 Name:           %{crossmint}%{pkgname}
 Version:        1.3.2
-Release:        2
+Release:        3
 License:        BSD-3-Clause
 Group:          Development/Libraries/C and C++
 
@@ -135,6 +135,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Rebuild with jpeg, libpng, xz, zlib
+
 * Mon Dec 21 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Package the sharpyuv headers (new in 1.3)
 
