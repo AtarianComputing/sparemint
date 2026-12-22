@@ -5,7 +5,7 @@
 Summary:        install-info: maintain the Info directory (from GNU Texinfo)
 Name:           %{crossmint}%{pkgname}
 Version:        7.3
-Release:        1
+Release:        2
 License:        GPL-3.0-or-later
 Group:          Productivity/Publishing/Texinfo
 
@@ -45,7 +45,12 @@ find . -name config.sub -exec cp %{S:1} '{}' \;
 
 [ "%{buildroot}" != "/" ] && rm -rf %{buildroot}
 
-STACKSIZE="-Wl,-stack,64k"
+# makedoc runs on the build host
+mkdir host
+(cd host && env -u CC -u CXX ../configure --disable-nls --disable-perl-xs >/dev/null &&
+	make -C gnulib/lib >/dev/null && make -C info makedoc)
+
+STACKSIZE="-Wl,-stack,256k"
 
 %if "%{buildtype}" == "cross"
 for CPU in 000
@@ -65,8 +70,11 @@ do
 
 	make %{?_smp_mflags} -C gnulib/lib
 	make %{?_smp_mflags} -C install-info
+	mkdir -p tools/info && cp host/info/makedoc tools/info/
+	make -C info
 	make -C install-info DESTDIR=%{buildroot}%{_rpmint_sysroot} install
-	make -C man DESTDIR=%{buildroot}%{_rpmint_sysroot} man_MANS=install-info.1 install-man1
+	make -C info DESTDIR=%{buildroot}%{_rpmint_sysroot} install
+	make -C man DESTDIR=%{buildroot}%{_rpmint_sysroot} man_MANS="install-info.1 info.1" install-man1
 
 	# Thorsten's packages require /sbin/install-info
 	mkdir -p %{buildroot}%{_rpmint_sysroot}/sbin
@@ -100,11 +108,16 @@ fi
 %license COPYING
 %doc NEWS README
 %{_isysroot}%{_rpmint_target_prefix}/bin/install-info
+%{_isysroot}%{_rpmint_target_prefix}/bin/info
 %{_isysroot}/sbin/install-info
 %dir %{_isysroot}%{_rpmint_target_prefix}/share/info
 %{_isysroot}%{_rpmint_target_prefix}/share/man/man1/*
+%{_isysroot}%{_rpmint_target_prefix}/share/texinfo
 
 %changelog
+* Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- With the info reader, not only install-info
+
 * Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Update to 7.3 (was 7.1)
 

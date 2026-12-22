@@ -55,6 +55,11 @@ in Finnish time. Details are in the commit messages and in
   8.3.
 - GitHub's builds use finished packages again if nothing in them changed: 38
   seconds instead of 98 minutes for an unchanged set, with identical files.
+- Manuals for `ls`, `cp` and 100 others of coreutils (they were never in our
+  package), the info reader, `/etc/services` and `/etc/protocols`, and the
+  wide character libraries of ncurses. GnuCOBOL works: it needs the compiler.
+- xz adapts to the memory. Its default level failed on Ataris with less than
+  about 100 MB.
 - A test that starts every program once (511 of them). Five crashed; all are
   fixed or gone.
 

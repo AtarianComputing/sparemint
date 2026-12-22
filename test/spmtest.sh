@@ -229,6 +229,27 @@ if [ $(($(sed -n 's/^MemFree:[^0-9]*\([0-9]*\).*/\1/p' /kern/meminfo))) -gt 8000
 	g++ c.cc -o c && [ "$(./c)" = "C++ 1" ] && echo "g++ OK"
 else echo "g++ not tested: needs 80 MB"; fi
 cd /root/rpms; rm -rf /tmp/cc
+echo "== manuals, services, other tools"
+[ "$(man -w ls)" = /usr/share/man/man1/ls.1.gz ] && man ls > /tmp/ls.txt && grep -q 'list directory' /tmp/ls.txt && echo "man ls OK"
+info -o - coreutils 'ls invocation' 2>/dev/null | grep -q 'List directory' && echo "info OK"
+[ "$(perl -e 'print scalar(getservbyname("ssh","tcp")), (getprotobyname("icmp"))[2]')" = 221 ] && echo "services and protocols OK"
+mkdir /tmp/to; cd /tmp/to; mkdir d x1 x2 x3 x4 x5; head -c 50000 /bin/bash > d/a; echo text > d/b
+zip -qr a.zip d && unzip -q a.zip -d x1 && diff -r d x1/d && echo "zip and unzip OK"
+lha aq a.lzh d > /dev/null && (cd x2; lha xq ../a.lzh > /dev/null); diff -r d x2/d && echo "lha OK"
+cp d/a d/b .; zoo a a.zoo a b > /dev/null && (cd x3; zoo x ../a.zoo > /dev/null); cmp a x3/a && echo "zoo OK"
+arc a a.arc a b > /dev/null && (cd x4; arc x ../a.arc > /dev/null); cmp a x4/a && echo "arc OK"
+7za a a.7z d > /dev/null && (cd x5; 7za x ../a.7z > /dev/null); diff -r d x5/d && echo "7za OK"
+[ "$(lua5.3 -e 'print(6*7)')" = 42 ] && echo "lua OK"
+printf 'msgid ""\nmsgstr "Content-Type: text/plain; charset=UTF-8\\n"\n\nmsgid "a"\nmsgstr "b"\n' > a.po; msgfmt a.po -o a.mo && msgunfmt a.mo | grep -q '"b"' && echo "msgfmt OK"
+printf 'rule c\n  command = cat $in > $out\nbuild o: c b\n' > build.ninja; ninja > /dev/null && cmp b o && echo "ninja OK"
+printf '.TH A 1\n.SH NAME\na\n' > a.1; groff -Tps -man a.1 | head -c 4 | grep -q '%!PS' && echo "groff OK"
+printf 'camera{location<0,1,-4>look_at 0}light_source{<2,4,-3>rgb 1}sphere{0,1 pigment{rgb<1,0,0>}}\n' > s.pov
+povray +Is.pov +Os.png +FN +W20 +H15 -D > /dev/null 2>&1; [ $(stat -c %s s.png) -gt 100 ] && echo "povray OK"
+printf '%%%%\n[0-9]+ printf("N");\n%%%%\nint yywrap(void){return 1;}\nint main(void){yylex();return 0;}\n' > l.l; flex l.l && gcc lex.yy.c -o l && [ "$(echo a12 | ./l)" = aN ] && echo "flex OK"
+printf '       IDENTIFICATION DIVISION.\n       PROGRAM-ID. HI.\n       PROCEDURE DIVISION.\n           DISPLAY "COBOL".\n           STOP RUN.\n' > hi.cob; cobc -x hi.cob && [ "$(./hi)" = COBOL ] && echo "cobol OK"
+printf '#include <ncursesw/ncurses.h>\nint main(void){return !curses_version();}\n' > w.c; gcc w.c -o w $(pkg-config --libs ncursesw) && ./w && echo "ncursesw OK"
+ping -c 1 127.0.0.1 | grep -q '1 packets received\|1 received' && echo "ping OK"
+cd /root/rpms; rm -rf /tmp/to
 echo "== timezone"
 [ "$(TZ=Europe/Helsinki date -d @1782993600 '+%H:%M %Z')" = "15:00 EEST" ] && echo "timezone summer OK"
 [ "$(TZ=Europe/Helsinki date -d @1766491200 '+%H:%M %Z')" = "14:00 EET" ] && echo "timezone winter OK"
