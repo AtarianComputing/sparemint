@@ -224,6 +224,18 @@ It needs ARAnyM, EmuTOS, a FreeMiNT 1.19 kernel and sys-root in
 `$WORK/aranym`, and a FreeMiNT source tree with a built `ext2.xfs` in
 `$WORK/src/freemint`.
 
+## Reusing finished packages
+
+A build of the whole set takes over two hours. GitHub therefore keeps the
+finished packages between runs and builds only what changed, plus every
+package that contains something that changed (`tools/reuse.py`, switched on
+with `SPM_REUSE=FOLDER`). What a package uses is recorded while it is built,
+not only taken from its `BuildRequires`. A change to the toolchain or to
+`build/spm-rpmbuild.sh` still builds everything.
+
+Every Sunday night, and on request ("Run workflow", "Build every package
+again"), GitHub builds the whole set from scratch.
+
 ## Before pushing
 
 A long-used local build folder hides problems that GitHub's fresh build

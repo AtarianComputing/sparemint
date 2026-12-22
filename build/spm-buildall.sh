@@ -36,6 +36,7 @@ minicom arj timezone"
 [ "${1:-}" = --list ] && { echo $BASE $NET $BOOT $EXTRA; exit 0; }
 list=${*:-$BASE $NET $BOOT $EXTRA}
 ok=""; bad=""
+rm -f "$WORK/spm-build/reuse-state.json"      # for SPM_REUSE (tools/reuse.py)
 for n in $list; do
 	spec=$RPMINT/www/rpm/SPECS/$n.spec
 	[ -f "$REPO/specs/$n.spec" ] && spec=$REPO/specs/$n.spec

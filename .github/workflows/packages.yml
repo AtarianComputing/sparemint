@@ -7,6 +7,14 @@ on:
     branches: [main]
     paths: [specs/**, patches/**, build/**, tools/**, .github/workflows/packages.yml]
   workflow_dispatch:
+    inputs:
+      full:
+        description: Build every package again
+        type: boolean
+        default: false
+  # every Sunday night: build every package again
+  schedule:
+    - cron: '17 0 * * 0'
 
 concurrency:
   group: packages
@@ -76,12 +84,30 @@ jobs:
             ${{ env.WORK }}/thirdparty
           key: sources-${{ hashFiles('build/sources.txt', 'build/thirdparty.txt', 'specs/**') }}
           restore-keys: sources-
+      # finished packages from the last run, also from a failed one: those in
+      # which nothing changed are used again (tools/reuse.py)
+      - name: Earlier packages
+        if: github.event_name != 'schedule' && !inputs.full
+        uses: actions/cache/restore@v5
+        with:
+          path: ${{ env.WORK }}/reuse
+          key: packages-v1-none
+          restore-keys: packages-v1-
       - name: Build the base set
+        env:
+          SPM_REUSE: ${{ env.WORK }}/reuse
         run: |
+          mkdir -p $SPM_REUSE
           # the runner starts steps with SIGPIPE ignored, which changes how
           # pipelines in configure scripts behave: restore the default
           env --default-signal=PIPE build/spm-buildall.sh | tee buildall.log
           grep -q '^=== FAILED:$' buildall.log
+      - name: Keep the packages for the next run
+        if: always()
+        uses: actions/cache/save@v5
+        with:
+          path: ${{ env.WORK }}/reuse
+          key: packages-v1-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Assemble the repository
         run: build/spm-repo.sh site srpms
       - if: always()
