@@ -10,7 +10,7 @@ Name:           cross-mint-%{pkgname}
 %else
 Name:           %{pkgname}
 %endif
-Version:        8.17.0
+Version:        8.24.0
 Release:        1
 License:        curl
 Group:          Productivity/Networking/Web/Utilities
@@ -79,6 +79,8 @@ cp %{S:1} config.sub
 %rpmint_cflags
 
 COMMON_CFLAGS="-O2 -fomit-frame-pointer"
+# a pthread.h alone (GNU pth has one) makes curl link with -pthread
+export ac_cv_header_pthread_h=no
 CONFIGURE_FLAGS="--host=${TARGET} --prefix=%{_rpmint_target_prefix} ${CONFIGURE_FLAGS_AMIGAOS}
     --docdir=%{_rpmint_target_prefix}/share/doc/%{pkgname}
 	--disable-ipv6
@@ -175,6 +177,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Update to 8.24.0, with OpenSSL 3.5
+
 * Sun Dec 20 2026 AtarianComputing <AtarianComputing@users.noreply.github.com>
 - SpareMiNT 2: 8.17.0 (7.56.0 dated from 2017), the last release that
   builds with OpenSSL 1.1.1. No patches or autoreconf needed; metalink

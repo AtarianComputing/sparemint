@@ -5,7 +5,7 @@
 Summary:        Version control: track changes to files and share them
 Name:           %{crossmint}%{pkgname}
 Version:        2.56.1
-Release:        1
+Release:        2
 License:        GPL-2.0-only
 Group:          Development/Tools/Version Control
 
@@ -174,6 +174,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Rebuild with OpenSSL 3.5 and curl 8.24.0
+
 * Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - New spec, git 2.56.1 (the RPMint spec had 2.21.0)
 - Manual pages from git's own archive, so asciidoc and xmlto aren't needed

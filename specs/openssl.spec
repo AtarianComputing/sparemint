@@ -2,15 +2,14 @@
 
 %rpmint_header
 
-%define _sonum  1_1
 # tsget.pl (timestamp client in /etc/ssl/misc) uses WWW::Curl::Easy, which
 # is not part of perl; do not let it make openssl uninstallable
 %global __requires_exclude ^perl\\(WWW::Curl::Easy\\)$
 Summary:        Secure Sockets and Transport Layer Security
 Name:           %{crossmint}%{pkgname}
-Version:        1.1.1p
-Release:        3
-License:        OpenSSL
+Version:        3.5.10
+Release:        1
+License:        Apache-2.0
 Group:          Productivity/Networking/Security
 
 Packager:       Thorsten Otto <admin@tho-otto.de>
@@ -20,13 +19,12 @@ Prefix:         %{_prefix}
 Docdir:         %{_prefix}/share/doc
 BuildRoot:      %{_tmppath}/%{name}-root
 
-Source0: https://www.openssl.org/source/%{pkgname}-%{version}.tar.gz
-Patch0: patches/openssl/openssl-1.1.1p-mint.patch
-Patch1: patches/openssl/openssl-zlib-static.patch
-Patch2: patches/openssl/openssl-bn_div-asm.patch
+Source0: https://github.com/openssl/openssl/releases/download/openssl-%{version}/%{pkgname}-%{version}.tar.gz
+Source1: patches/openssl/50-mint.conf
 
 %rpmint_essential
 BuildRequires:  pkgconfig
+BuildRequires:  %{crossmint}zlib
 Provides:       pkgconfig(%{crossmint}libssl) = %{version}
 Provides:       pkgconfig(%{crossmint}libcrypto) = %{version}
 Provides:       pkgconfig(%{crossmint}openssl) = %{version}
@@ -36,19 +34,16 @@ Provides:       pkgconfig(%{crossmint}openssl) = %{version}
 %define SSLETCDIR /etc/ssl
 
 %description
-The OpenSSL Project is a collaborative effort to develop a robust,
-commercial-grade, full-featured, and open source toolkit implementing
-the Secure Sockets Layer (SSL v2/v3) and Transport Layer Security (TLS
-v1) protocols with full-strength cryptography. The project is managed
-by a worldwide community of volunteers that use the Internet to
-communicate, plan, and develop the OpenSSL toolkit and its related
-documentation.
+OpenSSL encrypts connections: https in curl, wget and git, and the logins of
+ssh use it. This package has the openssl program and the libraries.
+
+3.5 is a long-term version, with security fixes until April 2030. Left out,
+because nothing in SpareMiNT uses them: QUIC, DTLS, engines, SRP, CMP,
+timestamps, certificate transparency and binary-field curves.
 
 %prep
 %setup -q -n %{pkgname}-%{version}
-%patch0 -p1
-%patch1 -p1
-%patch2 -p1
+cp %{S:1} Configurations/50-mint.conf
 
 
 %build
@@ -56,8 +51,10 @@ documentation.
 %rpmint_cflags
 
 CONFIGURE_FLAGS="--prefix=%{_rpmint_target_prefix} --cross-compile-prefix=${TARGET}- ${CONFIGURE_FLAGS_AMIGAOS}
-	 --openssldir=%{SSLETCDIR}
-	zlib
+	--openssldir=%{SSLETCDIR}
+	no-shared no-threads no-asm no-async no-dso no-module no-tests
+	no-quic no-dtls no-engine no-srp no-cmp no-ts no-ct no-ec2m
+	no-afalgeng no-ktls no-secure-memory zlib
 "
 
 [ "%{buildroot}" != "/" ] && rm -rf %{buildroot}
@@ -69,10 +66,11 @@ targetconf_v4e=mintv4e
 
 for CPU in ${ALL_CPUS}; do
 	eval targetconf=\${targetconf_$CPU}
-	"./Configure" ${CONFIGURE_FLAGS} $targetconf
+	eval multilibdir=\${CPU_LIBDIR_$CPU}
+	"./Configure" ${CONFIGURE_FLAGS} --libdir=lib$multilibdir $targetconf
 
 	make %{?_smp_mflags}
-	make MANDIR=%{_rpmint_target_prefix}/share/man DESTDIR=%{buildroot}%{_rpmint_sysroot} install
+	make MANDIR=%{_rpmint_target_prefix}/share/man DESTDIR=%{buildroot}%{_rpmint_sysroot} install_sw install_ssldirs install_man_docs
 
 	# compress manpages
 	%rpmint_gzip_docs
@@ -105,10 +103,6 @@ mv %{buildroot}%{_rpmint_sysroot}/etc %{buildroot}/etc
 [ "%{buildroot}" != "/" ] && rm -rf %{buildroot}%{_rpmint_sysroot}
 rmdir %{buildroot}%{_rpmint_installdir} || :
 rmdir %{buildroot}%{_prefix} 2>/dev/null || :
-# "man passwd" is shadow's passwd(1); this page is for "openssl passwd"
-for f in $(find %{buildroot} -path '*/man1/passwd.1*'); do
-	mv "$f" "$(dirname "$f")/openssl-passwd.1.gz"
-done
 %endif
 
 %clean
@@ -136,6 +130,11 @@ done
 
 
 %changelog
+* Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Update to 3.5.10, a long-term version; 1.1.1 gets no public security
+  fixes any more. No source patches needed, only MiNT's build settings
+- Without QUIC, DTLS, engines, SRP, CMP, TS, CT and binary-field curves
+
 * Sun Dec 20 2026 AtarianComputing <AtarianComputing@users.noreply.github.com>
 - man1/passwd.1 renamed openssl-passwd.1 (passwd.1 is shadow's)
 * Sat Dec 19 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>

@@ -9,7 +9,7 @@ Name:           cross-mint-%{pkgname}
 Name:           %{pkgname}
 %endif
 Version:        1.11.1
-Release:        1
+Release:        2
 License:        BSD-3-Clause
 Group:          Development/Libraries/C and C++
 
@@ -129,6 +129,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Rebuild with OpenSSL 3.5
+
 * Sun Dec 20 2026 AtarianComputing <AtarianComputing@users.noreply.github.com>
 - SpareMiNT 2: 1.11.1 (1.8.0 had known security holes); no patch or
   autoreconf needed, libcrypto.a linked with -lz
