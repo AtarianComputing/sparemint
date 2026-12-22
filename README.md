@@ -11,14 +11,16 @@ yet) a new installer and online updater. As piku proposed for RPMint, the distri
 what lives on the ext2 partition; the kernel, XaAES and the installer are not
 packages here.
 
-> **SpareMiNT 2 is at an early stage.** 169 packages (a base set, a network
-> set with OpenSSH, a boot set with MiNTOS init, and 95 more of Thorsten
-> Otto's ported packages: tools, man pages, GEM, image, audio and video
-> libraries, SDL 1.2) build and install with dependency checks in ARAnyM. There the machine boots through init, which
-> starts sshd and a login on the console, and ssh, scp, sftp and pty logins
-> work ([findings](docs/findings.md#openssh), [init](docs/findings.md#init)). Installing them one at a time, rpm needs at most about 11 MB of
-> free RAM; the test machine had 44 MB. There is no installer yet, and
-> nothing has been tested on real hardware. Follow the progress here.
+> **SpareMiNT 2 is at an early stage.** 177 packages build from source and
+> install with dependency checks in ARAnyM: a base system with bash and rpm,
+> an init that starts the services and a login, ssh and curl, everyday tools
+> (nano, rsync, sudo, git, perl, man pages, minicom), and 95 more of Thorsten
+> Otto's ported packages (GEM, image, audio and video libraries, SDL 1.2).
+> Logins and copies over ssh, sudo, git, perl and file system repair are
+> tested by running them ([findings](docs/findings.md)); most other packages
+> are only known to install. Installing them one at a time, rpm needs at most
+> about 11 MB of free RAM; the test machine had 44 MB. There is no installer
+> yet, and nothing has been tested on real hardware.
 
 **Testers are very welcome.** Please report
 [what doesn't work, and what does](https://github.com/AtarianComputing/sparemint/issues/new/choose):
