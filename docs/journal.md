@@ -18,6 +18,9 @@ in Finnish time. Details are in the commit messages and in
 - The toolchain follows the current mintlib (four of our five patches are gone),
   stops on any error, and tests C and C++ at the end. The commits it was built from are published.
 - libsndfile with MP3 and Opus support.
+- BusyBox built and measured (findings.md). As `/bin/sh` a plain dash is the
+  better choice; its awk is a ninth of gawk's size.
+- Forms for reporting bugs, and for reporting what works.
 - A new logo: the box alone, in mint green. Nearly square, so it also works as
   a small icon.
 - New ports with new specs: nano 9.4, rsync 3.5.2, sudo 1.9.17p2, psmisc 23.7

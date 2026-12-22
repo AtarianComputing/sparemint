@@ -20,6 +20,10 @@ packages here.
 > free RAM; the test machine had 44 MB. There is no installer yet, and
 > nothing has been tested on real hardware. Follow the progress here.
 
+**Testers are very welcome.** Please report
+[what doesn't work, and what does](https://github.com/AtarianComputing/sparemint/issues/new/choose):
+the forms ask for the few things that make a report useful.
+
 ## Why SpareMiNT 2
 
 The original SpareMiNT (rpm 3, about 400 packages) was last updated in 2013.

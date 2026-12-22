@@ -1,0 +1,55 @@
+name: Something doesn't work
+description: A package doesn't install, a program crashes, hangs or does the wrong thing
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for testing. The most useful report is one that lets someone else see the same thing happen. One problem per report, please.
+  - type: input
+    id: package
+    attributes:
+      label: Package and version
+      description: "`rpm -q NAME` shows it"
+      placeholder: rsync-3.5.2-1
+    validations:
+      required: true
+  - type: input
+    id: machine
+    attributes:
+      label: Machine
+      description: Computer or emulator, CPU, and how much ST and Fast RAM
+      placeholder: Falcon with CT60, 68060, 14 MB ST RAM, 256 MB Fast RAM
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: System
+      description: FreeMiNT version (`uname -a` shows it), and where the rest came from
+      placeholder: FreeMiNT 1.19, EasyMiNT installation
+  - type: textarea
+    id: steps
+    attributes:
+      label: What did you type?
+      description: The exact commands, from the start, so that someone else can repeat them
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What happened, and what did you expect?
+      description: Copy the messages if you can. A photo of the screen is fine too.
+    validations:
+      required: true
+  - type: dropdown
+    id: again
+    attributes:
+      label: Does it happen every time?
+      options:
+        - "Yes"
+        - Sometimes
+        - I tried it once
+    validations:
+      required: true

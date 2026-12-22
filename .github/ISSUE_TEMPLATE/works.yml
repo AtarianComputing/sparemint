@@ -1,0 +1,26 @@
+name: It works on my machine
+description: Tell us what you tested. This helps as much as a bug report
+title: "Works: "
+body:
+  - type: textarea
+    id: tested
+    attributes:
+      label: What did you use, and for what?
+      description: Packages (with version, if you know it) and what you did with them
+      placeholder: |
+        rsync-3.5.2-1: copied 2 GB from my PC over ssh
+        nano-9.4-1: edited files in TosWin2
+    validations:
+      required: true
+  - type: input
+    id: machine
+    attributes:
+      label: Machine
+      description: Computer or emulator, CPU, and how much ST and Fast RAM
+      placeholder: Falcon with CT60, 68060, 14 MB ST RAM, 256 MB Fast RAM
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything odd or slow?

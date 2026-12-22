@@ -12,7 +12,7 @@ paging, and most programs work without it.
 
 | What | Effect | Packages and workaround | Upstream |
 | --- | --- | --- | --- |
-| `waitpid(WNOHANG)` returns 0 ("still running") for a child that is already gone, instead of -1/`ECHILD`. On purpose, in `unix/wait4.c`: Guido Flohr expected 0 there (MiNT list, 25 April 1998), but POSIX says `ECHILD`. | Programs that wait in a loop wait forever | rsync: looks for a remembered status (`patches/rsync/rsync-waitpid.patch`) | not reported yet |
+| `waitpid(WNOHANG)` returns 0 ("still running") for a child that is already gone, instead of -1/`ECHILD`. On purpose, in `unix/wait4.c`: Guido Flohr expected 0 there (MiNT list, 25 April 1998), but POSIX says `ECHILD`. | Programs that wait in a loop wait forever | rsync: looks for a remembered status (`patches/rsync/rsync-waitpid.patch`). Also hangs BusyBox's rpm2cpio (not packaged) | not reported yet |
 | `getaddrinfo()` with `AI_CANONNAME` writes past the end of its memory | Crashes; `scp -q` always failed | Toolchain: `patches/mintlib/0005` | not reported yet |
 | `sysconf(_SC_CHILD_MAX)` returns 0x7fffffff (unlimited) | bash 4.4 loops forever once a background job has ended | bash: limit switched back on (`patches/bash/bash-4.4-childmax.patch`) | bash's side; 5.3 needs no patch |
 | GCC 13 with 68060 tuning at -O2 writes an invalid `sub.l` | The assembler stops | coreutils: `dd.c` built at -O1 | m68k-atari-mint-gcc#54, duplicate of GCC bug 115010 |

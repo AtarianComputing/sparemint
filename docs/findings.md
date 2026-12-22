@@ -291,13 +291,33 @@ Speed in ARAnyM (relative; real hardware is slower):
 Packages that neither Thorsten's ported specs nor the old SpareMiNT specs
 have, suggested by users:
 
-- BusyBox (suggested on atari-forum, December 2026): many small Unix tools in
-  one program. Not in any rpmint or SpareMiNT spec, but a forum user built
-  it with Vincent Riviere's GCC and used its nc for network transfer tests
-  (NetUSBee), so it compiles; their configuration would be the place to
-  start. Every applet still needs testing on MiNT. It would not replace bash: the
-  rpm scriptlets in Thorsten's packages use bash syntax. Lighter shells are
-  already packaged: dash and mksh.
+- **BusyBox 1.38.0** (suggested on atari-forum): built and measured on 22
+  December 2026, not packaged. 68020 builds in ARAnyM; the times are the
+  average of 200 starts and only good for comparing.
+
+  | | Size | Per start |
+  | --- | ---: | ---: |
+  | dash without line editing, -Os | 184 KB | 5.8 ms |
+  | BusyBox, shell only | 226 KB | 6.0 ms |
+  | mksh (our package) | 322 KB | 10.8 ms |
+  | dash (our package, with libedit) | 462 KB | 7.1 ms |
+  | `/bin/sh` (our minimal bash) | 586 KB | 10.0 ms |
+  | BusyBox, 276 commands | 925 KB | 10.0 ms |
+  | BusyBox, awk only | 279 KB | 6.0 ms |
+  | gawk | 2.4 MB | 18.5 ms |
+  | `/bin/true`, for comparison | | 4.9 ms |
+
+  - As `/bin/sh`, a plain dash is smaller and as fast, and needs no patches.
+    All 53 install scripts pass a syntax check with both; they have not been
+    run with either yet.
+  - BusyBox's awk is worth a package of its own; its compatibility is untested.
+  - Left out: what doesn't build, mostly Linux-only tools (mount, ifconfig,
+    fdisk, module tools). Most of the 276 commands have not been run.
+  - It needs a stand-in for `sys/mman.h`, some missing functions, and MiNT's
+    file type numbers in `ls`. `rpm2cpio` also needs a real `mmap()`: 258 bytes
+    of library code that read the mapped part into memory (it maps only the
+    package's headers). It then hung on mintlib's `waitpid()`, like rsync. With
+    both fixed, its output equals rpm's for tree, zlib and perl.
 
 ## Building rpm
 
