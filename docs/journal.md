@@ -1,0 +1,121 @@
+# Journal
+
+What happened on each working day: what got done, what broke, what was
+decided, and where the project stood in the evening. Newest day first, times
+in Finnish time. Details are in the commit messages and in
+[findings.md](findings.md); what MiNT lacks is in [mint-gaps.md](mint-gaps.md).
+
+## 22 December 2026
+
+**Done**
+- The package site went from 64 to **169 packages**, with our own rpm 4.15.1.1
+  and the logo (build of 06:37, live around 09:00).
+- Checks to run before every push: the build order check, a clean build from
+  scratch like GitHub's, and a comparison of configure results.
+- Source rpms for every package (153 of them), linked from the site. The build
+  stops if one is missing. Each one was unpacked and prepared on its own to
+  prove it is complete.
+- The toolchain follows the current mintlib (four of our five patches are gone),
+  stops on any error, and tests C and C++ at the end. The commits it was built from are published.
+- libsndfile with MP3 and Opus support.
+- New ports with new specs: nano 9.4, rsync 3.5.2, sudo 1.9.17p2, and
+  FreeMiNT's own e2fsprogs 1.47.4 (maintained by mikro).
+
+**Broke, and why**
+- The first clean build stopped at once: our mintlib patches no longer applied
+  to the current mintlib. GitHub's saved toolchain had hidden that.
+- The second one lost C++: one step of the toolchain build failed, and the
+  script carried on. 29 packages failed because of it.
+- rsync built and installed, but its first real copy failed and then hung. The
+  copy used functions MiNT doesn't have; the hang came from mintlib's
+  `waitpid()`. Only running it in ARAnyM showed either.
+
+**Decided**
+- Nothing is pushed without a clean build, and an install test when behaviour
+  changes.
+- mmap: no emulation for all packages. If a package can't work without it, a
+  small library for that package only.
+- Kernel changes are a last resort, after discussion.
+- This journal and the list of MiNT gaps.
+
+## 21 December 2026
+
+**Done**
+- 35 more of Thorsten Otto's packages: SDL 1.2 and its libraries, image and
+  video codecs, autoconf, automake and more. 169 packages installed in ARAnyM.
+- rpm 4.15.1.1 built from the official source instead of using Thorsten's
+  package.
+- 20 packages rebuilt whose install scripts never registered their info pages.
+- The logo: a mint sprout growing out of a shipping box.
+- All 51 install scripts checked with dash and checkbashisms. One was wrong
+  (dhcp) and is fixed.
+
+**Broke, and why**
+- 20 packages failed on GitHub that had built locally: archives without a
+  working address, and libraries left over from earlier local builds.
+- Then three builds in a row failed on rpm, each time because the local build
+  folder had something GitHub's didn't (popt built with gettext, elfutils built
+  before rpm). That led to the clean build the next morning.
+
+**Decided**
+- rpm stays at version 4 (the README says why).
+- BusyBox is a port to consider, first as an optional package. Suggested on
+  the forum.
+
+**In the evening:** the site still served the 64 packages from before.
+
+## 20 December 2026
+
+**Done**
+- 54 more of Thorsten's packages, then groff, less 710, man, tiff, ImageMagick
+  and help2man: 130 packages installed in ARAnyM, and `man` shows pages.
+- The system boots through a real init (MiNTOS by Stephen Usher), with
+  mingetty, login and sshd started at boot. Shutdown takes 2 seconds.
+- curl 8.17.0 and libssh2 1.11.1, replacing versions from 2016 and 2017 with
+  many known security holes.
+- 29 archives that existed only in Thorsten's source rpms are mirrored in this
+  repository.
+
+**Broke, and why**
+- `scp -q` crashed: mintlib's `getaddrinfo()` wrote past the end of its memory
+  and hit ssh's key. Fixed in our toolchain.
+- The "machine freeze" was bash: MiNT reports an unlimited number of
+  processes, and bash 4.4 looped forever over it. The kernel was fine.
+- The evening's builds failed on GitHub: six packages needed things only the
+  local machine had.
+
+**Measured**
+- OpenSSL 3.5 against 1.1.1: programs about 1.1 to 1.9 MB bigger, new
+  connections about 8% slower.
+
+**Decided**
+- All packages come before work on EasyMiNT 2.
+- bash 5.3 builds, but which version to ship is a question for the community.
+
+## 19 December 2026
+
+The first day in public.
+
+**Done**
+- Build system, GCC 13 toolchain and the ARAnyM test machine.
+- The base set: 50 packages built, 54 installed together with Thorsten's perl,
+  rpm and timezone.
+- The package repository: GitHub builds the packages and publishes the site.
+  First complete build in the evening.
+- The network set: OpenSSH 10.6p2, tnftp and CA certificates. ssh, scp and
+  sftp work in ARAnyM.
+- The README's history and credits.
+
+**Broke, and why**
+- Thorsten's packages were hard to install on a real Atari: rpm didn't
+  recognise the CPU, and unpacking them needed about 65 MB of memory. Ours use
+  gzip and install on a 44 MB machine.
+- The first two GitHub builds failed on toolchain paths, and three packages
+  failed only on a fresh machine.
+
+**Decided**
+- The baseline is the newest version Thorsten Otto or Vincent Rivière
+  published. Newer versions follow once the base is solid.
+- Libraries for 68000, 68020-60 and ColdFire; programs for 68020-60.
+- C: is always a FAT partition, since TOS can't boot from ext2.
+- A full Unix-like system with init and rc scripts.

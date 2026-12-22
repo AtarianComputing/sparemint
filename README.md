@@ -108,6 +108,7 @@ More detail: [docs/findings.md](docs/findings.md).
 | `rpm-config/` | rpm configuration for the Atari (platform m68020) |
 | `test/` | ARAnyM test machine: boots FreeMiNT and installs packages with rpm |
 | `tools/` | `rpmtool.py`: inspect, unpack, repack and index RPMs without rpm |
+| `docs/` | [Journal](docs/journal.md), [findings](docs/findings.md), and [what MiNT lacks](docs/mint-gaps.md) with our workarounds |
 | `.github/` | GitHub Actions: build the packages and publish the repository |
 
 ## Package versions
