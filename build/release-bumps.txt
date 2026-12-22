@@ -20,3 +20,6 @@ make               1    Mon Dec 21 2026   Rebuild: register the info pages (inst
 mpc                1    Mon Dec 21 2026   Rebuild: register the info pages (install-info)
 tar                1    Mon Dec 21 2026   Rebuild: register the info pages (install-info)
 wget               1    Mon Dec 21 2026   Rebuild: register the info pages (install-info)
+#
+# 22 Dec 2026: built before lame, mpg123 and opus until now
+libsndfile         1    Tue Dec 22 2026 Rebuild with MP3 and Opus support
