@@ -33,6 +33,9 @@ in Finnish time. Details are in the commit messages and in
 - perl is our own build, and twelve modules work that never did. timezone is
   the last package that isn't built here.
 
+**In the clean build of the afternoon:** 161 source packages, 177 packages, no
+failures.
+
 **Broke, and why**
 - The first clean build stopped at once: our mintlib patches no longer applied
   to the current mintlib. GitHub's saved toolchain had hidden that.
