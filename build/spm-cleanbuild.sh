@@ -10,7 +10,7 @@
 # built once per version of build/build-toolchain.sh and patches/mintlib (like
 # GitHub's cache) and kept in $WORK/clean/toolchain-*. Source archives come
 # from $WORK/spm-build/SOURCES and $WORK/thirdparty (hard links), so this does
-# not check downloads: SPM_FETCH_ONLY=1 with an empty SOURCES does that.
+# not check downloads: tools/check-sources.sh does that.
 # Afterwards: tools/check-order.py on the new logs, then tools/cmp-configure.py
 # (configure results that differ from the local build) and the repository in
 # $WORK/clean/site. Summary in $WORK/clean/summary.txt.

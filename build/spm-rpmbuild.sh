@@ -149,8 +149,8 @@ for u in $(srclines | awk '{print $2}'); do
 	f=${u##*/}
 	[ -e "$B/SOURCES/$f" ] && continue
 	alt=$(awk -v f="$f" '$1 == f { print $2 }' "$REPO/build/sources.txt")
-	case $u in *://*) ;; *) [ -n "$alt" ] || continue;; esac
-	url=${alt:-$u}; url=${url/#ftp:\/\/ftp.gnu.org/https://ftp.gnu.org}
+	case $u in *://*) ;; *) [ -n "$alt" ] || { missing="$missing $f (no-address)"; continue; };; esac
+	url=$(printf %s "${alt:-$u}" | sed -E 's,^(ftp|https?)://ftp\.gnu\.org/(pub/)?(gnu/)?,https://ftp.gnu.org/gnu/,')
 	case $url in *.src.rpm)
 		# only in Thorsten Otto's source rpm (his own snapshot, or a dead
 		# URL): take the archive out of it
@@ -161,13 +161,28 @@ for u in $(srclines | awk '{print $2}'); do
 		[ -f "$B/SOURCES/$f" ] || missing="$missing $f ($url)"
 		continue;;
 	esac
-	curl -fsSL --retry 2 --connect-timeout 30 -o "$B/SOURCES/$f" "$url" ||
+	case $url in
+	https://ftp.gnu.org/*)	# often unreachable: then one of its mirrors
+		curl -fsSL --connect-timeout 8 -o "$B/SOURCES/$f" "$url" ||
+		curl -fsSL --retry 2 --connect-timeout 30 -o "$B/SOURCES/$f" "https://ftpmirror.gnu.org/${url#https://ftp.gnu.org/}";;
+	*)	curl -fsSL --retry 2 --connect-timeout 30 -o "$B/SOURCES/$f" "$url";;
+	esac ||
 		{ rm -f "$B/SOURCES/$f"; missing="$missing $f ($url)"; }
 done
 for m in $missing; do
 	case $m in \(*) continue;; esac
 	[ -e "$B/SOURCES/$m" ] && continue
 	echo "download failed: $m; add it to build/sources.txt"; exit 1
+done
+# every archive must be the one we built with before (build/sources.sha256;
+# tools/check-sources.sh adds new ones)
+for u in $(srclines | awk '$1 ~ /^[Ss]/ { print $2 }'); do
+	f=${u##*/}
+	[ -f "$B/SOURCES/$f" ] && [ ! -L "$B/SOURCES/$f" ] || continue
+	sum=$(awk -v f="$f" '$2 == f { print $1 }' "$REPO/build/sources.sha256")
+	if [ -z "$sum" ]; then echo "no checksum for $f: run tools/check-sources.sh $name"; [ -n "$SPM_FETCH_ONLY" ] || exit 1
+	elif [ "$sum" != "$(sha256sum < "$B/SOURCES/$f" | cut -d' ' -f1)" ]; then
+		echo "wrong checksum: $f"; rm -f "$B/SOURCES/$f"; exit 1; fi
 done
 # SPM_FETCH_ONLY=1: stop once the sources are there (to check downloads)
 [ -n "$SPM_FETCH_ONLY" ] && { echo "fetched: $name"; exit 0; }

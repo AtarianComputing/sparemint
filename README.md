@@ -241,8 +241,9 @@ WORK=~/atari-work build/spm-cleanbuild.sh        # hours: everything from scratc
   too late or isn't declared; many are just the local build being older.
 - When a package's behaviour changes, also run the install test
   (`test/spm-machine.sh`) with the clean build's packages.
-- New download URLs: `SPM_FETCH_ONLY=1` with an empty `SOURCES` folder checks
-  that every archive can be fetched.
+- `tools/check-sources.sh NAME...` checks that the archives of new or updated
+  packages can be downloaded, starting from an empty folder. The clean build
+  can't: it uses the archives that are already there.
 
 ## Credits
 
