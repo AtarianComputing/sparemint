@@ -4,8 +4,8 @@
 
 Summary:        Audio Codec Library
 Name:           %{crossmint}%{pkgname}
-Version:        1.4
-Release:        2
+Version:        1.6.1
+Release:        1
 License:        BSD-3-Clause
 Group:          Development/Libraries/C and C++
 
@@ -16,7 +16,7 @@ Prefix:         %{_rpmint_target_prefix}
 Docdir:         %{_isysroot}%{_rpmint_target_prefix}/share/doc/packages
 BuildRoot:      %{_tmppath}/%{name}-root
 
-Source0: https://github.com/xiph/opus/releases/download/v%{version}/%{pkgname}-%{version}.tar.gz
+Source0: https://downloads.xiph.org/releases/opus/opus-%{version}.tar.gz
 Source1: patches/automake/mintelf-config.sub
 
 %rpmint_essential
@@ -120,6 +120,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Update to 1.6.1 (was 1.4)
+
 * Mon Dec 21 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Build without doxygen (no manuals)
 

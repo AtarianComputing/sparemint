@@ -4,8 +4,8 @@
 
 Summary:        Little CMS Engine - A color management library and tools
 Name:           %{crossmint}%{pkgname}
-Version:        2.15
-Release:        2
+Version:        2.20
+Release:        1
 License:        MIT
 Group:          Productivity/Graphics/Other
 
@@ -16,7 +16,7 @@ Prefix:         %{_rpmint_target_prefix}
 Docdir:         %{_isysroot}%{_rpmint_target_prefix}/share/doc/packages
 BuildRoot:      %{_tmppath}/%{name}-root
 
-Source0: https://github.com/mm2/Little-CMS/releases/download/lcms%{version}/%{pkgname}-%{version}.tar.gz
+Source0: https://github.com/mm2/Little-CMS/releases/download/lcms2.20/lcms2-%{version}.tar.gz
 Source1: patches/automake/mintelf-config.sub
 Patch1:  patches/lcms2/lcms2-visibility.patch
 
@@ -116,7 +116,7 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 %files
 %defattr(-,root,root)
-%license COPYING
+%license LICENSE
 %doc AUTHORS
 %{_isysroot}%{_rpmint_target_prefix}/include
 %{_isysroot}%{_rpmint_target_prefix}/lib
@@ -129,6 +129,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Update to 2.20 (was 2.15)
+
 * Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - With TIFF support: tificc converts the colours of TIFF images
 

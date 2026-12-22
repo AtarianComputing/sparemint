@@ -7,13 +7,13 @@ Name:           cross-mint-%{pkgname}
 %else
 Name:           %{pkgname}
 %endif
-Version:        57
-Release:        2
+Version:        59c
+Release:        1
 Summary:        MirBSD Korn Shell
 License:        MirOS AND ISC
 Group:          System/Shells
 Url:            http://www.mirbsd.org/mksh.htm
-Source:         https://www.mirbsd.org/MirOS/dist/mir/mksh/%{pkgname}-R%{version}.tar.xz
+Source:         https://mbsd.evolvis.org/MirOS/dist/mir/mksh/mksh-R%{version}.tgz
 Patch0:         mksh-vendor-mkshrc.patch
 Patch1:         mksh-Allow-files-without-the-executable-bit.patch
 BuildRequires:  sed
@@ -32,7 +32,7 @@ Shell programming language and a successor to the Public Domain Korn Shell
 (pdksh).
 
 %prep
-%setup -q -n %{pkgname}-R%{version}
+%setup -q -n %{pkgname}
 %patch0 -p1
 %patch1 -p1
 
@@ -152,6 +152,9 @@ END {
 %endif
 
 %changelog
+* Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Update to 59c (was 57)
+
 * Mon Dec 21 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - ksh links straight to lksh: SpareMiNT has no update-alternatives
 - Build without the stack protector (mintlib has no __stack_chk_guard)

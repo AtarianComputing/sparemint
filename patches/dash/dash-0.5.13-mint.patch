@@ -1,0 +1,291 @@
+Thorsten Otto's MiNT patch for dash 0.5.12, brought to 0.5.13.
+
+diff -ruN pa/configure.ac pb/configure.ac
+--- pa/configure.ac	2026-12-22 19:40:09.286620033 +0200
++++ pb/configure.ac	2026-12-22 19:40:09.286620033 +0200
+@@ -221,7 +221,7 @@
+ if test "$use_libedit" != "yes"; then
+ 	AC_DEFINE([SMALL], 1, [Define if you build with -DSMALL])
+ else
+-	export LIBS="$LIBS -ledit"
++	export LIBS="$LIBS -ledit -lncurses"
+ fi
+ AC_ARG_ENABLE(lineno, AS_HELP_STRING(--disable-lineno, \
+ 				     [Disable LINENO support]))
+diff -ruN pa/src/Makefile.am pb/src/Makefile.am
+--- pa/src/Makefile.am	2026-12-22 19:40:09.286620033 +0200
++++ pb/src/Makefile.am	2026-12-22 19:40:09.286620033 +0200
+@@ -27,8 +27,8 @@
+ 	expand.h \
+ 	init.h input.h jobs.h machdep.h mail.h main.h memalloc.h miscbltin.h \
+ 	myhistedit.h mystring.h options.h output.h parser.h redir.h shell.h \
+-	show.h system.h trap.h var.h
+-dash_LDADD = builtins.o init.o nodes.o signames.o syntax.o
++	show.h system.h trap.h var.h signames.c
++dash_LDADD = builtins.o init.o nodes.o syntax.o
+ 
+ HELPERS = mkinit mksyntax mknodes mksignames
+ 
+@@ -61,9 +61,6 @@
+ syntax.c syntax.h: mksyntax
+ 	$(AM_V_GEN)./$^
+ 
+-signames.c: mksignames
+-	$(AM_V_GEN)./$^
+-
+ mksyntax: token.h
+ 
+ $(HELPERS): %: %.c
+diff -ruN pa/src/bltin/printf.c pb/src/bltin/printf.c
+--- pa/src/bltin/printf.c	2026-12-22 19:40:09.286620033 +0200
++++ pb/src/bltin/printf.c	2026-12-22 19:40:09.286620033 +0200
+@@ -51,6 +51,7 @@
+ static int	rval;
+ static char  **gargv;
+ 
++#undef isodigit
+ #define isodigit(c)	((c) >= '0' && (c) <= '7')
+ #define octtobin(c)	((c) - '0')
+ 
+diff -ruN pa/src/expand.c pb/src/expand.c
+--- pa/src/expand.c	2026-12-22 19:40:09.286620033 +0200
++++ pb/src/expand.c	2026-12-22 19:40:09.286620033 +0200
+@@ -1473,6 +1473,7 @@
+ 	return opendir(pathname);
+ }
+ #else
++#undef GLOB_ALTDIRFUNC
+ #define GLOB_ALTDIRFUNC 0
+ #endif
+ 
+diff -ruN pa/src/histedit.c pb/src/histedit.c
+--- pa/src/histedit.c	2026-12-22 19:40:09.286620033 +0200
++++ pb/src/histedit.c	2026-12-22 19:40:09.326620032 +0200
+@@ -212,7 +212,7 @@
+ 	if (hist == NULL)
+ 		sh_error("history not active");
+ 
+-#ifdef __GLIBC__
++#if defined(__GLIBC__) || defined(__MINT__)
+ 	optind = 0;
+ #else
+ 	optreset = 1; optind = 1; /* initialize getopt */
+diff -ruN pa/src/main.c pb/src/main.c
+--- pa/src/main.c	2026-12-22 19:40:09.286620033 +0200
++++ pb/src/main.c	2026-12-22 19:40:09.286620033 +0200
+@@ -65,9 +65,6 @@
+ int rootpid;
+ int mypid;
+ int shlvl;
+-#ifdef __GLIBC__
+-int *dash_errno;
+-#endif
+ #if PROFILE
+ short profile_buf[16384];
+ extern int etext();
+@@ -95,10 +92,6 @@
+ 	struct stackmark smark;
+ 	int login;
+ 
+-#ifdef __GLIBC__
+-	dash_errno = __errno_location();
+-#endif
+-
+ #if PROFILE
+ 	monitor(4, etext, profile_buf, sizeof profile_buf, 50);
+ #endif
+diff -ruN pa/src/main.h pb/src/main.h
+--- pa/src/main.h	2026-12-22 19:40:09.286620033 +0200
++++ pb/src/main.h	2026-12-22 19:40:09.286620033 +0200
+@@ -44,13 +44,6 @@
+ extern int shlvl;
+ #define rootshell (!shlvl)
+ 
+-#ifdef __GLIBC__
+-/* glibc sucks */
+-extern int *dash_errno;
+-#undef errno
+-#define errno (*dash_errno)
+-#endif
+-
+ void readcmdfile(char *);
+ int dotcmd(int, char **);
+ int exitcmd(int, char **);
+diff -ruN pa/src/signames.c pb/src/signames.c
+--- pa/src/signames.c	1970-01-01 02:00:00.000000000 +0200
++++ pb/src/signames.c	2026-12-22 19:40:09.286620033 +0200
+@@ -0,0 +1,174 @@
++/* This file was automatically created by ./mksignames.
++   Do not edit.  Edit support/mksignames.c instead. */
++
++#include <signal.h>
++
++/* A translation list so we can be polite to our users. */
++const char *const signal_names[NSIG + 1] = {
++    "EXIT",
++#ifdef __MINT__
++    "HUP",
++    "INT",
++    "QUIT",
++    "ILL",
++    "TRAP",
++    "ABRT",
++	"PRIV",
++    "FPE",
++    "KILL",
++	"BUS",
++    "SEGV",
++    "SYS",
++    "PIPE",
++    "ALRM",
++    "TERM",
++    "URG",
++    "STOP",
++    "TSTP",
++    "CONT",
++    "CHLD",
++    "TTIN",
++    "TTOU",
++    "IO",
++    "XCPU",
++    "XFSZ",
++    "VTALRM",
++    "PROF",
++    "WINCH",
++    "USR1",
++    "USR2",
++    "PWR",
++#else
++    "HUP",
++    "INT",
++    "QUIT",
++    "ILL",
++    "TRAP",
++    "ABRT",
++    "BUS",
++    "FPE",
++    "KILL",
++    "USR1",
++    "SEGV",
++    "USR2",
++    "PIPE",
++    "ALRM",
++    "TERM",
++    "16",
++    "CHLD",
++    "CONT",
++    "STOP",
++    "TSTP",
++    "TTIN",
++    "TTOU",
++    "URG",
++    "XCPU",
++    "XFSZ",
++    "VTALRM",
++    "PROF",
++    "WINCH",
++    "IO",
++    "PWR",
++    "SYS",
++#endif
++#if NSIG > 32
++    "32",
++#endif
++#if NSIG > 33
++    "33",
++#endif
++#if NSIG > 34
++    "RTMIN",
++#endif
++#if NSIG > 35
++    "RTMIN+1",
++#endif
++#if NSIG > 36
++    "RTMIN+2",
++#endif
++#if NSIG > 37
++    "RTMIN+3",
++#endif
++#if NSIG > 38
++    "RTMIN+4",
++#endif
++#if NSIG > 39
++    "RTMIN+5",
++#endif
++#if NSIG > 40
++    "RTMIN+6",
++#endif
++#if NSIG > 41
++    "RTMIN+7",
++#endif
++#if NSIG > 42
++    "RTMIN+8",
++#endif
++#if NSIG > 43
++    "RTMIN+9",
++#endif
++#if NSIG > 44
++    "RTMIN+10",
++#endif
++#if NSIG > 45
++    "RTMIN+11",
++#endif
++#if NSIG > 46
++    "RTMIN+12",
++#endif
++#if NSIG > 47
++    "RTMIN+13",
++#endif
++#if NSIG > 48
++    "RTMIN+14",
++#endif
++#if NSIG > 49
++    "RTMIN+15",
++#endif
++#if NSIG > 50
++    "RTMAX-14",
++#endif
++#if NSIG > 51
++    "RTMAX-13",
++#endif
++#if NSIG > 52
++    "RTMAX-12",
++#endif
++#if NSIG > 53
++    "RTMAX-11",
++#endif
++#if NSIG > 54
++    "RTMAX-10",
++#endif
++#if NSIG > 55
++    "RTMAX-9",
++#endif
++#if NSIG > 56
++    "RTMAX-8",
++#endif
++#if NSIG > 57
++    "RTMAX-7",
++#endif
++#if NSIG > 58
++    "RTMAX-6",
++#endif
++#if NSIG > 59
++    "RTMAX-5",
++#endif
++#if NSIG > 60
++    "RTMAX-4",
++#endif
++#if NSIG > 61
++    "RTMAX-3",
++#endif
++#if NSIG > 62
++    "RTMAX-2",
++#endif
++#if NSIG > 63
++    "RTMAX-1",
++#endif
++#if NSIG > 64
++    "RTMAX",
++#endif
++    (char *)0x0
++};

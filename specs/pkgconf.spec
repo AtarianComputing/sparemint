@@ -5,7 +5,7 @@
 Summary:        Package compiler and linker metadata toolkit (pkg-config)
 Name:           %{crossmint}%{pkgname}
 Version:        2.3.0
-Release:        1
+Release:        2
 License:        ISC
 Group:          Development/Tools/Building
 
@@ -43,7 +43,8 @@ find . -name config.sub -exec cp %{S:1} '{}' \;
 
 [ "%{buildroot}" != "/" ] && rm -rf %{buildroot}
 
-STACKSIZE="-Wl,-stack,64k"
+# keeps several 64 KB buffers on the stack: crashes with 256 KB
+STACKSIZE="-Wl,-stack,512k"
 
 %if "%{buildtype}" == "cross"
 for CPU in 000
@@ -97,6 +98,9 @@ done
 %{_isysroot}%{_rpmint_target_prefix}/share/man
 
 %changelog
+* Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Larger stack: --libs and --cflags crashed
+
 * Sat Dec 19 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - First version for SpareMiNT 2: pkgconf replaces pkg-config
   (provides /usr/bin/pkg-config, which many RPMint packages require)

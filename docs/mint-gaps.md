@@ -19,6 +19,7 @@ paging, and most programs work without it.
 | Kernel `Fpoll()`: when a signal interrupts it, each closed descriptor in the list is still counted on top of `EINTR` (-128), so `poll()` fails with -127, `ECHRNG`. It also waits instead of reporting them at once. `sys/dosfile.c`, `sys_f_poll()` | Programs using poll and signals fail at random | sudo: `--disable-poll` (uses select) | not reported yet |
 | `getgrnam()`, `getgrent()`: a group without members gets one member with an empty name (`pwdgrp/grp.c`: the line's end counts as a name) | Programs think the group is in use | shadow: userdel kept the user's group, so the name could not be used again (`shadow-4.1.4.3-mint-emptygroup.patch`) | not reported yet |
 | Kernel `_mint_bzero()`: asked to clear 1 or 2 bytes at an address that isn't a multiple of 4, it can clear everything up to the end of the memory (`size -= cruft` goes below zero) | "Bus Error" when a program reads one or two bytes from `/dev/zero`, or from the end of a file whose last block was left out (a hole). `mke2fs -d` leaves out blocks of zeros, so disk images made with it have such files; rpm then crashed on a package | Packages: none needed. Test machine: those files are copied in again (`test/spm-machine.sh`) | not reported yet |
+| Kernel, `bios_getdev()` in `biosfs.c`: `open()` on the folder `/dev` itself follows a null pointer | The program dies with "Bus Error": `df /dev`, `find /dev` | findutils: reads folders with `opendir()`. coreutils: df uses `stat()` only (`patches/coreutils/coreutils-mint-df.patch`) | not reported yet |
 | `ftruncate()` can't make a file longer on ext2 (`EACCES`) | `cp` of a file with a hole at its end: "failed to extend" | None yet: `cp --sparse=never` | |
 | `setsid()` fails when `/dev/tty` can't be opened | sshd logs "setsid: Bad file descriptor" | None needed, logins work | not reported yet |
 
@@ -31,7 +32,11 @@ paging, and most programs work without it.
 | `SA_SIGINFO` (who sent a signal), `SA_RESTART` | sudo: ordinary signal handler, "no information available" (`patches/sudo`). diffutils: does without `SA_RESTART` | Ctrl-C and stop signals work; `sudo reboot` still to be tested |
 | Sending open files over a socket (`SCM_RIGHTS`) | openssh: `-DDISABLE_FD_PASSING`, else `ssh -t` closes at once | |
 | `_SC_NPROCESSORS_CONF`, `_SC_NPROCESSORS_ONLN` | libgcrypt: `--disable-jent-support` | freemint/mintlib#99, closed: the answer would always be 1 |
-| `langinfo.h`, `__progname` | psmisc: pstree assumes ASCII and takes its name from `argv[0]` (`patches/psmisc`) | |
+| `langinfo.h`, `__progname` | psmisc: pstree assumes ASCII and takes its name from `argv[0]` (`patches/psmisc`). tree, dosfstools, gawk: assume ASCII | |
+| `posix_fadvise()` is declared, but missing | rhash: call left out | |
+| `utimensat()`, `fstatfs()`, `blksize_t` | flac: `utime()` instead. gdbm: `long` | |
+| `/etc/mtab` | coreutils and findutils make the list of drives themselves, from Thorsten Otto's code | `df` crashed until coreutils 9.7-3, because a part of that list was empty |
+| `open()` on `/kern` and `/pipe` (`EACCES`; `opendir()` works) | findutils, coreutils: see `/dev` above | |
 | `MSG_WAITALL` is defined, but the kernel refuses it on local sockets (`EOPNOTSUPP`) | sudo: not used (`patches/sudo`) | sudo could not start a command on a terminal |
 | `RLIMIT_CORE` | sudo: not set | No core dumps on MiNT |
 | `TIOCMSET`: setting RTS by hand | minicom: left out | DTR (hang up) works, and hardware flow control handles RTS |
@@ -44,8 +49,11 @@ paging, and most programs work without it.
 | What | Packages and workaround |
 | --- | --- |
 | `st_mtim`, `st_atim`, `st_ctim` hold only the nanoseconds; the seconds are in `st_mtime` etc. | nano: `patches/nano`. openssh, sudo: `ac_cv_member_struct_stat_st_mtim=no`. libarchive: bsdunzip uses `st_mtime` |
-| The toolchain has no thread-local storage | pixman: `PIXMAN_NO_TLS`. e2fsprogs: `--disable-tls` |
-| The toolchain has no stack protector library | sudo: `--disable-hardening`. mksh: built without it |
+| The toolchain has no thread-local storage | pixman: `PIXMAN_NO_TLS`. e2fsprogs: `--disable-tls`. libgcrypt, gdbm: ordinary variables |
+| The toolchain has no stack protector library | sudo, lame: `--disable-hardening`. flac: `--disable-stack-smash-protection`. mksh: built without it |
+| A program's stack has a fixed size, 64 KB unless it asks for more, and going over it overwrites other memory. Linux gives 8 MB | Every program with the default gets 256 KB (`build/macros.sparemint`); lame and pkgconf need 512 KB. 1 MB or more needs a higher `TPA_INITIALMEM` in mint.cnf |
+| `readdir()` does not tell file types (`d_type`) | dash: looks at every entry |
+| The time of a symbolic link can't be set | cpio: no message about it |
 | Text files get DOS line endings unless `UNIXMODE` contains `b`. The kernel sets `/brUs` for everything it starts, but programs that clear the environment lose it | openssh: set for each session. sudo: kept |
 | File types in `st_mode` have their own numbers | git: `NEEDS_MODE_TRANSLATION` and `patches/git`, or other systems can't read links in its repositories. libarchive: `patches/libarchive`, or bsdtar can't store links |
 | Processes are listed in `/kern`, not `/proc`. The format of `stat`, `status` and `cmdline` is Linux's, but `exe` and `fd` are empty: `fname` holds the program file, and nothing lists open files. The kernel is process 0 and has no entry | psmisc: `patches/psmisc`; fuser and the other tools that need open files are left out |

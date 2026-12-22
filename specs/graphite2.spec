@@ -4,8 +4,8 @@
 
 Summary       : Font rendering capabilities for complex non-Roman writing systems
 Name          : %{crossmint}%{pkgname}
-Version       : 1.3.14
-Release       : 2
+Version       : 1.3.15
+Release       : 1
 License       : GPL-2.0-or-later OR LGPL-2.1-or-later OR MPL-2.0
 Group         : Development/Libraries/C and C++
 
@@ -24,7 +24,7 @@ Prefix        : %{_rpmint_target_prefix}
 Docdir        : %{_isysroot}%{_rpmint_target_prefix}/share/doc/packages
 BuildRoot     : %{_tmppath}/%{name}-root
 
-Source0: https://github.com/silnrsi/graphite/archive/%{version}.tar.gz#/%{pkgname}-%{version}.tar.gz
+Source0: https://github.com/silnrsi/graphite/releases/download/%{version}/graphite2-%{version}.tgz
 
 %rpmint_build_arch
 
@@ -39,7 +39,7 @@ system implementation.
 
 %prep
 [ "%{buildroot}" == "/" -o "%{buildroot}" == "" ] && exit 1
-%setup -q -n graphite-%{version}
+%setup -q -n graphite2-%{version}
 
 %build
 [ "%{buildroot}" != "/" ] && rm -rf %{buildroot}
@@ -128,6 +128,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Update to 1.3.15 (was 1.3.14)
+
 * Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Rebuild with freetype2
 

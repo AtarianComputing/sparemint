@@ -8,7 +8,7 @@ Name:           cross-mint-%{pkgname}
 %else
 Name:           %{pkgname}
 %endif
-Version:        1.46
+Version:        1.62
 Release:        1
 License:        GPL-2.0-or-later and LGPL-2.1-or-later
 Group:          Development/Libraries/C and C++
@@ -20,7 +20,7 @@ Prefix:         %{_prefix}
 Docdir:         %{_prefix}/share/doc
 BuildRoot:      %{_tmppath}/%{name}-root
 
-Source0: ftp://ftp.gnupg.org/gcrypt/libgpg-error/%{pkgname}-%{version}.tar.bz2
+Source0: https://www.gnupg.org/ftp/gcrypt/libgpg-error/libgpg-error-%{version}.tar.bz2
 Source1: patches/automake/mintelf-config.sub
 Patch0:  patches/%{pkgname}/libgpg-error-mint.patch
 
@@ -154,6 +154,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Update to 1.62 (was 1.46)
+
 * Sat Dec 19 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Build without NLS: with libintl, every static user of libgpg-error (such as
   libgcrypt) would also have to link libintl

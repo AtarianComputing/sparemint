@@ -8,8 +8,8 @@ Name:           cross-mint-%{pkgname}
 %else
 Name:           %{pkgname}
 %endif
-Version       : 2.8.1
-Release       : 4
+Version       : 2.15.0
+Release       : 1
 License       : GPL-2.0-or-later
 Group         : System Environment/Libraries
 
@@ -35,13 +35,11 @@ Prefix        : %{_rpmint_target_prefix}
 Docdir        : %{_isysroot}%{_rpmint_target_prefix}/share/doc
 BuildRoot     : %{_tmppath}/%{name}-root
 
-Source0: http://download.savannah.gnu.org/releases/freetype/freetype-%{version}.tar.bz2
-Source1: http://download.savannah.gnu.org/releases/freetype/freetype-doc-%{version}.tar.bz2
-Source2: http://download.savannah.gnu.org/releases/freetype/ft2demos-%{version}.tar.bz2
+Source0: https://download.savannah.gnu.org/releases/freetype/freetype-%{version}.tar.xz
+Source1: https://download.savannah.gnu.org/releases/freetype/freetype-doc-%{version}.tar.xz
+Source2: https://download.savannah.gnu.org/releases/freetype/ft2demos-%{version}.tar.xz
 Source3: patches/automake/mintelf-config.sub
 Patch0:  patches/{%pkgname}/freetype2-bugzilla-308961-cmex-workaround.patch
-Patch1:  patches/{%pkgname}/freetype2-static-config.patch
-Patch2:  patches/{%pkgname}/freetype2-demos.patch
 
 %rpmint_build_arch
 
@@ -85,10 +83,8 @@ necessary to develop applications that use freetype.
 [ "%{buildroot}" == "/" -o "%{buildroot}" == "" ] && exit 1
 %setup -q -b 1 -a 2 -n freetype-%{version}
 %patch0 -p1
-%patch1 -p1
-cd ft2demos-%{version}
-%patch2 -p1
-cd ..
+# static library: programs need these, too
+sed -i 's,^exec_prefix=.*,exec_prefix=${prefix},; s,^Libs: .*,\& -lpng -lbz2 -lz -lm,; s,^Libs.private:.*,Libs.private:,; s,^Requires.private:.*,Requires.private:,' builds/unix/freetype2.in
 
 cp "%{S:3}" builds/unix/config.sub
 
@@ -103,6 +99,8 @@ CONFIGURE_FLAGS="--host=${TARGET} --prefix=%{_rpmint_target_prefix} ${CONFIGURE_
 	--with-bzip2
 	--with-png
 	--with-zlib
+	--with-harfbuzz=no
+	--with-brotli=no
 	--disable-shared
 	--enable-static
 "
@@ -124,6 +122,7 @@ for CPU in ${ALL_CPUS}; do
 	# SpareMiNT: X11_PATH= keeps the demos from using the build host's X11
 	make -C ft2demos-%{version} TOP_DIR=.. AR=%{_rpmint_target}-ar X11_PATH=
 
+	mkdir -p %{buildroot}%{_rpmint_sysroot}%{_rpmint_target_prefix}/bin
 	install -m 755 ft2demos-%{version}/bin/ftbench  %{buildroot}%{_rpmint_sysroot}%{_rpmint_target_prefix}/bin
 	install -m 755 ft2demos-%{version}/bin/ftdump   %{buildroot}%{_rpmint_sysroot}%{_rpmint_target_prefix}/bin
 	install -m 755 ft2demos-%{version}/bin/ftlint   %{buildroot}%{_rpmint_sysroot}%{_rpmint_target_prefix}/bin
@@ -197,6 +196,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Update to 2.15.0 (was 2.8.1)
+
 * Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Rebuild with libpng, zlib
 

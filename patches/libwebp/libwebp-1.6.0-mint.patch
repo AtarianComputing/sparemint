@@ -1,0 +1,124 @@
+Thorsten Otto's MiNT patch for libwebp 1.3.2, brought to 1.6.0, without the parts for a shared library.
+
+diff -ruN pa/configure.ac pb/configure.ac
+--- pa/configure.ac	2026-12-22 19:40:09.386620031 +0200
++++ pb/configure.ac	2026-12-22 19:40:09.406620031 +0200
+@@ -544,13 +544,8 @@
+                                      @<:@default=auto@:>@]))
+ AS_IF([test "x$enable_png" != "xno"], [
+   CLEAR_LIBVARS([PNG])
+-  AC_PATH_PROGS([LIBPNG_CONFIG],
+-                [libpng-config libpng16-config libpng15-config libpng14-config \
+-                 libpng12-config])
+-  if test -n "$LIBPNG_CONFIG"; then
+-    PNG_INCLUDES=`$LIBPNG_CONFIG --cflags`
+-    PNG_LIBS="`$LIBPNG_CONFIG --ldflags`"
+-  fi
++  PNG_INCLUDES=""
++  PNG_LIBS="-lpng -lz -lm"
+ 
+   WITHLIB_OPTION([png], [PNG])
+ 
+@@ -616,7 +611,7 @@
+   LIBCHECK_PROLOGUE([TIFF])
+   AC_CHECK_HEADER(tiffio.h,
+     AC_CHECK_LIB(tiff, TIFFGetVersion,
+-                 [TIFF_LIBS="$TIFF_LIBS -ltiff"
++                 [TIFF_LIBS="$TIFF_LIBS -ltiff -lzstd -llzma -ljpeg -lm"
+                   TIFF_INCLUDES="$TIFF_INCLUDES -DWEBP_HAVE_TIFF"
+                   AC_DEFINE(WEBP_HAVE_TIFF, [1],
+                             [Set to 1 if TIFF library is installed])
+diff -ruN pa/sharpyuv/libsharpyuv.pc.in pb/sharpyuv/libsharpyuv.pc.in
+--- pa/sharpyuv/libsharpyuv.pc.in	2026-12-22 19:40:09.376620031 +0200
++++ pb/sharpyuv/libsharpyuv.pc.in	2026-12-22 19:40:09.406620031 +0200
+@@ -7,5 +7,5 @@
+ Description: Library for sharp RGB to YUV conversion
+ Version: @PACKAGE_VERSION@
+ Cflags: -I${includedir}
+-Libs: -L${libdir} -l@webp_libname_prefix@sharpyuv
+-Libs.private: -lm @PTHREAD_CFLAGS@ @PTHREAD_LIBS@
++Libs: -L${libdir} -l@webp_libname_prefix@sharpyuv -lm
++Libs.private: @PTHREAD_CFLAGS@ @PTHREAD_LIBS@
+diff -ruN pa/src/dec/vp8l_dec.c pb/src/dec/vp8l_dec.c
+--- pa/src/dec/vp8l_dec.c	2026-12-22 19:40:09.376620031 +0200
++++ pb/src/dec/vp8l_dec.c	2026-12-22 19:40:09.406620031 +0200
+@@ -959,7 +959,7 @@
+     switch (dist) {
+       case 1:
+         pattern = src[0];
+-#if defined(__arm__) || defined(_M_ARM)   // arm doesn't like multiply that much
++#if defined(__arm__) || defined(_M_ARM) || defined(__MINT__)  // arm doesn't like multiply that much
+         pattern |= pattern << 8;
+         pattern |= pattern << 16;
+ #elif defined(WEBP_USE_MIPS_DSP_R2)
+@@ -974,7 +974,7 @@
+ #else
+         pattern = ((uint32_t)src[0] << 8) | src[1];
+ #endif
+-#if defined(__arm__) || defined(_M_ARM)
++#if defined(__arm__) || defined(_M_ARM) || defined(__MINT__)
+         pattern |= pattern << 16;
+ #elif defined(WEBP_USE_MIPS_DSP_R2)
+         __asm__ volatile ("replv.ph %0, %0" : "+r"(pattern));
+diff -ruN pa/src/demux/libwebpdemux.pc.in pb/src/demux/libwebpdemux.pc.in
+--- pa/src/demux/libwebpdemux.pc.in	2026-12-22 19:40:09.376620031 +0200
++++ pb/src/demux/libwebpdemux.pc.in	2026-12-22 19:40:09.406620031 +0200
+@@ -6,6 +6,6 @@
+ Name: libwebpdemux
+ Description: Library for parsing the WebP graphics format container
+ Version: @PACKAGE_VERSION@
+-Requires.private: libwebp >= 0.2.0
++Requires: libwebp >= 0.2.0
+ Cflags: -I${includedir}
+-Libs: -L${libdir} -l@webp_libname_prefix@webpdemux
++Libs: -L${libdir} -l@webp_libname_prefix@webpdemux -lm
+diff -ruN pa/src/libwebp.pc.in pb/src/libwebp.pc.in
+--- pa/src/libwebp.pc.in	2026-12-22 19:40:09.376620031 +0200
++++ pb/src/libwebp.pc.in	2026-12-22 19:40:09.406620031 +0200
+@@ -6,7 +6,7 @@
+ Name: libwebp
+ Description: Library for the WebP graphics format
+ Version: @PACKAGE_VERSION@
+-Requires.private: libsharpyuv
++Requires.private: 
+ Cflags: -I${includedir}
+-Libs: -L${libdir} -l@webp_libname_prefix@webp
+-Libs.private: -lm @PTHREAD_CFLAGS@ @PTHREAD_LIBS@
++Libs: -L${libdir} -l@webp_libname_prefix@webp -lm
++Libs.private: @PTHREAD_CFLAGS@ @PTHREAD_LIBS@
+diff -ruN pa/src/libwebpdecoder.pc.in pb/src/libwebpdecoder.pc.in
+--- pa/src/libwebpdecoder.pc.in	2026-12-22 19:40:09.376620031 +0200
++++ pb/src/libwebpdecoder.pc.in	2026-12-22 19:40:09.406620031 +0200
+@@ -7,5 +7,5 @@
+ Description: Library for the WebP graphics format (decode only)
+ Version: @PACKAGE_VERSION@
+ Cflags: -I${includedir}
+-Libs: -L${libdir} -l@webp_libname_prefix@webpdecoder
+-Libs.private: -lm @PTHREAD_CFLAGS@ @PTHREAD_LIBS@
++Libs: -L${libdir} -l@webp_libname_prefix@webpdecoder -lm
++Libs.private: @PTHREAD_CFLAGS@ @PTHREAD_LIBS@
+diff -ruN pa/src/mux/libwebpmux.pc.in pb/src/mux/libwebpmux.pc.in
+--- pa/src/mux/libwebpmux.pc.in	2026-12-22 19:40:09.376620031 +0200
++++ pb/src/mux/libwebpmux.pc.in	2026-12-22 19:40:09.406620031 +0200
+@@ -6,7 +6,7 @@
+ Name: libwebpmux
+ Description: Library for manipulating the WebP graphics format container
+ Version: @PACKAGE_VERSION@
+-Requires.private: libwebp >= 0.2.0
++Requires: libwebp >= 0.2.0
+ Cflags: -I${includedir}
+-Libs: -L${libdir} -l@webp_libname_prefix@webpmux
++Libs: -L${libdir} -l@webp_libname_prefix@webpmux -lm
+ Libs.private: -lm
+diff -ruN pa/src/utils/bit_reader_utils.c pb/src/utils/bit_reader_utils.c
+--- pa/src/utils/bit_reader_utils.c	2026-12-22 19:40:09.376620031 +0200
++++ pb/src/utils/bit_reader_utils.c	2026-12-22 19:40:09.446620031 +0200
+@@ -131,7 +131,7 @@
+ #if defined(__arm__) || defined(_M_ARM) || WEBP_AARCH64 || \
+     defined(__i386__) || defined(_M_IX86) || \
+     defined(__x86_64__) || defined(_M_X64) || \
+-    defined(__wasm__)
++    defined(__wasm__) || defined(__MINT__)
+ #define VP8L_USE_FAST_LOAD
+ #endif
+ 

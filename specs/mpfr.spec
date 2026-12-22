@@ -8,8 +8,8 @@ Name:           cross-mint-%{pkgname}
 %else
 Name:           %{pkgname}
 %endif
-Version:        4.2.1
-Release:        2
+Version:        4.2.2
+Release:        1
 License:        LGPL-3.0+
 Group:          Development/Libraries/C and C++
 
@@ -20,7 +20,7 @@ Prefix:         %{_prefix}
 Docdir:         %{_prefix}/share/doc
 BuildRoot:      %{_tmppath}/%{name}-root
 
-Source0:        http://www.mpfr.org/%{pkgname}-%{version}/%{pkgname}-%{version}.tar.xz
+Source0:        https://ftp.gnu.org/gnu/mpfr/mpfr-%{version}.tar.xz
 Source1:        patches/automake/mintelf-config.sub
 
 BuildRequires:  cross-mint-gcc-c++
@@ -144,6 +144,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Update to 4.2.2 (was 4.2.1)
+
 * Mon Dec 21 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Rebuild: register the info pages (install-info)
 

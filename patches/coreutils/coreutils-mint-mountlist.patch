@@ -42,7 +42,7 @@
  #if HAVE_SYS_MNTENT_H
  /* This is to get MNTOPT_IGNORE on e.g. SVR4.  */
  # include <sys/mntent.h>
-@@ -468,6 +492,66 @@ read_file_system_list (bool need_fs_type
+@@ -468,6 +492,64 @@ read_file_system_list (bool need_fs_type
    struct mount_entry **mtail = &mount_list;
    (void) need_fs_type;
  
@@ -52,7 +52,7 @@
 +	long drive_bits;
 +	int i, j;
 +	char lw[] = "a:/";
-+	char mountdir[] = "u:/x";
++	char mountdir[] = "/x";
 +	char dev[] = "/dev/x";
 +	
 +	drive_bits = get_drives();
@@ -72,7 +72,7 @@
 +				me = xmalloc (sizeof (*me));
 +				
 +				dev[5] = lw[0];
-+				mountdir[3] = lw[0];
++				mountdir[1] = lw[0];
 +				me->me_dev = i;
 +				me->me_mntroot = NULL;
 +				me->me_dummy = false;
@@ -86,15 +86,13 @@
 +					me->me_devname  = xstrdup(dev);
 +					me->me_mountdir = xstrdup(mountdir);
 +				}		
-+				me->me_type = NULL;
-+				
-+				if (need_fs_type)
-+				{
-+					get_fsname(lw, NULL, name);
-+					me->me_type = xstrdup(name);
-+					me->me_type_malloced = 1;
-+					me->me_remote = ME_REMOTE (me->me_devname, me->me_type);
-+				}
++				/* always: df compares it without asking for it */
++				if (get_fsname(lw, NULL, name) != 0)
++					strcpy(name, "unknown");
++				me->me_type = xstrdup(name);
++				me->me_type_malloced = 1;
++				me->me_remote = ME_REMOTE (me->me_devname, me->me_type);
++
 +				/* Add to the linked list. */
 +				*mtail = me;
 +				mtail = &me->me_next;

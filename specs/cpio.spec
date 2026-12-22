@@ -8,8 +8,8 @@ Name:           cross-mint-%{pkgname}
 %else
 Name:           %{pkgname}
 %endif
-Version:        2.13
-Release:        2
+Version:        2.15
+Release:        1
 License:        GPL-3.0-only
 Group:          Productivity/Archiving/Backup
 
@@ -20,41 +20,16 @@ Prefix:         %{_rpmint_target_prefix}
 Docdir:         %{_isysroot}%{_rpmint_target_prefix}/share/doc
 BuildRoot:      %{_tmppath}/%{name}-root
 
-Source0:        https://ftp.gnu.org/gnu/%{pkgname}/%{pkgname}-%{version}.tar.bz2
+Source0:        https://ftp.gnu.org/gnu/cpio/cpio-%{version}.tar.bz2
 Source1:        patches/automake/mintelf-config.sub
+Patch0: patches/cpio/cpio-2.15-mint.patch
 
-Patch0:         cpio-2.3-lstat.patch
-Patch1:         cpio-2.4.2-glibc.patch
-Patch2:         cpio-2.4.2-mtime.patch
-Patch3:         cpio-2.4.2-svr4compat.patch
-Patch4:         cpio-2.4.2-glibc21.patch
-Patch5:         cpio-2.4.2-longlongdev.patch
 
-Patch6:         cpio-use_new_ascii_format.patch
-Patch7:         cpio-use_sbin_rmt.patch
 #PATCH-FIX-UPSTREAM cpio-2.12 cpio-open_nonblock.patch bnc#94449,
 #https://savannah.gnu.org/patch/?9263 -- open device with O_NONBLOCK option
-Patch8:         cpio-open_nonblock.patch
-Patch15:        cpio-eof_tape_handling.patch
 # make possible to have device nodes with major number > 127
 # Red Hat Bugzilla #450109
-Patch17:        cpio-dev_number.patch
-Patch18:        cpio-default_tape_dev.patch
 #PATCH-FIX-UPSTREAM cpio-2.10-close_files_after_copy.patch
-Patch20:        cpio-close_files_after_copy.patch
-Patch21:        cpio-pattern-file-sigsegv.patch
-Patch23:        cpio-paxutils-rtapelib_mtget.patch
-Patch24:        cpio-check_for_symlinks.patch
-Patch25:        cpio-fix_truncation_check.patch
-Patch26:        cpio-2.12-util.c_no_return_in_nonvoid_fnc.patch
-Patch27:        cpio-2.12-CVE-2016-2037-out_of_bounds_write.patch
-Patch28:        cpio-2.12-CVE-2019-14866.patch
-Patch29:        cpio-no-mtiocget.patch
-Patch30:        cpio-filemode.patch
-Patch40:        patches/cpio/cpio-revert-CVE-2015-1197-fix.patch
-Patch41:        patches/cpio/cpio-fix-CVE-2021-38185.patch
-Patch42:        patches/cpio/cpio-fix-CVE-2021-38185_2.patch
-Patch43:        patches/cpio/cpio-fix-CVE-2021-38185_3.patch
 
 %rpmint_essential
 BuildRequires:  autoconf
@@ -72,27 +47,9 @@ the disk, a magnetic tape, or a pipe.
 
 %prep
 %setup -q -n %{pkgname}-%{version}
-# patches 0-5 not applied
-%patch6 -p1
-%patch7 -p1
-%patch8 -p1
-%patch15 -p1
-%patch17 -p1
-#%patch18 -p1
-%patch20 -p1
-%patch21 -p1
-%patch23 -p1
-%patch24 -p1
-%patch25 -p1
-%patch26 -p1
-# patch27 -p1 already applied in 2.13
-# patch28 -p1 already applied in 2.13
-%patch29 -p1
-%patch30 -p1
-%patch40 -p1
-%patch41 -p1
-%patch42 -p1
-%patch43 -p1
+%patch0 -p1
+# MiNT can't set the time of a symbolic link: not worth a message
+sed -i 's/atflag) < 0 \&\& errno != EROFS)/atflag) < 0 \&\& errno != EROFS\n      \&\& !(atflag \&\& errno == ENOSYS))/' src/util.c
 
 cp %{S:1} build-aux/config.sub
 
@@ -193,6 +150,9 @@ done
 
 
 %changelog
+* Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Update to 2.15 (was 2.13)
+
 * Mon Dec 21 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Rebuild: register the info pages (install-info)
 

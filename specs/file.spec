@@ -4,8 +4,8 @@
 
 Summary:        A Tool to Determine File Types
 Name:           %{crossmint}%{pkgname}
-Version:        5.45
-Release:        3
+Version:        5.48
+Release:        1
 License:        BSD-2-Clause
 Group:          Productivity/File utilities
 
@@ -16,33 +16,24 @@ Prefix:         %{_rpmint_target_prefix}
 Docdir:         %{_isysroot}%{_rpmint_target_prefix}/share/doc/packages
 BuildRoot:      %{_tmppath}/%{name}-root
 
-Source0: ftp://ftp.astron.com/pub/%{pkgname}/%{pkgname}-%{version}.tar.gz
+Source0: https://astron.com/pub/file/file-%{version}.tar.gz
 Source1: patches/automake/mintelf-config.sub
 Source2: patches/file/file-zisofs.magic
 
 Patch0:  patches/file/file-5.19-misc.dif
 Patch1:  patches/file/file-4.24-autoconf.dif
 Patch2:  patches/file/file-5.14-tex.dif
-Patch3:  patches/file/file-4.20-ssd.dif
-Patch4:  patches/file/file-4.20-xen.dif
 Patch5:  patches/file/file-5.22-elf.dif
 Patch6:  patches/file/file-5.19-printf.dif
 #Patch7:  patches/file/file-5.12-zip.dif
 #Patch8:  patches/file/file-5.17-option.dif
-Patch9:  patches/file/file-4.21-scribus.dif
-Patch10:  patches/file/file-4.21-xcursor.dif
-Patch11:  patches/file/file-5.19-cromfs.dif
 #Patch12:  patches/file/file-5.18-javacheck.dif
-Patch13:  patches/file/file-5.19-solv.dif
 Patch14:  patches/file/file-5.19-zip2.0.dif
 #Patch15:  patches/file/file-5.19-biorad.dif
-Patch16:  patches/file/file-5.19-clicfs.dif
 Patch17:  patches/file/file-5.45-endian.patch
 #Patch18:  patches/file/file-5.24-nitpick.dif
 Patch19:  patches/file/file-5.45-clear-invalid.patch
-Patch20:  patches/file/file-secure_getenv.patch
 #Patch21:  patches/file/file-5.28-btrfs-image.dif
-Patch22:  patches/file/file-5.45-mint.patch
 #Patch23:  patches/file/file-5.32.dif
 
 %rpmint_essential
@@ -65,20 +56,11 @@ used by apsfilter to permit automatic printing of different file types.
 %patch0 -p1
 %patch1 -p1
 %patch2 -p1
-%patch3 -p1
-%patch4 -p1
 %patch5 -p1
 %patch6 -p1
-%patch9 -p1
-%patch10 -p1
-%patch11 -p1
-%patch13 -p1
 %patch14 -p1
-%patch16 -p1
 %patch17 -p1
 %patch19 -p1
-%patch20 -p1
-%patch22 -p1
 
 rm -f Magdir/*,v Magdir/*~
 rm -f ltcf-c.sh ltconfig ltmain.sh
@@ -203,6 +185,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Update to 5.48 (was 5.45)
+
 * Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Rebuild with xz, zlib
 

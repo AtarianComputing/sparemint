@@ -5,7 +5,7 @@
 Summary:        GNU Core Utilities
 Name:           %{crossmint}%{pkgname}
 Version:        9.7
-Release:        2
+Release:        3
 License:        GPL-3.0-or-later
 Group:          System/Base
 
@@ -35,6 +35,7 @@ Patch11: patches/coreutils/coreutils-mint-mountlist.patch
 Patch12: patches/coreutils/coreutils-mint-procfile.patch
 Patch13: patches/coreutils/coreutils-mint-thread.patch
 Patch14: patches/coreutils/coreutils-9.7-sort-CVE-2025-5278.patch
+Patch15: patches/coreutils/coreutils-mint-df.patch
 
 
 %rpmint_essential
@@ -90,6 +91,7 @@ provide any useful information beyond what is available by just running
 %patch -P 12 -p1
 %patch -P 13 -p1
 %patch -P 14 -p1
+%patch -P 15 -p1
 
 aclocal -I m4 || exit 1
 autoconf || exit 1
@@ -243,6 +245,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Fix df, which crashed (patches/coreutils/coreutils-mint-mountlist.patch)
+
 * Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Rebuild with openssl
 

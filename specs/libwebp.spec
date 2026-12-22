@@ -4,8 +4,8 @@
 
 Summary:        Library and tools for the WebP graphics format
 Name:           %{crossmint}%{pkgname}
-Version:        1.3.2
-Release:        3
+Version:        1.6.0
+Release:        1
 License:        BSD-3-Clause
 Group:          Development/Libraries/C and C++
 
@@ -16,9 +16,9 @@ Prefix:         %{_rpmint_target_prefix}
 Docdir:         %{_isysroot}%{_rpmint_target_prefix}/share/doc
 BuildRoot:      %{_tmppath}/%{name}-root
 
-Source0: %{pkgname}-%{version}.tar.gz
+Source0: https://storage.googleapis.com/downloads.webmproject.org/releases/webp/libwebp-%{version}.tar.gz
 Source1: patches/automake/mintelf-config.sub
-Patch1: patches/%{pkgname}/libwebp-v1.3.2.patch
+Patch0: patches/libwebp/libwebp-1.6.0-mint.patch
 
 %rpmint_essential
 BuildRequires:  autoconf
@@ -38,7 +38,7 @@ to compress and decompress images respectively.</br>
 %prep
 [ "%{buildroot}" == "/" -o "%{buildroot}" == "" ] && exit 1
 %setup -q -n %{pkgname}-%{version}
-%patch1 -p1
+%patch0 -p1
 
 autoreconf -fiv
 rm -f config.sub
@@ -135,6 +135,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Update to 1.6.0 (was 1.3.2)
+
 * Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Rebuild with jpeg, libpng, xz, zlib
 

@@ -4,8 +4,8 @@
 
 Summary:        install-info: maintain the Info directory (from GNU Texinfo)
 Name:           %{crossmint}%{pkgname}
-Version:        7.1
-Release:        3
+Version:        7.3
+Release:        1
 License:        GPL-3.0-or-later
 Group:          Productivity/Publishing/Texinfo
 
@@ -105,6 +105,9 @@ fi
 %{_isysroot}%{_rpmint_target_prefix}/share/man/man1/*
 
 %changelog
+* Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Update to 7.3 (was 7.1)
+
 * Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Require gzip: without it, manuals were not added to the menu
 

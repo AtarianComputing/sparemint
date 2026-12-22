@@ -1,0 +1,486 @@
+Patches from SUSE and Thorsten Otto for cpio 2.13, brought to 2.15: the new
+ascii format as default, tape handling, checks for symbolic links, and the
+file types of MiNT (cpio-filemode, cpio-no-mtiocget).
+
+diff -ruN pa/doc/cpio.1 pb/doc/cpio.1
+--- pa/doc/cpio.1	2026-12-22 19:40:28.406619811 +0200
++++ pb/doc/cpio.1	2026-12-22 19:40:28.596619809 +0200
+@@ -50,6 +50,7 @@
+ [\fB\-\-force\-local\fR] [\fB\-\-no\-absolute\-filenames\fR] [\fB\-\-sparse\fR]
+ [\fB\-\-only\-verify\-crc\fR] [\fB\-\-to\-stdout\fR] [\fB\-\-quiet\fR]
+ [\fB\-\-rsh\-command=\fICOMMAND\fR]
++[\fB\-\-extract\-over\-symlinks\fR]
+ [\fIpattern\fR...] [\fB<\fR \fIarchive\fR]
+ 
+ .B cpio
+diff -ruN pa/doc/cpio.info pb/doc/cpio.info
+--- pa/doc/cpio.info	2026-12-22 19:40:28.406619811 +0200
++++ pb/doc/cpio.info	2026-12-22 19:40:28.456619811 +0200
+@@ -224,7 +224,8 @@
+ '-B'
+      Set the I/O block size to 5120 bytes.
+ '-c'
+-     Use the old portable (ASCII) archive format.
++     Identical to "-H newc", use the new (SVR4) portable format.
++     If you wish the old portable (ASCII) archive format, use "-H odc" instead.
+ '-C NUMBER'
+ '--io-size=NUMBER'
+      Set the I/O block size to the given NUMBER of bytes.
+@@ -305,7 +306,8 @@
+ '-B'
+      Set the I/O block size to 5120 bytes.
+ '-c'
+-     Use the old portable (ASCII) archive format.
++     Identical to "-H newc", use the new (SVR4) portable format.
++     If you wish the old portable (ASCII) archive format, use "-H odc" instead.
+ '-C NUMBER'
+ '--io-size=NUMBER'
+      Set the I/O block size to the given NUMBER of bytes.
+@@ -415,7 +417,8 @@
+ '-B'
+      Set the I/O block size to 5120 bytes.
+ '-c'
+-     Use the old portable (ASCII) archive format.
++     Identical to "-H newc", use the new (SVR4) portable format.
++     If you wish the old portable (ASCII) archive format, use "-H odc" instead.
+ '-C NUMBER'
+ '--io-size=NUMBER'
+      Set the I/O block size to the given NUMBER of bytes.
+@@ -566,7 +569,8 @@
+ 
+ '-c'
+      [*note copy-in::,*note copy-out::,*note copy-pass::]
+-     Use the old portable (ASCII) archive format.
++     Identical to "-H newc", use the new (SVR4) portable format.
++     If you wish the old portable (ASCII) archive format, use "-H odc" instead.
+ 
+ '-C IO-SIZE'
+ '--io-size=IO-SIZE'
+diff -ruN pa/lib/rtapelib.c pb/lib/rtapelib.c
+--- pa/lib/rtapelib.c	2026-12-22 19:40:28.416619811 +0200
++++ pb/lib/rtapelib.c	2026-12-22 19:40:28.576619809 +0200
+@@ -16,7 +16,7 @@
+    along with this program; if not, write to the Free Software Foundation,
+    Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301, USA.  */
+ 
+-/* The man page rmt(8) for /etc/rmt documents the remote mag tape protocol
++/* The man page rmt(8) for /sbin/rmt documents the remote mag tape protocol
+    which rdump and rrestore use.  Unfortunately, the man page is *WRONG*.
+    The author of the routines I'm including originally wrote his code just
+    based on the man page, and it didn't work, so he went to the rdump source
+@@ -263,7 +263,7 @@
+ 
+ #if WITH_REXEC
+ 
+-/* Execute /etc/rmt as user USER on remote system HOST using rexec.
++/* Execute /sbin/rmt as user USER on remote system HOST using rexec.
+    Return a file descriptor of a bidirectional socket for stdin and
+    stdout.  If USER is zero, use the current username.
+ 
+@@ -717,7 +717,7 @@
+ 	    || (status = get_status (handle), status == -1))
+ 	  return -1;
+ 
+-	if (status > sizeof (struct mtop))
++	if (status > sizeof (struct mtget))
+ 	  {
+ 	    errno = EOVERFLOW;
+ 	    return -1;
+diff -ruN pa/src/copyin.c pb/src/copyin.c
+--- pa/src/copyin.c	2026-12-22 19:40:28.426619811 +0200
++++ pb/src/copyin.c	2026-12-22 19:40:28.696619808 +0200
+@@ -817,6 +817,51 @@
+   free (link_name);
+ }
+ 
++
++static int
++path_contains_symlink(char *path)
++{
++  struct stat st;
++  char *slash;
++  char *nextslash;
++
++  /* we got NULL pointer or empty string */
++  if (!path || !*path) {
++    return false;
++  }
++
++  slash = path;
++
++  while ((nextslash = strchr(slash + 1, '/')) != NULL) {
++    slash = nextslash;
++    *slash = '\0';
++
++    if (lstat(path, &st) != 0) {
++      if (errno == ELOOP) {
++        /* ELOOP - too many symlinks */
++        *slash = '/';
++        return true;
++      } else if (errno == ENOMEM) {
++        /* No memory for lstat - terminate */
++        xalloc_die();
++      } else {
++        /* cannot lstat path - give up */
++        *slash = '/';
++        return false;
++      }
++    }
++
++    if (S_ISLNK(st.st_mode)) {
++      *slash = '/';
++      return true;
++    }
++
++    *slash = '/';
++  }
++
++  return false;
++}
++
+ static void
+ copyin_file (struct cpio_file_stat *file_hdr, int in_file_des)
+ {
+@@ -876,6 +921,7 @@
+   char mbuf[11];
+   time_t when;
+   char *tbuf;
++  struct stat st;
+   struct timespec when_timespec;
+   /* A Gregorian year has 365.2425 * 24 * 60 * 60 == 31556952 seconds
+      on the average.  Write this value as an integer constant to
+@@ -885,7 +931,8 @@
+     .tv_nsec = current_time.tv_nsec
+   };
+ 
+-  mode_string (file_hdr->c_mode, mbuf);
++  cpio_to_stat (&st, file_hdr);
++  mode_string (st.st_mode, mbuf);
+   mbuf[10] = '\0';
+ 
+   printf ("%s %3ju ", mbuf, (uintmax_t) file_hdr->c_nlink);
+@@ -965,6 +1012,8 @@
+   pattern_fp = fopen (pattern_file_name, "r");
+   if (pattern_fp == NULL)
+     open_fatal (pattern_file_name);
++  else
++  {
+   while (ds_fgetstr (pattern_fp, &pattern_name, '\n') != NULL)
+     {
+       if (new_num_patterns == max_new_patterns)
+@@ -979,6 +1028,7 @@
+ 
+   if (ferror (pattern_fp) || fclose (pattern_fp) == EOF)
+     close_error (pattern_file_name);
++  }
+ 
+   for (i = 0; i < num_patterns; ++i)
+     new_save_patterns[i] = save_patterns[i];
+@@ -1303,15 +1353,15 @@
+       swab_array ((char *) short_hdr, 13);
+     }
+ 
+-  file_hdr->c_dev_maj = major (short_hdr->c_dev);
+-  file_hdr->c_dev_min = minor (short_hdr->c_dev);
++  file_hdr->c_dev_maj = major ((unsigned short)short_hdr->c_dev);
++  file_hdr->c_dev_min = minor ((unsigned short)short_hdr->c_dev);
+   file_hdr->c_ino = short_hdr->c_ino;
+   file_hdr->c_mode = short_hdr->c_mode;
+   file_hdr->c_uid = short_hdr->c_uid;
+   file_hdr->c_gid = short_hdr->c_gid;
+   file_hdr->c_nlink = short_hdr->c_nlink;
+-  file_hdr->c_rdev_maj = major (short_hdr->c_rdev);
+-  file_hdr->c_rdev_min = minor (short_hdr->c_rdev);
++  file_hdr->c_rdev_maj = major ((unsigned short)short_hdr->c_rdev);
++  file_hdr->c_rdev_min = minor ((unsigned short)short_hdr->c_rdev);
+   file_hdr->c_mtime = (unsigned long) short_hdr->c_mtimes[0] << 16
+ 		      | short_hdr->c_mtimes[1];
+   file_hdr->c_filesize = (unsigned long) short_hdr->c_filesizes[0] << 16
+@@ -1567,6 +1617,23 @@
+ 	{
+ 	  /* Copy the input file into the directory structure.  */
+ 
++          /* Can we write files over symlinks? */
++          if (!extract_over_symlinks)
++            {
++              if (path_contains_symlink(file_hdr.c_name))
++                {
++                  /* skip the file */
++                  /*
++                  fprintf(stderr, "Can't write over symlinks. Skipping %s\n", file_hdr.c_name);
++                  tape_toss_input (in_file_des, file_hdr.c_filesize);
++                  tape_skip_padding (in_file_des, file_hdr.c_filesize);
++                  continue;
++                  */
++                  /* terminate */
++	          error (1, 0, _("Can't write over symlinks: %s\n"), file_hdr.c_name);
++                }
++            }
++
+ 	  /* Do we need to rename the file? */
+ 	  if (rename_flag || rename_batch_file)
+ 	    {
+diff -ruN pa/src/copyout.c pb/src/copyout.c
+--- pa/src/copyout.c	2026-12-22 19:40:28.426619811 +0200
++++ pb/src/copyout.c	2026-12-22 19:40:28.646619809 +0200
+@@ -652,7 +652,7 @@
+ 
+ 	  if (archive_format == arf_tar || archive_format == arf_ustar)
+ 	    {
+-	      if (file_hdr.c_mode & CP_IFDIR)
++	      if ((file_hdr.c_mode & CP_IFMT) == CP_IFDIR)
+ 		{
+ 		  /* Make sure the name ends with a slash */
+ 		  if (!ds_endswith (&input_name, '/'))
+diff -ruN pa/src/extern.h pb/src/extern.h
+--- pa/src/extern.h	2026-12-22 19:40:28.426619811 +0200
++++ pb/src/extern.h	2026-12-22 19:40:28.596619809 +0200
+@@ -97,6 +97,7 @@
+ extern char output_is_special;
+ extern char input_is_seekable;
+ extern char output_is_seekable;
++extern bool extract_over_symlinks;
+ extern int (*xstat) ();
+ extern void (*copy_function) ();
+ extern char *change_directory_option;
+diff -ruN pa/src/global.c pb/src/global.c
+--- pa/src/global.c	2026-12-22 19:40:28.426619811 +0200
++++ pb/src/global.c	2026-12-22 19:40:28.596619809 +0200
+@@ -183,6 +183,9 @@
+ /* Extract to standard output? */
+ bool to_stdout_option = false;
+ 
++/* Extract files over symbolic links */
++bool extract_over_symlinks;
++
+ /* A pointer to either lstat or stat, depending on whether
+    dereferencing of symlinks is done for input files.  */
+ int (*xstat) ();
+diff -ruN pa/src/main.c pb/src/main.c
+--- pa/src/main.c	2026-12-22 19:40:28.426619811 +0200
++++ pb/src/main.c	2026-12-22 19:40:28.596619809 +0200
+@@ -58,6 +58,7 @@
+   DEBUG_OPTION,
+   BLOCK_SIZE_OPTION,
+   TO_STDOUT_OPTION,
++  EXTRACT_OVER_SYMLINKS,
+   RENUMBER_INODES_OPTION,
+   IGNORE_DEVNO_OPTION,
+   IGNORE_DIRNLINK_OPTION,
+@@ -245,6 +246,8 @@
+    N_("Create leading directories where needed"), GRID+1 },
+   {"no-preserve-owner", NO_PRESERVE_OWNER_OPTION, 0, 0,
+    N_("Do not change the ownership of the files"), GRID+1 },
++  {"extract-over-symlinks", EXTRACT_OVER_SYMLINKS, 0, 0,
++   N_("Force writing over symbolic links"), GRID+1 },
+   {"unconditional", 'u', NULL, 0,
+    N_("Replace all files unconditionally"), GRID+1 },
+   {"sparse", SPARSE_OPTION, NULL, 0,
+@@ -331,6 +334,7 @@
+     case 'c':		/* Use the old portable ASCII format.  */
+       if (archive_format != arf_unknown)
+ 	USAGE_ERROR ((0, 0, _("Archive format multiply defined")));
++#define        SVR4_COMPAT
+ #ifdef SVR4_COMPAT
+       archive_format = arf_newascii; /* -H newc.  */
+ #else
+@@ -434,6 +438,10 @@
+       no_chown_flag = true;
+       break;
+ 
++    case EXTRACT_OVER_SYMLINKS:		        /* --extract-over-symlinks */
++      extract_over_symlinks = true;
++      break;
++
+     case 'o':		/* Copy-out mode.  */
+       if (copy_function != 0)
+ 	USAGE_ERROR ((0, 0, _("Mode already defined")));
+diff -ruN pa/src/mt.c pb/src/mt.c
+--- pa/src/mt.c	2026-12-22 19:40:28.426619811 +0200
++++ pb/src/mt.c	2026-12-22 19:40:28.606619809 +0200
+@@ -207,7 +207,7 @@
+ 	  {
+ 	    char *p;
+ 	    long val = strtol (arg, &p, 0);
+-	    if (*p || (count = val) != count)
++	    if (*p || (count = val) != val)
+ 	      error (MT_EXIT_INVOP, 0, _("invalid count value"));
+ 	  }
+ 	  break;
+@@ -332,11 +332,11 @@
+ #ifdef MTERASE
+     case MTERASE:
+ #endif
+-      tapedesc = rmtopen (tapedev, O_WRONLY, 0, rsh_command_option);
++      tapedesc = rmtopen (tapedev, O_WRONLY | O_NONBLOCK, 0, rsh_command_option);
+       break;
+ 
+     default:
+-      tapedesc = rmtopen (tapedev, O_RDONLY, 0, rsh_command_option);
++      tapedesc = rmtopen (tapedev, O_RDONLY | O_NONBLOCK, 0, rsh_command_option);
+     }
+ 
+   if (tapedesc == -1)
+diff -ruN pa/src/util.c pb/src/util.c
+--- pa/src/util.c	2026-12-22 19:40:28.426619811 +0200
++++ pb/src/util.c	2026-12-22 19:40:28.646619809 +0200
+@@ -47,6 +47,9 @@
+ extern int errno;
+ #endif
+ 
++int tape_eof( int tape_des);
++int tape_eod( int tape_des);
++
+ /* Write `output_size' bytes of `output_buffer' to file
+    descriptor OUT_DES and reset `output_size' and `out_buff'.  */
+ 
+@@ -201,8 +204,15 @@
+   input_size = rmtread (in_des, input_buffer, num_bytes);
+   if (input_size == 0 && input_is_special)
+     {
+-      get_next_reel (in_des);
++      if (!tape_eof (in_des))
++	get_next_reel (in_des);
+       input_size = rmtread (in_des, input_buffer, num_bytes);
++      if (input_size == 0)
++	{
++	  if (tape_eod (in_des))
++	    get_next_reel (in_des);
++	  input_size = rmtread (in_des, input_buffer, num_bytes);
++	}
+     }
+   if (input_size == SAFE_READ_ERROR)
+     error (PAXEXIT_FAILURE, errno, _("read error"));
+@@ -364,8 +374,15 @@
+ 	{
+ 	  if (input_is_special)
+ 	    {
+-	      get_next_reel (in_des);
++	      if (!tape_eof (in_des))
++		get_next_reel (in_des);
+ 	      tmp_input_size = rmtread (in_des, append_buf, io_block_size);
++	      if (tmp_input_size == 0)
++		{
++		  if (tape_eod (in_des))
++		    get_next_reel (in_des);
++		  tmp_input_size = rmtread (in_des, append_buf, io_block_size);
++		}
+ 	    }
+ 	  else
+ 	    break;
+@@ -783,6 +800,7 @@
+       hdr->c_dev_maj = major (st->st_dev);
+       hdr->c_dev_min = minor (st->st_dev);
+     }
++  return 0;
+ }
+ 
+ 
+@@ -799,14 +817,14 @@
+   copy_in = process_copy_in;
+ 
+   if (copy_function == copy_in)
+-    fd = rmtopen (file, O_RDONLY | O_BINARY, MODE_RW, rsh_command_option);
++    fd = rmtopen (file, O_RDONLY | O_BINARY | O_NONBLOCK, MODE_RW, rsh_command_option);
+   else
+     {
+       if (!append_flag)
+-	fd = rmtopen (file, O_WRONLY | O_CREAT | O_TRUNC | O_BINARY, MODE_RW,
++	fd = rmtopen (file, O_WRONLY | O_CREAT | O_TRUNC | O_BINARY | O_NONBLOCK, MODE_RW,
+ 			rsh_command_option);
+       else
+-	fd = rmtopen (file, O_RDWR | O_BINARY, MODE_RW, rsh_command_option);
++	fd = rmtopen (file, O_RDWR | O_BINARY | O_NONBLOCK, MODE_RW, rsh_command_option);
+     }
+ 
+   return fd;
+@@ -827,6 +845,48 @@
+ #endif
+ }
+ 
++int
++tape_eof( int tape_des)
++{
++#ifdef MTIOCGET
++  struct mtget status;
++
++  if (rmtioctl (tape_des, MTIOCGET, (char*)&status) == -1) {
++    error (1, errno, "Cannot get tape status");
++    return 0;
++  }
++
++  if (GMT_EOF(status.mt_gstat)) {
++      return 1;
++  }
++#else
++  error (1, ENOSYS, "Operation not supported");
++#endif
++
++  return 0;
++}
++
++int
++tape_eod( int tape_des)
++{
++#ifdef MTIOCGET
++  struct mtget status;
++
++  if (rmtioctl (tape_des, MTIOCGET, (char*)&status) == -1) {
++    error (1, errno, "Cannot get tape status");
++    return 1;
++  }
++
++  if (GMT_EOD(status.mt_gstat)) {
++      return 1;
++  }
++#else
++  error (1, ENOSYS, "Operation not supported");
++#endif
++
++  return 0;
++}
++
+ /* The file on file descriptor TAPE_DES is assumed to be magnetic tape
+    (or floppy disk or other device) and the end of the medium
+    has been reached.  Ask the user for to mount a new "tape" to continue
+@@ -1159,32 +1219,32 @@
+   st->st_dev = makedev (hdr->c_dev_maj, hdr->c_dev_min);
+   st->st_ino = hdr->c_ino;
+   st->st_mode = hdr->c_mode & 0777;
+-  if (hdr->c_mode & CP_IFREG)
++  if ((hdr->c_mode & CP_IFMT) == CP_IFREG)
+     st->st_mode |= S_IFREG;
+-  else if (hdr->c_mode & CP_IFDIR)
++  else if ((hdr->c_mode & CP_IFMT) == CP_IFDIR)
+     st->st_mode |= S_IFDIR;
+ #ifdef S_IFBLK
+-  else if (hdr->c_mode & CP_IFBLK)
++  else if ((hdr->c_mode & CP_IFMT) == CP_IFBLK)
+     st->st_mode |= S_IFBLK;
+ #endif
+ #ifdef S_IFCHR
+-  else if (hdr->c_mode & CP_IFCHR)
++  else if ((hdr->c_mode & CP_IFMT) == CP_IFCHR)
+     st->st_mode |= S_IFCHR;
+ #endif
+ #ifdef S_IFFIFO
+-  else if (hdr->c_mode & CP_IFIFO)
++  else if ((hdr->c_mode & CP_IFMT) == CP_IFIFO)
+     st->st_mode |= S_IFIFO;
+ #endif
+ #ifdef S_IFLNK
+-  else if (hdr->c_mode & CP_IFLNK)
++  else if ((hdr->c_mode & CP_IFMT) == CP_IFLNK)
+     st->st_mode |= S_IFLNK;
+ #endif
+ #ifdef S_IFSOCK
+-  else if (hdr->c_mode & CP_IFSOCK)
++  else if ((hdr->c_mode & CP_IFMT) == CP_IFSOCK)
+     st->st_mode |= S_IFSOCK;
+ #endif
+ #ifdef S_IFNWK
+-  else if (hdr->c_mode & CP_IFNWK)
++  else if ((hdr->c_mode & CP_IFMT) == CP_IFNWK)
+     st->st_mode |= S_IFNWK;
+ #endif
+   st->st_nlink = hdr->c_nlink;

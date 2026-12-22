@@ -8,8 +8,8 @@ Name:           cross-mint-%{pkgname}
 %else
 Name:           %{pkgname}
 %endif
-Version:        1.12
-Release:        2
+Version:        1.26
+Release:        1
 License:        GPL-3.0-or-later
 Group:          System/Libraries
 
@@ -20,9 +20,8 @@ Prefix:         %{_prefix}
 Docdir:         %{_prefix}/share/doc
 BuildRoot:      %{_tmppath}/%{name}-root
 
-Source0: https://ftp.gnu.org/gnu/%{pkgname}/%{pkgname}-%{version}.tar.gz
+Source0: https://ftp.gnu.org/gnu/gdbm/gdbm-%{version}.tar.gz
 Source1: patches/automake/mintelf-config.sub
-Patch0: patches/%{pkgname}/gdbm-no-build-date.patch
 
 %rpmint_essential
 BuildRequires:  autoconf
@@ -58,8 +57,13 @@ package also provides traditional dbm and ndbm interfaces.
 %prep
 
 %setup -q -n %{pkgname}-%{version}
+# the toolchain has no thread-local storage
+sed -i "s/gdbm_cv__thread=__thread/gdbm_cv__thread=/" configure configure.ac
+# mintlib has no blksize_t
+sed -i 's/blksize_t block_size/long block_size/' src/gdbmopen.c
+# and st_mtim only holds the nanoseconds
+sed -i 's/st_mtim\.tv_sec/st_mtime/g' src/gdbmsync.c tools/gdbmshell.c
 
-%patch0 -p1
 
 rm -f aclocal.m4 ltmain.sh
 libtoolize --force || exit 1
@@ -151,6 +155,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Update to 1.26 (was 1.12)
+
 * Mon Dec 21 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Build with -fcommon (GCC 10 and later no longer merge variables
   defined in several files)

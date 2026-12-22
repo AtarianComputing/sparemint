@@ -1,0 +1,346 @@
+Thorsten Otto's MiNT patch for libgcrypt 1.10.1, brought to 1.12.5.
+
+diff -ruN pa/mpi/config.links pb/mpi/config.links
+--- pa/mpi/config.links	2026-12-22 19:40:09.516620030 +0200
++++ pb/mpi/config.links	2026-12-22 19:40:09.596620029 +0200
+@@ -257,7 +257,7 @@
+         cat  $srcdir/mpi/m68k/syntax.h      >>./mpi/asm-syntax.h
+         mpi_cpu_arch="m68k"
+         ;;
+-    m68k-atari-mint)
++    m68k-atari-mint*)
+ 	echo '#define MIT_SYNTAX'           >>./mpi/asm-syntax.h
+ 	cat  $srcdir/mpi/m68k/syntax.h	    >>./mpi/asm-syntax.h
+ 	path="m68k"
+diff -ruN pa/mpi/m68k/mpih-add1.S pb/mpi/m68k/mpih-add1.S
+--- pa/mpi/m68k/mpih-add1.S	2026-12-22 19:40:09.526620030 +0200
++++ pb/mpi/m68k/mpih-add1.S	2026-12-22 19:40:09.546620029 +0200
+@@ -57,7 +57,11 @@
+ 	movel	MEM_DISP(sp,20),R(a1)
+ 	movel	MEM_DISP(sp,24),R(d2)
+ 
++#ifdef __mcoldfire__
++	eorl	#1,R(d2)
++#else
+ 	eorw	#1,R(d2)
++#endif
+ 	lsrl	#1,R(d2)
+ 	bcc	L(L1)
+ 	subql	#1,R(d2)	/* clears cy as side effect */
+@@ -72,12 +76,21 @@
+ 	addxl	R(d1),R(d0)
+ 	movel	R(d0),MEM_POSTINC(a2)
+ 
++#ifdef __mcoldfire__
++	tstl	R(d2)
++	beq	L(L2)			/* loop until 16 lsb of %4 == -1 */
++	subxl	R(d0),R(d0)			/* d0 <= -cy; save cy as 0 or -1 in d0 */
++	subql	#1,R(d2)
++	addl	R(d0),R(d0)			/* restore cy */
++	bra	L(Loop)
++#else
+ 	dbf	R(d2),L(Loop)		/* loop until 16 lsb of %4 == -1 */
+ 	subxl	R(d0),R(d0)	/* d0 <= -cy; save cy as 0 or -1 in d0 */
+ 	subl	#0x10000,R(d2)
+ 	bcs	L(L2)
+ 	addl	R(d0),R(d0)	/* restore cy */
+ 	bra	L(Loop)
++#endif
+ 
+ L(L2:)
+ 	negl	R(d0)
+diff -ruN pa/mpi/m68k/mpih-lshift.S pb/mpi/m68k/mpih-lshift.S
+--- pa/mpi/m68k/mpih-lshift.S	2026-12-22 19:40:09.526620030 +0200
++++ pb/mpi/m68k/mpih-lshift.S	2026-12-22 19:40:09.546620029 +0200
+@@ -51,7 +51,12 @@
+ PROLOG(_gcry_mpih_lshift)
+ 
+ 	/* Save used registers on the stack.  */
++#ifdef __mcoldfire__
++    lea     MEM_DISP(sp,-24),R(sp)
++	moveml	R(d2)-R(d6)/R(a2),MEM(sp)
++#else
+ 	moveml	R(d2)-R(d6)/R(a2),MEM_PREDEC(sp)
++#endif
+ 
+ 	/* Copy the arguments to registers.  */
+ 	movel	MEM_DISP(sp,28),R(res_ptr)
+@@ -114,15 +119,25 @@
+ 	movel	R(d2),MEM_PREDEC(res_ptr)
+ 	lsll	R(cnt),R(d1)
+ 
++#ifdef __mcoldfire__
++	subql	#1,R(s_size)
++	bcc	L(Loop)
++#else
+ 	dbf	R(s_size),L(Loop)
+ 	subl	#0x10000,R(s_size)
+ 	bcc	L(Loop)
++#endif
+ 
+ L(Lend:)
+ 	movel	R(d1),MEM_PREDEC(res_ptr) /* store least significant limb */
+ 
+ /* Restore used registers from stack frame.  */
++#ifdef __mcoldfire__
++	moveml	MEM(sp),R(d2)-R(d6)/R(a2)
++    lea     MEM_DISP(sp,24),R(sp)
++#else
+ 	moveml	MEM_POSTINC(sp),R(d2)-R(d6)/R(a2)
++#endif
+ 	rts
+ 
+ /* We loop from least significant end of the arrays, which is only
+@@ -131,7 +146,11 @@
+ 
+ L(Lspecial:)
+ 	clrl	R(d0)			/* initialize carry */
++#ifdef __mcoldfire__
++	eorl	#1,R(s_size)
++#else
+ 	eorw	#1,R(s_size)
++#endif
+ 	lsrl	#1,R(s_size)
+ 	bcc	L(LL1)
+ 	subql	#1,R(s_size)
+@@ -145,16 +164,29 @@
+ 	addxl	R(d2),R(d2)
+ 	movel	R(d2),MEM_POSTINC(res_ptr)
+ 
++#ifdef __mcoldfire__
++	subql	#1,R(s_size)
++	beq	L(LLend)
++	addxl	R(d0),R(d0)		/* save cy in lsb */
++	lsrl	#1,R(d0)		/* restore cy */
++	bra	L(LLoop)
++#else
+ 	dbf	R(s_size),L(LLoop)
+ 	addxl	R(d0),R(d0)		/* save cy in lsb */
+ 	subl	#0x10000,R(s_size)
+ 	bcs	L(LLend)
+ 	lsrl	#1,R(d0)		/* restore cy */
+ 	bra	L(LLoop)
++#endif
+ 
+ L(LLend:)
+ /* Restore used registers from stack frame.  */
++#ifdef __mcoldfire__
++	moveml	MEM(sp),R(d2)-R(d6)/R(a2)
++    lea     MEM_DISP(sp,24),R(sp)
++#else
+ 	moveml	MEM_POSTINC(sp),R(d2)-R(d6)/R(a2)
++#endif
+ 	rts
+ EPILOG(_gcry_mpih_lshift)
+ 
+diff -ruN pa/mpi/m68k/mpih-rshift.S pb/mpi/m68k/mpih-rshift.S
+--- pa/mpi/m68k/mpih-rshift.S	2026-12-22 19:40:09.526620030 +0200
++++ pb/mpi/m68k/mpih-rshift.S	2026-12-22 19:40:09.546620029 +0200
+@@ -50,7 +50,12 @@
+ C_SYMBOL_NAME(_gcry_mpih_rshift:)
+ PROLOG(_gcry_mpih_rshift)
+ 	/* Save used registers on the stack.  */
++#ifdef __mcoldfire__
++    lea     MEM_DISP(sp,-24),R(sp)
++	moveml	R(d2)-R(d6)/R(a2),MEM(sp)
++#else
+ 	moveml	R(d2)-R(d6)/R(a2),MEM_PREDEC(sp)
++#endif
+ 
+ 	/* Copy the arguments to registers.  */
+ 	movel	MEM_DISP(sp,28),R(res_ptr)
+@@ -103,15 +108,25 @@
+ 	movel	R(d2),MEM_POSTINC(res_ptr)
+ 	lsrl	R(cnt),R(d1)
+ 
++#ifdef __mcoldfire__
++	subql	#1,R(s_size)
++	bcc	L(Roop)
++#else
+ 	dbf	R(s_size),L(Roop)
+ 	subl	#0x10000,R(s_size)
+ 	bcc	L(Roop)
++#endif
+ 
+ L(Rend:)
+ 	movel	R(d1),MEM(res_ptr) /* store most significant limb */
+ 
+ /* Restore used registers from stack frame.  */
++#ifdef __mcoldfire__
++	moveml	MEM(sp),R(d2)-R(d6)/R(a2)
++    lea     MEM_DISP(sp,24),R(sp)
++#else
+ 	moveml	MEM_POSTINC(sp),R(d2)-R(d6)/R(a2)
++#endif
+ 	rts
+ 
+ /* We loop from most significant end of the arrays, which is only
+@@ -130,30 +145,54 @@
+ #endif
+ 
+ 	clrl	R(d0)			/* initialize carry */
++#ifdef __mcoldfire__
++	eorl	#1,R(s_size)
++#else
+ 	eorw	#1,R(s_size)
++#endif
+ 	lsrl	#1,R(s_size)
+ 	bcc	L(LR1)
+ 	subql	#1,R(s_size)
+ 
+ L(LRoop:)
+ 	movel	MEM_PREDEC(s_ptr),R(d2)
++#ifdef __mcoldfire__
++#else
+ 	roxrl	#1,R(d2)
++#endif
+ 	movel	R(d2),MEM_PREDEC(res_ptr)
+ L(LR1:)
+ 	movel	MEM_PREDEC(s_ptr),R(d2)
++#ifdef __mcoldfire__
++#else
+ 	roxrl	#1,R(d2)
++#endif
+ 	movel	R(d2),MEM_PREDEC(res_ptr)
+ 
++#ifdef __mcoldfire__
++	tstl	R(s_size)
++	beq	L(LRend)
++/*	roxrl	#1,R(d0)		/ * save cy in msb */
++	subql	#1,R(s_size)
++	addl	R(d0),R(d0)		/* restore cy */
++	bra	L(LRoop)
++#else
+ 	dbf	R(s_size),L(LRoop)
+ 	roxrl	#1,R(d0)		/* save cy in msb */
+ 	subl	#0x10000,R(s_size)
+ 	bcs	L(LRend)
+ 	addl	R(d0),R(d0)		/* restore cy */
+ 	bra	L(LRoop)
++#endif
+ 
+ L(LRend:)
+ /* Restore used registers from stack frame.  */
++#ifdef __mcoldfire__
++	moveml	MEM(sp),R(d2)-R(d6)/R(a2)
++    lea     MEM_DISP(sp,24),R(sp)
++#else
+ 	moveml	MEM_POSTINC(sp),R(d2)-R(d6)/R(a2)
++#endif
+ 	rts
+ EPILOG(_gcry_mpih_rshift)
+ 
+diff -ruN pa/mpi/m68k/mpih-sub1.S pb/mpi/m68k/mpih-sub1.S
+--- pa/mpi/m68k/mpih-sub1.S	2026-12-22 19:40:09.526620030 +0200
++++ pb/mpi/m68k/mpih-sub1.S	2026-12-22 19:40:09.546620029 +0200
+@@ -56,7 +56,11 @@
+ 	movel	MEM_DISP(sp,20),R(a1)
+ 	movel	MEM_DISP(sp,24),R(d2)
+ 
++#ifdef __mcoldfire__
++	eorl	#1,R(d2)
++#else
+ 	eorw	#1,R(d2)
++#endif
+ 	lsrl	#1,R(d2)
+ 	bcc	L(L1)
+ 	subql	#1,R(d2)	/* clears cy as side effect */
+@@ -71,12 +75,21 @@
+ 	subxl	R(d1),R(d0)
+ 	movel	R(d0),MEM_POSTINC(a2)
+ 
++#ifdef __mcoldfire__
++	tstl	R(d2)
++	beq	L(L2)			/* loop until 16 lsb of %4 == -1 */
++	subxl	R(d0),R(d0)			/* d0 <= -cy; save cy as 0 or -1 in d0 */
++	subql	#1,R(d2)
++	addl	R(d0),R(d0)			/* restore cy */
++	bra	L(Loop)
++#else
+ 	dbf	R(d2),L(Loop)		/* loop until 16 lsb of %4 == -1 */
+ 	subxl	R(d0),R(d0)	/* d0 <= -cy; save cy as 0 or -1 in d0 */
+ 	subl	#0x10000,R(d2)
+ 	bcs	L(L2)
+ 	addl	R(d0),R(d0)	/* restore cy */
+ 	bra	L(Loop)
++#endif
+ 
+ L(L2:)
+ 	negl	R(d0)
+diff -ruN pa/mpi/m68k/syntax.h pb/mpi/m68k/syntax.h
+--- pa/mpi/m68k/syntax.h	2026-12-22 19:40:09.526620030 +0200
++++ pb/mpi/m68k/syntax.h	2026-12-22 19:40:09.546620029 +0200
+@@ -32,13 +32,20 @@
+ #ifdef MIT_SYNTAX
+ #define PROLOG(name)
+ #define EPILOG(name)
++#ifdef __ELF__
++#define R_(r)%##r
++#define R(r)R_(r)
++#undef C_SYMBOL_NAME
++#define C_SYMBOL_NAME(name) name
++#else
+ #define R(r)r
+-#define MEM(base)base@
+-#define MEM_DISP(base,displacement)base@(displacement)
+-#define MEM_INDX(base,idx,size_suffix)base@(idx:size_suffix)
+-#define MEM_INDX1(base,idx,size_suffix,scale)base@(idx:size_suffix:scale)
+-#define MEM_PREDEC(memory_base)memory_base@-
+-#define MEM_POSTINC(memory_base)memory_base@+
++#endif
++#define MEM(base)R(base)@
++#define MEM_DISP(base,displacement)R(base)@(displacement)
++#define MEM_INDX(base,idx,size_suffix)R(base)@(R(idx):size_suffix)
++#define MEM_INDX1(base,idx,size_suffix,scale)R(base)@(R(idx):size_suffix:scale)
++#define MEM_PREDEC(memory_base)R(memory_base)@-
++#define MEM_POSTINC(memory_base)R(memory_base)@+
+ #define L(label) label
+ #define TEXT .text
+ #define ALIGN .even
+diff -ruN pa/random/random-drbg.c pb/random/random-drbg.c
+--- pa/random/random-drbg.c	2026-12-22 19:40:09.516620030 +0200
++++ pb/random/random-drbg.c	2026-12-22 19:40:09.546620029 +0200
+@@ -1979,7 +1979,7 @@
+  * Test vectors from
+  * http://csrc.nist.gov/groups/STM/cavp/documents/drbg/drbgtestvectors.zip
+  */
+-struct gcry_drbg_test_vector drbg_test_pr[] = {
++static struct gcry_drbg_test_vector drbg_test_pr[] = {
+   {
+     /* .flags = */ "sha256 pr" /* DRBG_PR_HASHSHA256 */,
+     /* .entropy = */ (unsigned char *)
+@@ -2108,7 +2108,7 @@
+    }
+ };
+ 
+-struct gcry_drbg_test_vector drbg_test_nopr[] = {
++static struct gcry_drbg_test_vector drbg_test_nopr[] = {
+   {
+     /* .flags = */ "sha256" /* DRBG_NOPR_HASHSHA256 */,
+     /* .entropy = */ (unsigned char *)
+diff -ruN pa/tests/t-lock.c pb/tests/t-lock.c
+--- pa/tests/t-lock.c	2026-12-22 19:40:09.516620030 +0200
++++ pb/tests/t-lock.c	2026-12-22 19:40:09.546620029 +0200
+@@ -28,6 +28,9 @@
+ #include <errno.h>
+ #include <unistd.h>
+ #include <time.h>
++
++#if defined(HAVE_PTHREAD) || defined(_WIN32)
++
+ #if HAVE_PTHREAD
+ # include <pthread.h>
+ #endif
+@@ -463,3 +466,12 @@
+ 
+   return error_count ? 1 : 0;
+ }
++
++#else
++
++int main (void)
++{
++	return 77;
++}
++
++#endif
