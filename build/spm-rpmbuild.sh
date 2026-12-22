@@ -7,6 +7,8 @@
 # SPM_RPMBUILD=-bc stops after %build, before packaging and stripping (for
 # addr2line, remove the spec's closing "make distclean" first).
 # SPM_FETCH_ONLY=1 stops once the sources are downloaded (to check them).
+# SPM_REUSE=FOLDER keeps the built packages there, and takes them from there if
+# nothing in them changed (tools/reuse.py).
 set -e
 : "${WORK:?set WORK}"
 REPO=$(cd "$(dirname "$0")/.." && pwd)
@@ -139,6 +141,28 @@ for f in $(srclines | awk '{print $2}' | grep -v '://'); do
 	else src=$(find "$REPO/patches" "$RPMINT/patches" -name "$base" | head -1); fi
 	[ -n "$src" ] && ln -sfn "$src" "$B/SOURCES/$base"
 done
+# reuse: skip (this part changes nothing in the packages: not in the checksum)
+if [ -n "$SPM_REUSE" ] && [ -z "$SPM_FETCH_ONLY" ]; then
+	# a checksum of all that is the package's own
+	inputs=$({
+		# (the path, because the library packages contain it)
+		echo "$cpus $CROSS"; cat "$spec"
+		for f in $(srclines | awk '{ print $2 }' | sed 's,.*/,,' | sort -u); do
+			echo "== $f"
+			if [ -L "$B/SOURCES/$f" ]; then cat "$B/SOURCES/$f"
+			else awk -v f="$f" '$2 == f' "$REPO/build/sources.sha256"; fi
+		done
+		sed '/^# reuse: skip/,/^# reuse: end/d' "$REPO/build/spm-rpmbuild.sh"
+		cat "$REPO/build/macros.sparemint" "$REPO/build/host-tools.sh" \
+			"$RPMINT/patches/rpm/rpm-macros.rpmint" \
+			"$RPMINT/patches/cmake/cmake-mintelf-cross.cmake" "$CROSS/SOURCES.txt"
+		cat "$REPO/build/build-toolchain.sh" "$REPO"/patches/mintlib/*
+	} | sha256sum | cut -d' ' -f1)
+	if python3 "$REPO/tools/reuse.py" check "$name" "$inputs"; then
+		echo "reused: $name"; exit 0; fi
+	export SPM_STARTED=$(date +%s) SUNPRO_DEPENDENCIES=$B/logs/$name.headers
+	rm -f "$SUNPRO_DEPENDENCIES"
+fi
 # Download missing sources into SOURCES: sources.txt first (dead or missing
 # URLs, and patches found only in a source rpm), else the spec's URL
 # (ftp.gnu.org over https).
@@ -186,6 +210,7 @@ for u in $(srclines | awk '$1 ~ /^[Ss]/ { print $2 }'); do
 done
 # SPM_FETCH_ONLY=1: stop once the sources are there (to check downloads)
 [ -n "$SPM_FETCH_ONLY" ] && { echo "fetched: $name"; exit 0; }
+# reuse: end
 for cpu in $cpus; do
 	if [ "$cpu" = cross ]; then
 		# cross-mintelf-NAME (noarch): headers and libraries for all CPUs,
@@ -213,3 +238,8 @@ for cpu in $cpus; do
 		"$spec" > "$B/logs/$name-$cpu.log" 2>&1 || { tail -25 "$B/logs/$name-$cpu.log"; exit 1; }
 	grep '^Wrote:' "$B/logs/$name-$cpu.log" || true
 done
+if [ -n "$SPM_REUSE" ]; then
+	unset SUNPRO_DEPENDENCIES
+	python3 "$REPO/tools/reuse.py" store "$name" "$inputs"
+	rm -f "$B/logs/$name.headers"
+fi
