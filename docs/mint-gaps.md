@@ -12,11 +12,11 @@ paging, and most programs work without it.
 
 | What | Effect | Packages and workaround | Upstream |
 | --- | --- | --- | --- |
-| `waitpid(WNOHANG)` returns 0 ("still running") for a child that is already gone, instead of -1/`ECHILD`. In `unix/wait4.c`, on purpose: "work-around for kernel bug". | Programs that wait in a loop wait forever | rsync: looks for a remembered status (`patches/rsync/rsync-waitpid.patch`) | not reported yet |
+| `waitpid(WNOHANG)` returns 0 ("still running") for a child that is already gone, instead of -1/`ECHILD`. On purpose, in `unix/wait4.c`: Guido Flohr expected 0 there (MiNT list, 25 April 1998), but POSIX says `ECHILD`. | Programs that wait in a loop wait forever | rsync: looks for a remembered status (`patches/rsync/rsync-waitpid.patch`) | not reported yet |
 | `getaddrinfo()` with `AI_CANONNAME` writes past the end of its memory | Crashes; `scp -q` always failed | Toolchain: `patches/mintlib/0005` | not reported yet |
 | `sysconf(_SC_CHILD_MAX)` returns 0x7fffffff (unlimited) | bash 4.4 loops forever once a background job has ended | bash: limit switched back on (`patches/bash/bash-4.4-childmax.patch`) | bash's side; 5.3 needs no patch |
 | GCC 13 with 68060 tuning at -O2 writes an invalid `sub.l` | The assembler stops | coreutils: `dd.c` built at -O1 | m68k-atari-mint-gcc#54, duplicate of GCC bug 115010 |
-| Kernel `Fpoll()`: when a signal interrupts it, invalid entries are still counted on top of `EINTR` (-128), so `poll()` fails with -127, `ECHRNG`. Entries with a negative fd are not skipped but looked up. `sys/dosfile.c`, `sys_f_poll()` | Programs using poll and signals fail at random | sudo: `--disable-poll` (uses select) | not reported yet |
+| Kernel `Fpoll()`: when a signal interrupts it, each closed descriptor in the list is still counted on top of `EINTR` (-128), so `poll()` fails with -127, `ECHRNG`. It also waits instead of reporting them at once. `sys/dosfile.c`, `sys_f_poll()` | Programs using poll and signals fail at random | sudo: `--disable-poll` (uses select) | not reported yet |
 | `setsid()` fails when `/dev/tty` can't be opened | sshd logs "setsid: Bad file descriptor" | None needed, logins work | not reported yet |
 
 ## Missing functions
