@@ -322,7 +322,7 @@ rpm-build ships rpm's Python dependency scripts; it no longer requires
 package, plus three translations his build lost to `find-lang.sh`. perl and
 timezone still come from Thorsten.
 
-## nano, rsync, sudo, e2fsprogs, psmisc
+## nano, rsync, sudo, e2fsprogs, psmisc, git
 
 New specs for current versions; the old SpareMiNT specs were from about 2001.
 All were run in ARAnyM (`test/spmtest.sh`), which found what the build
@@ -339,6 +339,21 @@ could not:
   senders. Without /dev/urandom it fails instead of using its weak fallback.
   Password and permission code is unchanged. Tested: right and wrong password,
   NOPASSWD, a command that is not allowed, a user who is not listed.
+  On a terminal it first failed: sudo then runs the command through a pty,
+  which needs `MSG_WAITALL`, and its `poll()` hit a kernel bug (mint-gaps.md).
+  The first tests had no terminal and passed. Test programs the way people
+  use them.
+- **git 2.56.1**: new spec without asciidoc (manuals from git's own archive),
+  Perl, Python and Tcl. Repositories made on MiNT and on Linux were read by
+  the other one, with links and permissions right. 2.x is the last line without
+  Rust. https is built in but untested: the test machine has no internet.
+- **Line endings over ssh**: every program run through our sshd wrote files
+  with DOS line endings since OpenSSH 10.6p2-1, because Thorsten's patch that
+  passes `UNIXMODE` on was lost in the update. Found because git over ssh
+  failed ("bad revision"). Fixed in 10.6p2-3.
+- `tools/rpmtool.py x` left files with several names (hard links) empty,
+  except for the last name. rpm itself was never affected, nor were the
+  libraries in the toolchain.
 - **e2fsprogs 1.47.4** is FreeMiNT's branch, maintained by Miro Kropacek,
   with disk access through libIO. Tested on an image file: create, write and
   read back, damage, repair. It refuses a partition that is in use.

@@ -48,6 +48,7 @@ CONFIGURE_FLAGS="--host=${TARGET} --prefix=%{_rpmint_target_prefix} ${CONFIGURE_
 	--docdir=%{_rpmint_target_prefix}/share/doc/packages/sudo
 	--disable-shared
 	--disable-hardening
+	--disable-poll
 	--enable-static-sudoers
 	--disable-nls
 	--disable-openssl

@@ -92,7 +92,7 @@ def decompress(data, comp):
 
 def unpack(data, dest, only=None):
     """Extract a newc ('070701'/'070702') cpio archive."""
-    p, links = 0, []
+    p, links, hard = 0, [], {}
     while p < len(data):
         h = data[p:p + 110]
         if h[:6] not in (b'070701', b'070702'):
@@ -118,9 +118,21 @@ def unpack(data, dest, only=None):
                 os.remove(target)
             os.symlink(body.decode('latin-1'), target)
         elif stat.S_ISREG(mode):
-            with open(target, 'wb') as fh:
-                fh.write(body)
-            os.chmod(target, mode & 0o7777)
+            # a file with several names (hard links): only the last entry has
+            # the contents, the others are empty
+            if f[4] > 1:
+                names = hard.setdefault((f[0], f[7], f[8]), [])
+                names.append(target)
+            else:
+                names = [target]
+            if fsize or f[4] == 1:
+                for t in names:
+                    with open(t, 'wb') as fh:
+                        fh.write(body)
+                    os.chmod(t, mode & 0o7777)
+            else:
+                open(target, 'wb').close()
+                os.chmod(target, mode & 0o7777)
     for d, m in links:
         os.chmod(d, (m & 0o7777) | 0o700)
 

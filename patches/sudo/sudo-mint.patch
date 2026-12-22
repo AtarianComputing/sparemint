@@ -2,7 +2,7 @@ MiNT: signals without sender information (no SA_SIGINFO), no mmap().
 
 diff -ru a/include/sudo_compat.h b/include/sudo_compat.h
 --- a/include/sudo_compat.h	2025-07-24 19:38:08.000000000 +0300
-+++ b/include/sudo_compat.h	2026-12-22 11:25:48.126963066 +0200
++++ b/include/sudo_compat.h	2026-12-22 12:29:46.146918679 +0200
 @@ -24,6 +24,10 @@
  #ifndef SUDO_COMPAT_H
  #define SUDO_COMPAT_H
@@ -16,7 +16,7 @@ diff -ru a/include/sudo_compat.h b/include/sudo_compat.h
  #include <unistd.h>	/* to avoid problems with mismatched headers and libc */
 diff -ru a/include/sudo_event.h b/include/sudo_event.h
 --- a/include/sudo_event.h	2024-12-29 19:11:14.000000000 +0200
-+++ b/include/sudo_event.h	2026-12-22 11:25:48.126963066 +0200
++++ b/include/sudo_event.h	2026-12-22 12:29:46.146918679 +0200
 @@ -21,6 +21,21 @@
  
  #include <time.h>	/* for struct timespec */
@@ -41,7 +41,7 @@ diff -ru a/include/sudo_event.h b/include/sudo_event.h
  struct timeval;		/* for deprecated APIs */
 diff -ru a/lib/util/event.c b/lib/util/event.c
 --- a/lib/util/event.c	2025-07-24 19:38:08.000000000 +0300
-+++ b/lib/util/event.c	2026-12-22 11:25:48.126963066 +0200
++++ b/lib/util/event.c	2026-12-22 12:29:46.146918679 +0200
 @@ -378,6 +378,14 @@
      }
  }
@@ -73,7 +73,7 @@ diff -ru a/lib/util/event.c b/lib/util/event.c
  		"%s: unable to install handler for signo %d", __func__, signo);
 diff -ru a/lib/util/getentropy.c b/lib/util/getentropy.c
 --- a/lib/util/getentropy.c	2025-07-24 19:38:08.000000000 +0300
-+++ b/lib/util/getentropy.c	2026-12-22 11:25:48.126963066 +0200
++++ b/lib/util/getentropy.c	2026-12-22 12:29:46.146918679 +0200
 @@ -30,7 +30,9 @@
  #ifndef HAVE_GETENTROPY
  
@@ -127,7 +127,7 @@ diff -ru a/lib/util/getentropy.c b/lib/util/getentropy.c
  #endif /* HAVE_GETENTROPY */
 diff -ru a/lib/util/mmap_alloc.c b/lib/util/mmap_alloc.c
 --- a/lib/util/mmap_alloc.c	2024-12-29 19:11:14.000000000 +0200
-+++ b/lib/util/mmap_alloc.c	2026-12-22 11:25:48.126963066 +0200
++++ b/lib/util/mmap_alloc.c	2026-12-22 12:29:46.146918679 +0200
 @@ -25,7 +25,14 @@
  #include <config.h>
  
@@ -189,9 +189,62 @@ diff -ru a/lib/util/mmap_alloc.c b/lib/util/mmap_alloc.c
  	errno = saved_errno;
      }
  }
+diff -ru a/plugins/sudoers/defaults.c b/plugins/sudoers/defaults.c
+--- a/plugins/sudoers/defaults.c	2025-07-24 19:38:08.000000000 +0300
++++ b/plugins/sudoers/defaults.c	2026-12-22 12:29:46.156918679 +0200
+@@ -572,8 +572,10 @@
+     if ((def_admin_flag = strdup(_PATH_SUDO_ADMIN_FLAG)) == NULL)
+ 	goto oom;
+ #endif
++#ifndef __MINT__	/* MiNT has no core dumps to limit */
+     if ((def_rlimit_core = strdup("0,0")) == NULL)
+ 	goto oom;
++#endif
+     def_intercept_type = dso;
+     def_intercept_verify = true;
+     def_use_netgroups = true;
+diff -ru a/plugins/sudoers/env.c b/plugins/sudoers/env.c
+--- a/plugins/sudoers/env.c	2025-07-24 19:38:08.000000000 +0300
++++ b/plugins/sudoers/env.c	2026-12-22 12:29:46.146918679 +0200
+@@ -214,6 +214,9 @@
+  * Default table of variables to preserve in the environment.
+  */
+ static const char *initial_keepenv_table[] = {
++#ifdef __MINT__
++    "UNIXMODE",	/* else programs write DOS line endings */
++#endif
+     "COLORS",
+     "DISPLAY",
+     "HOSTNAME",
+diff -ru a/src/limits.c b/src/limits.c
+--- a/src/limits.c	2024-12-29 19:11:14.000000000 +0200
++++ b/src/limits.c	2026-12-22 12:29:46.146918679 +0200
+@@ -247,7 +247,9 @@
+ #endif /* __linux__ */
+ 	}
+     } else {
++#ifndef __MINT__	/* no core dumps, so no limit either */
+ 	sudo_warn("getrlimit(RLIMIT_CORE)");
++#endif
+     }
+ 
+     debug_return;
+diff -ru a/src/sudo_exec.h b/src/sudo_exec.h
+--- a/src/sudo_exec.h	2025-07-24 19:38:08.000000000 +0300
++++ b/src/sudo_exec.h	2026-12-22 12:29:46.146918679 +0200
+@@ -22,6 +22,9 @@
+ /*
+  * Older systems may not support MSG_WAITALL but it shouldn't really be needed.
+  */
++#ifdef __MINT__	/* defined, but refused with EOPNOTSUPP */
++# undef MSG_WAITALL
++#endif
+ #ifndef MSG_WAITALL
+ # define MSG_WAITALL 0
+ #endif
 diff -ru a/src/suspend_parent.c b/src/suspend_parent.c
 --- a/src/suspend_parent.c	2024-12-29 19:11:14.000000000 +0200
-+++ b/src/suspend_parent.c	2026-12-22 11:25:48.126963066 +0200
++++ b/src/suspend_parent.c	2026-12-22 12:29:46.146918679 +0200
 @@ -36,6 +36,10 @@
  #include <sudo_gettext.h>
  #include <sudo_exec.h>

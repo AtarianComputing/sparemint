@@ -16,6 +16,7 @@ paging, and most programs work without it.
 | `getaddrinfo()` with `AI_CANONNAME` writes past the end of its memory | Crashes; `scp -q` always failed | Toolchain: `patches/mintlib/0005` | not reported yet |
 | `sysconf(_SC_CHILD_MAX)` returns 0x7fffffff (unlimited) | bash 4.4 loops forever once a background job has ended | bash: limit switched back on (`patches/bash/bash-4.4-childmax.patch`) | bash's side; 5.3 needs no patch |
 | GCC 13 with 68060 tuning at -O2 writes an invalid `sub.l` | The assembler stops | coreutils: `dd.c` built at -O1 | m68k-atari-mint-gcc#54, duplicate of GCC bug 115010 |
+| Kernel `Fpoll()`: when a signal interrupts it, invalid entries are still counted on top of `EINTR` (-128), so `poll()` fails with -127, `ECHRNG`. Entries with a negative fd are not skipped but looked up. `sys/dosfile.c`, `sys_f_poll()` | Programs using poll and signals fail at random | sudo: `--disable-poll` (uses select) | not reported yet |
 | `setsid()` fails when `/dev/tty` can't be opened | sshd logs "setsid: Bad file descriptor" | None needed, logins work | not reported yet |
 
 ## Missing functions
@@ -24,10 +25,13 @@ paging, and most programs work without it.
 | --- | --- | --- |
 | `mmap()`, `munmap()`, `mprotect()` | openssh: check left out. sudo: `calloc()` instead, and no read-only memory (`patches/sudo`) | Needs loading on demand in the kernel. FreeMiNT reserves the call numbers 0x17e and 0x17f. 41 packages check for mmap and build without it. |
 | `openat()`, `fstatat()`, `readlinkat()`, `unlinkat()` | rsync: two places that assumed them (`patches/rsync/rsync-no-openat.patch`). Its protection against swapped links is weaker without them. psmisc: killall opens files by their full path (`patches/psmisc`) | |
-| `SA_SIGINFO` (who sent a signal), `SA_RESTART` | sudo: ordinary signal handler, "no information available" (`patches/sudo`) | `sudo reboot` still to be tested |
+| `SA_SIGINFO` (who sent a signal), `SA_RESTART` | sudo: ordinary signal handler, "no information available" (`patches/sudo`) | Ctrl-C and stop signals work; `sudo reboot` still to be tested |
 | Sending open files over a socket (`SCM_RIGHTS`) | openssh: `-DDISABLE_FD_PASSING`, else `ssh -t` closes at once | |
 | `_SC_NPROCESSORS_CONF`, `_SC_NPROCESSORS_ONLN` | None needed: programs fall back to one processor | freemint/mintlib#99, closed: nothing needed it |
 | `langinfo.h`, `__progname` | psmisc: pstree assumes ASCII and takes its name from `argv[0]` (`patches/psmisc`) | |
+| `MSG_WAITALL` is defined, but the kernel refuses it on local sockets (`EOPNOTSUPP`) | sudo: not used (`patches/sudo`) | sudo could not start a command on a terminal |
+| `RLIMIT_CORE` | sudo: not set | No core dumps on MiNT |
+| Rust | git stays at 2.x: git 3 requires it. rpm stays at 4 | |
 | POSIX threads | Packages are built without; GNU pth is available | |
 | `dlopen()`, shared libraries | sudo: plugins linked in. Python and Perl modules that load compiled code can't work | |
 
@@ -38,6 +42,8 @@ paging, and most programs work without it.
 | `st_mtim`, `st_atim`, `st_ctim` hold only the nanoseconds; the seconds are in `st_mtime` etc. | nano: `patches/nano`. openssh, sudo: `ac_cv_member_struct_stat_st_mtim=no` |
 | The toolchain has no thread-local storage | pixman: `PIXMAN_NO_TLS`. e2fsprogs: `--disable-tls` |
 | The toolchain has no stack protector library | sudo: `--disable-hardening`. mksh: built without it |
+| Text files get DOS line endings unless `UNIXMODE` contains `b`. The kernel sets `/brUs` for everything it starts, but programs that clear the environment lose it | openssh: set for each session. sudo: kept |
+| File types in `st_mode` have their own numbers | git: `NEEDS_MODE_TRANSLATION` and `patches/git`, or other systems can't read links in its repositories |
 | Processes are listed in `/kern`, not `/proc`. The format of `stat`, `status` and `cmdline` is Linux's, but `exe` and `fd` are empty: `fname` holds the program file, and nothing lists open files. The kernel is process 0 and has no entry | psmisc: `patches/psmisc`; fuser and the other tools that need open files are left out |
 | FreeMiNT restarts the machine when init exits | mintos: init ends with `Shutdown()` |
 | Every running copy of a program loads all of it (no shared text, no loading on demand) | Keep programs that start often small: sh, awk, sed, grep |

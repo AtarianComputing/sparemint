@@ -5,7 +5,7 @@
 Summary:        Secure Shell client and server (remote login program)
 Name:           %{pkgname}
 Version:        10.6p2
-Release:        2
+Release:        3
 License:        BSD-2-Clause AND MIT
 Group:          Productivity/Networking/SSH
 
@@ -155,6 +155,10 @@ fi
 %ghost %attr(0644,root,root) %config(noreplace) /etc/ssh/ssh_host_ed25519_key.pub
 
 %changelog
+* Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Set UNIXMODE in sessions again: without it, programs run over ssh wrote
+  files with DOS line endings (lost in the update to 10.6)
+
 * Sun Dec 20 2026 AtarianComputing <AtarianComputing@users.noreply.github.com>
 - /etc/rc.d/sshd service script; rebuilt with mintlib's getaddrinfo() fix.
 * Sat Dec 19 2026 AtarianComputing <AtarianComputing@users.noreply.github.com>

@@ -21,6 +21,8 @@ in Finnish time. Details are in the commit messages and in
 - New ports with new specs: nano 9.4, rsync 3.5.2, sudo 1.9.17p2, psmisc 23.7
   (pstree and killall), and FreeMiNT's own e2fsprogs 1.47.4 (maintained by
   mikro). All were run in ARAnyM, not only built.
+- git 2.56.1 (Thorsten's was 2.21): commits, merges, and clones and pushes over
+  ssh. Repositories go back and forth between MiNT and Linux.
 
 **Broke, and why**
 - The first clean build stopped at once: our mintlib patches no longer applied
@@ -30,6 +32,12 @@ in Finnish time. Details are in the commit messages and in
 - rsync built and installed, but its first real copy failed and then hung. The
   copy used functions MiNT doesn't have; the hang came from mintlib's
   `waitpid()`. Only running it in ARAnyM showed either.
+
+- git over ssh failed, and that led to a bug on the site since 20 December:
+  programs run through our sshd wrote files with DOS line endings. Fixed in
+  OpenSSH 10.6p2-3.
+- sudo passed its first tests and still failed on a real terminal. One of the
+  reasons is a bug in the kernel's `Fpoll()`; sudo now uses select instead.
 
 **Decided**
 - Nothing is pushed without a clean build, and an install test when behaviour

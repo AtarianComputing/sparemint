@@ -135,6 +135,38 @@ rsync -a --iconv=ATARIST,UTF-8 a/ -e "ssh $SO" root@127.0.0.1:/tmp/rs/d/ 2>&1 | 
 [ -e "d/$(printf 'm\303\244kr\303\266')" ] && echo "rsync iconv OK"
 cd / && rm -rf /tmp/rs
 printf '%-22s ' "nano:"; nano --version 2>&1 | head -1
+echo "== sudo on a terminal"
+useradd -m -s /bin/sh tester >/dev/null 2>&1; echo 'tester:right-Pw1' | chpasswd 2>/dev/null
+echo 'tester ALL=(ALL) ALL' > /etc/sudoers.d/tester; chmod 440 /etc/sudoers.d/tester
+[ "$(sudo sh -c 'echo $UNIXMODE' 2>/dev/null)" = "$UNIXMODE" ] && echo "sudo keeps UNIXMODE OK"
+cat > /tmp/su.sh <<'XX'
+echo "tty: $(tty)"; echo right-Pw1 | sudo -S -p '' id -un; echo "rc=$?"
+sudo -n sh -c 'exit 7'; echo "exit code $? (7)"
+sudo -n tty; sudo -n sh -c 'gawk "BEGIN{print 1}" > /tmp/su.out; sleep 1; echo end of command'
+sudo -k; sudo -n id 2>&1 | tail -1
+XX
+chmod 755 /tmp/su.sh
+ssh -tt $SO root@127.0.0.1 'su tester -c /tmp/su.sh' 2>&1 | tr -d '\r'
+sudo sleep 60 & sleep 2; kill $!; sleep 2; pstree 2>/dev/null | grep -q 'sleep' && echo "sudo: command still running after kill" || echo "sudo passes on a stop signal OK"
+rm -f /etc/sudoers.d/tester /tmp/su.sh /tmp/su.out; userdel -r tester 2>/dev/null
+echo "== git"
+export HOME=/root GIT_AUTHOR_DATE="2026-12-22T12:00:00+0200" GIT_COMMITTER_DATE="2026-12-22T12:00:00+0200"
+git config --global user.name Tester; git config --global user.email t@example.org; git config --global init.defaultBranch main
+rm -rf /tmp/g && mkdir -p /tmp/g/a/sub && cd /tmp/g/a
+git init -q . && echo one > one && printf '#!/bin/sh\necho hi\n' > run.sh && chmod 755 run.sh && ln -s one link && cp /bin/sh sub/bin
+git add . && git commit -q -m first && echo two >> one && git commit -q -a -m second && echo "git commit OK"
+# file types must have git's numbers, not MiNT's: other systems read them
+[ "$(git ls-tree -r HEAD | cut -c1-6 | tr '\n' ' ')" = "120000 100644 100755 100755 " ] && echo "git file types OK" || git ls-tree -r HEAD
+git checkout -q -b topic && echo three > three && git add three && git commit -q -m third && git checkout -q main && echo four > four && git add four && git commit -q -m fourth && git merge -q -m merged topic && echo "git merge OK"
+[ "$(git log --oneline | wc -l)" -eq 5 ] && echo "git log OK"
+git repack -a -d -q && git fsck --strict 2>&1 | grep -v '^notice' ; git fsck >/dev/null 2>&1 && echo "git fsck OK"
+export GIT_SSH_COMMAND="ssh $SO"
+git clone -q root@127.0.0.1:/tmp/g/a /tmp/g/b && diff -r -x .git /tmp/g/a /tmp/g/b && [ -L /tmp/g/b/link ] && [ -x /tmp/g/b/run.sh ] && echo "git clone over ssh OK"
+cd /tmp/g/b && echo five > five && git add five && git commit -q -m fifth && git push -q origin HEAD:refs/heads/fromclone && git -C /tmp/g/a rev-parse -q --verify fromclone >/dev/null && echo "git push over ssh OK"
+cd /; rm -rf /tmp/g; unset GIT_AUTHOR_DATE GIT_COMMITTER_DATE GIT_SSH_COMMAND
+echo "== line endings over ssh"
+[ "$(ssh $SO root@127.0.0.1 'gawk "BEGIN{print 1 > \"/tmp/le\"}"; wc -c < /tmp/le')" -eq 2 ] && echo "ssh UNIXMODE OK"
+rm -f /tmp/le
 echo "== curl"
 # SFTP through libssh2, with the key made above
 curl -s --key /root/.ssh/id_ed25519 --pubkey /root/.ssh/id_ed25519.pub \

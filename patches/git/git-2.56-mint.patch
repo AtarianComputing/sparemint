@@ -1,0 +1,30 @@
+git stores file types in its own numbers and translates the system's (MiNT's
+differ). From Miro Kropacek's MiNT patch for git 2.16.
+
+--- a/compat/posix.h	2026-12-22 12:17:48.156926982 +0200
++++ b/compat/posix.h	2026-12-22 12:17:48.206926982 +0200
+@@ -315,6 +315,24 @@
+ #define S_IFCHR  0020000
+ #define S_IFIFO  0010000
+ #define S_IFSOCK 0140000
++
++#ifdef __MINT__
++/* the system's S_IS macros test MiNT's own values, not those above */
++#undef S_ISDIR
++#undef S_ISCHR
++#undef S_ISBLK
++#undef S_ISREG
++#undef S_ISFIFO
++#undef S_ISLNK
++#undef S_ISSOCK
++#define S_ISDIR(mode)  (((mode) & S_IFMT) == S_IFDIR)
++#define S_ISCHR(mode)  (((mode) & S_IFMT) == S_IFCHR)
++#define S_ISBLK(mode)  (((mode) & S_IFMT) == S_IFBLK)
++#define S_ISREG(mode)  (((mode) & S_IFMT) == S_IFREG)
++#define S_ISFIFO(mode) (((mode) & S_IFMT) == S_IFIFO)
++#define S_ISLNK(mode)  (((mode) & S_IFMT) == S_IFLNK)
++#define S_ISSOCK(mode) (((mode) & S_IFMT) == S_IFSOCK)
++#endif
+ #ifdef stat
+ #undef stat
+ #endif
