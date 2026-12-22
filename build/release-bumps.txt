@@ -9,11 +9,9 @@
 # and %preun named "foo.info%{ext_info}" and never registered the info pages.
 autoconf-archive   1    Mon Dec 21 2026   Rebuild: register the info pages (install-info)
 bison              1    Mon Dec 21 2026   Rebuild: register the info pages (install-info)
-diffutils          1    Mon Dec 21 2026   Rebuild: register the info pages (install-info)
 flex               1    Mon Dec 21 2026   Rebuild: register the info pages (install-info)
 gawk               1    Mon Dec 21 2026   Rebuild: register the info pages (install-info)
 gmp                1    Mon Dec 21 2026   Rebuild: register the info pages (install-info)
-grep               1    Mon Dec 21 2026   Rebuild: register the info pages (install-info)
 m4                 1    Mon Dec 21 2026   Rebuild: register the info pages (install-info)
 make               1    Mon Dec 21 2026   Rebuild: register the info pages (install-info)
 mpc                1    Mon Dec 21 2026   Rebuild: register the info pages (install-info)
@@ -33,7 +31,6 @@ povray             1    Tue Dec 22 2026   Rebuild with jpeg, libpng, zlib
 rhash              1    Tue Dec 22 2026   Rebuild with openssl
 SDL_image          1    Tue Dec 22 2026   Rebuild with jpeg, libpng, xz, zlib
 SDL_ttf            1    Tue Dec 22 2026   Rebuild with libpng, zlib
-sqlite3            1    Tue Dec 22 2026   Rebuild with zlib
 tiff               1    Tue Dec 22 2026   Rebuild with jpeg, xz, zlib
 tnftp              1    Tue Dec 22 2026   Rebuild with openssl, zlib
 zstd               1    Tue Dec 22 2026   Rebuild with zlib

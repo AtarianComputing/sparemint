@@ -182,6 +182,22 @@ export GIT_SSH_COMMAND="ssh $SO"
 git clone -q root@127.0.0.1:/tmp/g/a /tmp/g/b && diff -r -x .git /tmp/g/a /tmp/g/b && [ -L /tmp/g/b/link ] && [ -x /tmp/g/b/run.sh ] && echo "git clone over ssh OK"
 cd /tmp/g/b && echo five > five && git add five && git commit -q -m fifth && git push -q origin HEAD:refs/heads/fromclone && git -C /tmp/g/a rev-parse -q --verify fromclone >/dev/null && echo "git push over ssh OK"
 cd /; rm -rf /tmp/g; unset GIT_AUTHOR_DATE GIT_COMMITTER_DATE GIT_SSH_COMMAND
+echo "== archives and text tools"
+mkdir /tmp/ar; cd /tmp/ar; mkdir s
+i=0; while [ $i -lt 300 ]; do echo "line $i of the test"; i=$((i+1)); done > s/a
+ln -s a s/l; ln s/a s/h
+for f in ustar pax newc zip; do rm -rf x; mkdir x
+	bsdtar -c --format $f -f t.$f s && bsdtar -xf t.$f -C x && diff -r s x/s && [ -L x/s/l ] && echo "bsdtar $f OK"; done
+for z in z j zstd; do case $z in zstd) o=--zstd;; *) o=-$z;; esac
+	rm -rf x; mkdir x; bsdtar -c $o -f t.$z s && bsdtar -xf t.$z -C x && diff -r s x/s && echo "bsdtar -$z OK"; done
+rm -rf x; mkdir x; tar xf t.ustar -C x && diff -r s x/s && [ -L x/s/l ] && echo "tar reads bsdtar's archive OK"
+sed 's/line 150 /LINE 150 /; 280d' s/a > b; diff -u s/a b > p; cp s/a c; patch c < p && cmp b c && echo "diff and patch OK"
+gzip -9 < s/a | gzip -dc | cmp - s/a && echo "gzip OK"
+xz -3 < s/a | xz -dc | cmp - s/a && echo "xz OK"
+[ "$(grep -c -E '^(line|LINE) 1[0-9][0-9] ' b)" = 100 ] && echo "grep OK"
+sqlite3 t.db "create table t(a integer primary key, b text); insert into t(b) values('one'),('two'); create virtual table f using fts5(x); insert into f values('hello atari');"
+[ "$(sqlite3 t.db "pragma integrity_check; select b from t where a=2; select x from f where f match 'atari';" | tr '\n' ' ')" = "ok two hello atari " ] && echo "sqlite OK"
+cd /root/rpms; rm -rf /tmp/ar
 echo "== timezone"
 [ "$(TZ=Europe/Helsinki date -d @1782993600 '+%H:%M %Z')" = "15:00 EEST" ] && echo "timezone summer OK"
 [ "$(TZ=Europe/Helsinki date -d @1766491200 '+%H:%M %Z')" = "14:00 EET" ] && echo "timezone winter OK"

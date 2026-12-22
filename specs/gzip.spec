@@ -4,8 +4,8 @@
 
 Summary:        GNU Zip Compression Utilities
 Name:           %{crossmint}%{pkgname}
-Version:        1.9
-Release:        3
+Version:        1.15
+Release:        1
 License:        GPL-3.0-or-later
 Group:          Productivity/Archiving/Compression
 
@@ -17,17 +17,12 @@ Prefix:         %{_rpmint_target_prefix}
 Docdir:         %{_isysroot}%{_rpmint_target_prefix}/share/doc/packages
 BuildRoot:      %{_tmppath}/%{name}-root
 
-Source0: http://ftp.gnu.org/gnu/%{pkgname}/%{pkgname}-%{version}.tar.xz
+Source0: https://ftp.gnu.org/gnu/gzip/gzip-%{version}.tar.xz
 Source1: patches/automake/mintelf-config.sub
 
-Patch0: patches/%{pkgname}/gzip-zgrep.diff
-Patch1: patches/%{pkgname}/gzip-zmore.diff
 Patch2: patches/%{pkgname}/gzip-non-exec-stack.diff
-Patch3: patches/%{pkgname}/gzip-zdiff.diff
-Patch4: patches/%{pkgname}/gzip-xz_lzma.patch
 Patch5: patches/%{pkgname}/gzip-manpage-no-date.patch
 Patch6: patches/%{pkgname}/gzip-1.9-mint.patch
-Patch7: patches/%{pkgname}/gzip-gnulib-strerror_r.patch
 
 %rpmint_essential
 BuildRequires:  autoconf
@@ -46,14 +41,9 @@ times.
 [ "%{buildroot}" == "/" -o "%{buildroot}" == "" ] && exit 1
 %setup -q -n %{pkgname}-%{version}
 
-%patch0 -p1
-%patch1 -p1
 %patch2 -p1
-%patch3 -p1
-%patch4 -p1
 %patch5 -p1
 %patch6 -p1
-%patch7 -p1
 
 cp %{S:1} build-aux/config.sub
 
@@ -73,6 +63,8 @@ STACKSIZE=-Wl,-stack,128k
 create_config_cache()
 {
 cat <<EOF >config.cache
+ac_cv_header_pthread_h=no
+gl_have_pthread_h=no
 EOF
 	%rpmint_append_gnulib_cache
 cat <<EOF >>config.cache
@@ -165,6 +157,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Update to 1.15 (was 1.9)
+
 * Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - No longer requires install-info, which needs gzip itself
 

@@ -37,6 +37,10 @@ in Finnish time. Details are in the commit messages and in
   timezone 2026f as the last package that wasn't built here, newer expat,
   libidn2, libpsl, nghttp2 and wget, and a tool that lists which packages have
   a newer version upstream (104 of them).
+- Also on `next`: zlib 1.4, xz, libpng, libxml2, tar, sed and tree, then gzip
+  1.15, patch 2.8.1, grep 3.12, diffutils 3.12, sqlite 3.55, libarchive 3.8.11
+  and libexif 0.6.26. `tools/rebuild-bumps.py` finds the packages that contain
+  a changed library, so that rpm offers those as updates as well.
 - All install scripts run with dash as `/bin/sh`.
 
 **In the clean build of the afternoon:** 161 source packages, 177 packages, no
@@ -56,6 +60,11 @@ failures.
   OpenSSH 10.6p2-3.
 - sudo passed its first tests and still failed on a real terminal. One of the
   reasons is a bug in the kernel's `Fpoll()`; sudo now uses select instead.
+
+- bsdtar never worked: the published 3.3.2 can't read a folder, and 3.8.11
+  could, but failed on symbolic links, because MiNT numbers file types its own
+  way. It had never been run, only built. Fixed on `next`, and part of the
+  install test now.
 
 - The clean build failed on libgcrypt after we dropped a mintlib patch as
   unneeded. libgcrypt was the reason for that patch, and its description said

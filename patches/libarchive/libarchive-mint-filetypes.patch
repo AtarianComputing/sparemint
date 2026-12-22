@@ -1,0 +1,67 @@
+MiNT's values for symbolic links, FIFOs and sockets in st_mode differ from the
+ones in tar and cpio archives, which libarchive takes st_mode for.
+
+diff -ru a/libarchive/archive_entry_copy_stat.c b/libarchive/archive_entry_copy_stat.c
+--- a/libarchive/archive_entry_copy_stat.c	2026-12-22 16:23:45.496756313 +0200
++++ b/libarchive/archive_entry_copy_stat.c	2026-12-22 16:23:45.566756312 +0200
+@@ -78,5 +78,15 @@
+ 	archive_entry_set_nlink(entry, st->st_nlink);
+ 	archive_entry_set_rdev(entry, st->st_rdev);
+ 	archive_entry_set_size(entry, st->st_size);
++#ifdef __MINT__
++	/* MiNT numbers these types differently than archives (AE_IF*) do */
++	if (S_ISLNK(st->st_mode))
++		archive_entry_set_mode(entry, (st->st_mode & 07777) | AE_IFLNK);
++	else if (S_ISFIFO(st->st_mode))
++		archive_entry_set_mode(entry, (st->st_mode & 07777) | AE_IFIFO);
++	else if (S_ISSOCK(st->st_mode))
++		archive_entry_set_mode(entry, (st->st_mode & 07777) | AE_IFSOCK);
++	else
++#endif
+ 	archive_entry_set_mode(entry, st->st_mode);
+ }
+diff -ru a/libarchive/archive_entry_stat.c b/libarchive/archive_entry_stat.c
+--- a/libarchive/archive_entry_stat.c	2026-12-22 16:23:45.496756313 +0200
++++ b/libarchive/archive_entry_stat.c	2026-12-22 16:23:45.566756312 +0200
+@@ -80,6 +80,20 @@
+ 	if (st->st_size < 0 || (int64_t)st->st_size != size)
+ 		st->st_size = 0;
+ 	st->st_mode = archive_entry_mode(entry);
++#ifdef __MINT__
++	/* MiNT numbers these types differently than archives (AE_IF*) do */
++	switch (archive_entry_filetype(entry)) {
++	case AE_IFLNK:
++		st->st_mode = (st->st_mode & 07777) | S_IFLNK;
++		break;
++	case AE_IFIFO:
++		st->st_mode = (st->st_mode & 07777) | S_IFIFO;
++		break;
++	case AE_IFSOCK:
++		st->st_mode = (st->st_mode & 07777) | S_IFSOCK;
++		break;
++	}
++#endif
+ 
+ 	/*
+ 	 * On systems that support high-res timestamps, copy that
+diff -ru a/libarchive/archive_write_disk_posix.c b/libarchive/archive_write_disk_posix.c
+--- a/libarchive/archive_write_disk_posix.c	2026-12-22 16:23:45.476756313 +0200
++++ b/libarchive/archive_write_disk_posix.c	2026-12-22 16:23:45.566756312 +0200
+@@ -3528,7 +3528,7 @@
+ 		return (ARCHIVE_OK);
+ 	}
+ #elif HAVE_CHOWN
+-	if (!S_ISLNK(a->mode) && chown(a->name, a->uid, a->gid) == 0) {
++	if (!((a->mode & AE_IFMT) == AE_IFLNK) && chown(a->name, a->uid, a->gid) == 0) {
+ 		/* We've set owner and know uid/gid are correct. */
+ 		a->todo &= ~(TODO_OWNER | TODO_SGID_CHECK | TODO_SUID_CHECK);
+ 		return (ARCHIVE_OK);
+@@ -3810,7 +3810,7 @@
+ 		a->todo &= ~TODO_SUID_CHECK;
+ 	}
+ 
+-	if (S_ISLNK(a->mode)) {
++	if (((a->mode & AE_IFMT) == AE_IFLNK)) {
+ #ifdef HAVE_LCHMOD
+ 		/*
+ 		 * If this is a symlink, use lchmod().  If the
