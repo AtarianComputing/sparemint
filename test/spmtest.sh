@@ -194,7 +194,7 @@ for z in z j zstd; do case $z in zstd) o=--zstd;; *) o=-$z;; esac
 rm -rf x; mkdir x; tar xf t.ustar -C x && diff -r s x/s && [ -L x/s/l ] && echo "tar reads bsdtar's archive OK"
 sed 's/line 150 /LINE 150 /; 280d' s/a > b; diff -u s/a b > p; cp s/a c; patch c < p && cmp b c && echo "diff and patch OK"
 gzip -9 < s/a | gzip -dc | cmp - s/a && echo "gzip OK"
-xz -3 < s/a | xz -dc | cmp - s/a && echo "xz OK"
+xz -1 < s/a | xz -dc | cmp - s/a && echo "xz OK"
 [ "$(grep -c -E '^(line|LINE) 1[0-9][0-9] ' b)" = 100 ] && echo "grep OK"
 sqlite3 t.db "create table t(a integer primary key, b text); insert into t(b) values('one'),('two'); create virtual table f using fts5(x); insert into f values('hello atari');"
 [ "$(sqlite3 t.db "pragma integrity_check; select b from t where a=2; select x from f where f match 'atari';" | tr '\n' ' ')" = "ok two hello atari " ] && echo "sqlite OK"
