@@ -44,7 +44,9 @@ Vendor:         SpareMiNT \
 find "%{buildroot}" -type f -size +1k -perm /111 | while read -r f; do \
 	[ "$(head -c 2 "$f" | od -An -tx1 | tr -d ' ')" = 601a ] || continue \
 	case "$(%{_rpmint_target}-stack "$f")" in \
-	*" 65536 bytes"*) %{_rpmint_target}-stack -S 256k "$f" && echo "stack 256 KB: ${f##*/}";; \
+	*" 65536 bytes"*) mode=$(stat -c %a "$f"); chmod u+w "$f" \
+		%{_rpmint_target}-stack -S 256k "$f" || exit 1; chmod "$mode" "$f" \
+		echo "stack 256 KB: ${f##*/}";; \
 	esac \
 done \
 %nil

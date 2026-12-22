@@ -25,6 +25,7 @@ BuildRequires:  autoconf
 BuildRequires:  automake
 BuildRequires:  libtool
 BuildRequires:  pkgconfig
+BuildRequires:  %{crossmint}mpg123-devel
 BuildRequires:  make
 Provides:       %{crossmint}libmp3lame-devel = %{version}
 

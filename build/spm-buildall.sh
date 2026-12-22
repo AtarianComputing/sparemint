@@ -24,7 +24,7 @@ isl mpc libffi glib libedit dash slang newt fribidi libxml opkg gnucobol
 cflib gemlib ldg windom fdlibm freetype ctris mtm ping traceroute
 jpeg libpng tiff lcms2 libexif libyuv povray
 groff less man help2man
-libogg opus libvorbis libtheora flac lame libmad mpg123 libsndfile vorbis-tools a52dec
+libogg opus libvorbis libtheora flac libmad mpg123 lame libsndfile vorbis-tools a52dec
 faad2 mp4v2 mpeg_lib libmikmod libxmp asap
 freetype2 libwebp giflib pixman graphite2 libwmf aalib ImageMagick
 SDL SDL_image SDL_mixer SDL_net SDL_sound SDL_ttf SDL_gfx smpeg physfs
