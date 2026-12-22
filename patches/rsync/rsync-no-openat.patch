@@ -1,0 +1,29 @@
+mintlib has no openat(), fstatat(), readlinkat() and unlinkat(). rsync handles
+that (no AT_FDCWD), except: delete.c names AT_REMOVEDIR, and flist.c still
+looks files up relative to the open directory.
+
+--- a/delete.c	2026-07-20 07:05:30.000000000 +0300
++++ b/delete.c	2026-12-22 11:43:56.506950479 +0200
+@@ -22,6 +22,10 @@
+ 
+ #include "rsync.h"
+ 
++#ifndef AT_REMOVEDIR
++#define AT_REMOVEDIR 0 /* no openat(): del_held_dfd() gives -1, so it is not used */
++#endif
++
+ extern int am_root;
+ extern int make_backups;
+ extern int max_delete;
+--- a/flist.c	2026-10-26 13:16:36.000000000 +0200
++++ b/flist.c	2026-12-22 11:43:56.506950479 +0200
+@@ -2399,7 +2399,9 @@
+ #ifdef HAVE_DIRFD
+ 	/* Let the per-entry stat (readlink_stat -> scan_link_stat) go through the
+ 	 * already-open directory fd instead of re-resolving fbuf for each name. */
++#ifdef AT_FDCWD	/* else fstatat() and readlinkat() do not exist */
+ 	scan_dirfd = dirfd(d);
++#endif
+ 	scan_dir_prefix = fbuf;
+ 	scan_dir_prefix_len = len;
+ #endif

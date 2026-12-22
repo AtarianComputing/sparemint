@@ -321,3 +321,30 @@ rpm-build ships rpm's Python dependency scripts; it no longer requires
 `/usr/bin/python`, which MiNT doesn't have. Its file list matches Thorsten's
 package, plus three translations his build lost to `find-lang.sh`. perl and
 timezone still come from Thorsten.
+
+## nano, rsync, sudo, e2fsprogs
+
+New specs for current versions; the old SpareMiNT specs were from about 2001.
+All four were run in ARAnyM (`test/spmtest.sh`), which found what the build
+could not:
+
+- **rsync 3.5.2** built without a complaint, then failed on its first copy:
+  `flist.c` looks files up relative to the open directory, although rsync
+  otherwise handles a missing `openat()`. After that fix it copied everything
+  and never ended: its SIGCHLD handler had already collected the child, and
+  mintlib's `waitpid(WNOHANG)` said "still running" for ever.
+  libiconv's tables make up 1 MB of its 1.7 MB; kept, because
+  `--iconv=ATARIST,UTF-8` converts file names between an Atari and a PC.
+- **sudo 1.9.17p2**: no `mmap()` (it only wants zeroed memory) and no signal
+  senders. Without /dev/urandom it fails instead of using its weak fallback.
+  Password and permission code is unchanged. Tested: right and wrong password,
+  NOPASSWD, a command that is not allowed, a user who is not listed.
+- **e2fsprogs 1.47.4** is FreeMiNT's branch, maintained by Miro Kropacek,
+  with disk access through libIO. Tested on an image file: create, write and
+  read back, damage, repair. It refuses a partition that is in use.
+- **nano 9.4** only starts in the test; editing needs a person.
+
+A quick way to test a few packages: unpack them straight into the test
+machine's disk instead of installing the whole set with rpm (minutes instead
+of 13). Files then belong to the build host's user, so give them to root
+first; sudo and sshd check that.

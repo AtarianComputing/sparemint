@@ -83,6 +83,46 @@ SECONDS=0
 scp -q $SO /bin/bash root@127.0.0.1:/tmp/bash.copy && [ "$(md5sum < /bin/bash)" = "$(md5sum < /tmp/bash.copy)" ] && echo "scp OK (${SECONDS}s, $(wc -c < /bin/bash) bytes)"
 printf 'cd /tmp\nput /etc/ssl/cert.pem cert.copy\nls -l cert.copy\n' | sftp -q $SO -b - root@127.0.0.1 && [ "$(md5sum < /etc/ssl/cert.pem)" = "$(md5sum < /tmp/cert.copy)" ] && echo "sftp OK"
 echo "-- sshd.log"; cat /tmp/sshd.log
+echo "== sudo"
+visudo -c; echo "visudo rc=$?"
+useradd -m -s /bin/sh tester 2>&1; echo 'tester:right-Pw1' | chpasswd; echo "chpasswd rc=$?"
+T='su tester -c'
+# not listed in sudoers: refused, even with the right password
+$T "echo right-Pw1 | sudo -S -p '' id -u" 2>&1 | tail -1
+echo 'tester ALL=(ALL) ALL' > /etc/sudoers.d/tester; chmod 440 /etc/sudoers.d/tester; visudo -c >/dev/null
+[ "$($T "echo right-Pw1 | sudo -k -S -p '' id -u" 2>/dev/null)" = 0 ] && echo "sudo password OK"
+[ -z "$($T "echo wrong | sudo -k -S -p '' id -u" 2>/dev/null)" ] && echo "sudo wrong password refused OK"
+echo 'tester ALL=(ALL) NOPASSWD: /usr/bin/id' > /etc/sudoers.d/tester
+[ "$($T 'sudo -n id -u' 2>/dev/null)" = 0 ] && echo "sudo nopasswd OK"
+$T 'sudo -n cat /etc/shadow' >/dev/null 2>&1 || echo "sudo other command refused OK"
+rm -f /etc/sudoers.d/tester; userdel -r tester 2>/dev/null
+echo "== e2fsprogs"
+# in an image file: create, write and read back, then damage and repair
+cd /tmp && dd if=/dev/zero of=e2.img bs=1k count=2048 2>/dev/null
+mke2fs -q -F e2.img; echo "mke2fs rc=$?"
+debugfs -w -R "write /etc/ssl/cert.pem cert" e2.img >/dev/null 2>&1
+debugfs -R "cat cert" e2.img 2>/dev/null | cmp - /etc/ssl/cert.pem && echo "debugfs OK"
+e2fsck -fn e2.img >/dev/null 2>&1; echo "e2fsck clean rc=$? (0)"
+debugfs -w -R "clri cert" e2.img >/dev/null 2>&1
+e2fsck -fy e2.img >/tmp/e2.log 2>&1; echo "e2fsck repair rc=$? (1)"
+e2fsck -fn e2.img >/dev/null 2>&1; echo "e2fsck after repair rc=$? (0)"
+# the root partition is in use: opening it must be refused
+dumpe2fs -h d: 2>&1 | grep -q "not permitted" && echo "e2fsprogs in-use partition refused OK"
+rm -f e2.img; cd /
+echo "== rsync"
+# local copy, an update that must send only the changed file, --delete, and
+# a copy over ssh; names with Atari umlauts converted to UTF-8 and back
+rm -rf /tmp/rs && mkdir -p /tmp/rs/a/sub && cd /tmp/rs
+cp /bin/sh a/sub/; echo one > a/one; echo two > a/two; ln -s one a/link
+rsync -a a/ b/ && diff -r a b && [ -L b/link ] && echo "rsync local OK"
+echo changed-one > a/one; rm a/two
+rsync -ai --delete a/ b/; diff -r a b && [ ! -e b/two ] && echo "rsync update OK"
+rsync -a -e "ssh $SO" a/ root@127.0.0.1:/tmp/rs/c/ && diff -r a c && echo "rsync ssh OK"
+n=$(printf 'm\204kr\224'); echo x > "a/$n"
+rsync -a --iconv=ATARIST,UTF-8 a/ -e "ssh $SO" root@127.0.0.1:/tmp/rs/d/ 2>&1 | head -3
+[ -e "d/$(printf 'm\303\244kr\303\266')" ] && echo "rsync iconv OK"
+cd / && rm -rf /tmp/rs
+printf '%-22s ' "nano:"; nano --version 2>&1 | head -1
 echo "== curl"
 # SFTP through libssh2, with the key made above
 curl -s --key /root/.ssh/id_ed25519 --pubkey /root/.ssh/id_ed25519.pub \

@@ -1,0 +1,205 @@
+MiNT: signals without sender information (no SA_SIGINFO), no mmap().
+
+diff -ru a/include/sudo_compat.h b/include/sudo_compat.h
+--- a/include/sudo_compat.h	2025-07-24 19:38:08.000000000 +0300
++++ b/include/sudo_compat.h	2026-12-22 11:25:48.126963066 +0200
+@@ -24,6 +24,10 @@
+ #ifndef SUDO_COMPAT_H
+ #define SUDO_COMPAT_H
+ 
++#include <signal.h>
++#ifndef SA_RESTART
++# define SA_RESTART 0
++#endif
+ #include <sys/types.h>	/* for gid_t, mode_t, size_t, ssize_t, time_t, uid_t */
+ #include <sys/stat.h>	/* to avoid problems with mismatched headers and libc */
+ #include <unistd.h>	/* to avoid problems with mismatched headers and libc */
+diff -ru a/include/sudo_event.h b/include/sudo_event.h
+--- a/include/sudo_event.h	2024-12-29 19:11:14.000000000 +0200
++++ b/include/sudo_event.h	2026-12-22 11:25:48.126963066 +0200
+@@ -21,6 +21,21 @@
+ 
+ #include <time.h>	/* for struct timespec */
+ #include <signal.h>	/* for sigatomic_t and NSIG */
++
++/*
++ * Systems without SA_SIGINFO (MiNT): signals arrive without their sender.
++ * The event code then reports "no siginfo available".
++ */
++#ifndef SA_SIGINFO
++typedef struct {
++    int si_signo;
++    int si_code;
++    pid_t si_pid;
++} siginfo_t;
++# ifndef SI_USER
++#  define SI_USER 0
++# endif
++#endif
+ #include <sudo_queue.h>
+ 
+ struct timeval;		/* for deprecated APIs */
+diff -ru a/lib/util/event.c b/lib/util/event.c
+--- a/lib/util/event.c	2025-07-24 19:38:08.000000000 +0300
++++ b/lib/util/event.c	2026-12-22 11:25:48.126963066 +0200
+@@ -378,6 +378,14 @@
+     }
+ }
+ 
++#ifndef SA_SIGINFO
++static void
++sudo_ev_handler_noinfo(int signo)
++{
++    sudo_ev_handler(signo, NULL, NULL);
++}
++#endif
++
+ static int
+ sudo_ev_add_signal(struct sudo_event_base *base, struct sudo_event *ev,
+     bool tohead)
+@@ -427,8 +435,13 @@
+ 	struct sigaction sa;
+ 	memset(&sa, 0, sizeof(sa));
+ 	sigfillset(&sa.sa_mask);
++#ifdef SA_SIGINFO
+ 	sa.sa_flags = SA_RESTART|SA_SIGINFO;
+ 	sa.sa_sigaction = sudo_ev_handler;
++#else
++	sa.sa_flags = SA_RESTART;
++	sa.sa_handler = sudo_ev_handler_noinfo;
++#endif
+ 	if (sigaction(signo, &sa, base->orig_handlers[signo]) != 0) {
+ 	    sudo_debug_printf(SUDO_DEBUG_ERROR|SUDO_DEBUG_LINENO,
+ 		"%s: unable to install handler for signo %d", __func__, signo);
+diff -ru a/lib/util/getentropy.c b/lib/util/getentropy.c
+--- a/lib/util/getentropy.c	2025-07-24 19:38:08.000000000 +0300
++++ b/lib/util/getentropy.c	2026-12-22 11:25:48.126963066 +0200
+@@ -30,7 +30,9 @@
+ #ifndef HAVE_GETENTROPY
+ 
+ #include <sys/param.h>
+-#include <sys/mman.h>
++#ifndef __MINT__
++# include <sys/mman.h>
++#endif
+ #include <sys/resource.h>
+ #include <sys/socket.h>
+ #include <sys/stat.h>
+@@ -115,6 +117,7 @@
+ static int getentropy_phdr(struct dl_phdr_info *info, size_t size, void *data);
+ #endif
+ 
++#ifndef __MINT__
+ static void *
+ mmap_anon(void *addr, size_t len, int prot, int flags, off_t offset)
+ {
+@@ -130,6 +133,7 @@
+ 	return addr;
+ #endif
+ }
++#endif /* __MINT__ */
+ 
+ int
+ sudo_getentropy(void *buf, size_t len)
+@@ -409,6 +413,16 @@
+ }
+ #endif
+ 
++#ifdef __MINT__
++/* MiNT has /dev/urandom. Without it fail, rather than use weak randomness. */
++static int
++getentropy_fallback(void *buf, size_t len)
++{
++	(void)buf; (void)len;
++	errno = EIO;
++	return -1;
++}
++#else
+ static int
+ getentropy_fallback(void *buf, size_t len)
+ {
+@@ -645,5 +659,6 @@
+ 		freezero(results, digest_len);
+ 	return (ret);
+ }
++#endif /* __MINT__ */
+ 
+ #endif /* HAVE_GETENTROPY */
+diff -ru a/lib/util/mmap_alloc.c b/lib/util/mmap_alloc.c
+--- a/lib/util/mmap_alloc.c	2024-12-29 19:11:14.000000000 +0200
++++ b/lib/util/mmap_alloc.c	2026-12-22 11:25:48.126963066 +0200
+@@ -25,7 +25,14 @@
+ #include <config.h>
+ 
+ #include <sys/types.h>
+-#include <sys/mman.h>
++#ifndef __MINT__
++# define HAVE_MMAP_ALLOC 1
++#endif
++#ifdef HAVE_MMAP_ALLOC
++# include <sys/mman.h>
++#else
++# include <stdlib.h>
++#endif
+ 
+ #include <errno.h>
+ #include <limits.h>
+@@ -62,7 +69,17 @@
+ {
+     void *ptr;
+     unsigned long *ulp;
+-#ifndef MAP_ANON
++#ifndef HAVE_MMAP_ALLOC
++    /* no mmap(): all that is needed here is zeroed memory */
++    if (size > SIZE_MAX - sizeof(unsigned long)) {
++	errno = ENOMEM;
++	return NULL;
++    }
++    size += sizeof(unsigned long);
++    ptr = calloc(1, size);
++    if (ptr == NULL)
++	ptr = MAP_FAILED;
++#elif !defined(MAP_ANON)
+     int fd;
+ 
+     /* SunOS-style mmap allocation using /dev/zero. */
+@@ -134,7 +151,12 @@
+     if (ptr != NULL) {
+ 	unsigned long *ulp = ptr;
+ 	const unsigned long size = ulp[-1];
++#ifdef HAVE_MMAP_ALLOC
+ 	return mprotect((void *)&ulp[-1], size, PROT_READ);
++#else
++	(void)size;
++	return 0;
++#endif
+     }
+ 
+     /* Can't protect NULL. */
+@@ -154,7 +176,12 @@
+ 	const unsigned long size = ulp[0];
+ 	int saved_errno = errno;
+ 
++#ifdef HAVE_MMAP_ALLOC
+ 	(void)munmap((void *)ulp, size);
++#else
++	(void)size;
++	free(ulp);
++#endif
+ 	errno = saved_errno;
+     }
+ }
+diff -ru a/src/suspend_parent.c b/src/suspend_parent.c
+--- a/src/suspend_parent.c	2024-12-29 19:11:14.000000000 +0200
++++ b/src/suspend_parent.c	2026-12-22 11:25:48.126963066 +0200
+@@ -36,6 +36,10 @@
+ #include <sudo_gettext.h>
+ #include <sudo_exec.h>
+ 
++#ifndef SA_RESTART
++# define SA_RESTART 0
++#endif
++
+ static volatile sig_atomic_t got_sigttou;
+ 
+ /*

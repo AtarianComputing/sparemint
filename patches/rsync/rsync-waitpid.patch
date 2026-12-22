@@ -1,0 +1,16 @@
+waitpid(WNOHANG) in mintlib says 0 (still running) for a child that is
+gone already: rsync waited for it forever after copying.
+
+--- a/main.c	2026-11-03 11:02:21.000000000 +0200
++++ b/main.c	2026-12-22 11:43:56.546950478 +0200
+@@ -157,7 +157,9 @@
+ 		waited_pid = waitpid(pid, status_ptr, flags);
+ 	} while (waited_pid == -1 && errno == EINTR);
+ 
+-	if (waited_pid == -1 && errno == ECHILD) {
++	/* mintlib's waitpid(WNOHANG) returns 0, not -1/ECHILD, when the child is
++	 * gone already, so look for a remembered status in that case too. */
++	if ((waited_pid == -1 && errno == ECHILD) || (waited_pid == 0 && (flags & WNOHANG))) {
+ 		/* Status of requested child no longer available:  check to
+ 		 * see if it was processed by remember_children(). */
+ 		int cnt;

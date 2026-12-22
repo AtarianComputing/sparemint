@@ -1,0 +1,50 @@
+# What MiNT and mintlib lack
+
+Things Unix programs expect and MiNT, mintlib or the toolchain don't have or
+do differently, and how SpareMiNT 2's packages get around them. Use it when
+porting a package (is this error known?), and when something is fixed upstream
+(which workarounds can go?).
+
+This is not a complaint list: much of it can't be done on a machine without
+paging, and most programs work without it.
+
+## Bugs with a workaround here
+
+| What | Effect | Packages and workaround | Upstream |
+| --- | --- | --- | --- |
+| `waitpid(WNOHANG)` returns 0 ("still running") for a child that is already gone, instead of -1/`ECHILD`. In `unix/wait4.c`, on purpose: "work-around for kernel bug". | Programs that wait in a loop wait forever | rsync: looks for a remembered status (`patches/rsync/rsync-waitpid.patch`) | not reported yet |
+| `getaddrinfo()` with `AI_CANONNAME` writes past the end of its memory | Crashes; `scp -q` always failed | Toolchain: `patches/mintlib/0005` | not reported yet |
+| `sysconf(_SC_CHILD_MAX)` returns 0x7fffffff (unlimited) | bash 4.4 loops forever once a background job has ended | bash: limit switched back on (`patches/bash/bash-4.4-childmax.patch`) | bash's side; 5.3 needs no patch |
+| GCC 13 with 68060 tuning at -O2 writes an invalid `sub.l` | The assembler stops | coreutils: `dd.c` built at -O1 | m68k-atari-mint-gcc#54, duplicate of GCC bug 115010 |
+| `setsid()` fails when `/dev/tty` can't be opened | sshd logs "setsid: Bad file descriptor" | None needed, logins work | not reported yet |
+
+## Missing functions
+
+| What | Packages and workaround | Notes |
+| --- | --- | --- |
+| `mmap()`, `munmap()`, `mprotect()` | openssh: check left out. sudo: `calloc()` instead, and no read-only memory (`patches/sudo`) | Needs loading on demand in the kernel. FreeMiNT reserves the call numbers 0x17e and 0x17f. 41 packages check for mmap and build without it. |
+| `openat()`, `fstatat()`, `readlinkat()`, `unlinkat()` | rsync: two places that assumed them (`patches/rsync/rsync-no-openat.patch`). Its protection against swapped links is weaker without them. | |
+| `SA_SIGINFO` (who sent a signal), `SA_RESTART` | sudo: ordinary signal handler, "no information available" (`patches/sudo`) | `sudo reboot` still to be tested |
+| Sending open files over a socket (`SCM_RIGHTS`) | openssh: `-DDISABLE_FD_PASSING`, else `ssh -t` closes at once | |
+| `_SC_NPROCESSORS_CONF`, `_SC_NPROCESSORS_ONLN` | None needed: programs fall back to one processor | freemint/mintlib#99, closed: nothing needed it |
+| POSIX threads | Packages are built without; GNU pth is available | |
+| `dlopen()`, shared libraries | sudo: plugins linked in. Python and Perl modules that load compiled code can't work | |
+
+## Different from other systems
+
+| What | Packages and workaround |
+| --- | --- |
+| `st_mtim`, `st_atim`, `st_ctim` hold only the nanoseconds; the seconds are in `st_mtime` etc. | nano: `patches/nano`. openssh, sudo: `ac_cv_member_struct_stat_st_mtim=no` |
+| The toolchain has no thread-local storage | pixman: `PIXMAN_NO_TLS`. e2fsprogs: `--disable-tls` |
+| The toolchain has no stack protector library | sudo: `--disable-hardening`. mksh: built without it |
+| FreeMiNT restarts the machine when init exits | mintos: init ends with `Shutdown()` |
+| Every running copy of a program loads all of it (no shared text, no loading on demand) | Keep programs that start often small: sh, awk, sed, grep |
+| rpm takes every Atari for a plain `m68k` | `rpm-config/`: platform `m68020` |
+
+## Fixed upstream
+
+| What | Where |
+| --- | --- |
+| `__noreturn__` in mintlib's headers | freemint/mintlib#96, merged 20 December 2026 |
+| `strcpy` as a macro broke C++ | freemint/mintlib#97, fixed by mikro in 3c66ef3 |
+| `_SC_PHYS_PAGES` and `_SC_AVPHYS_PAGES` | freemint/mintlib#98, fixed by mikro in 5add630 |
