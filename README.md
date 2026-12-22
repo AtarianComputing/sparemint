@@ -155,9 +155,8 @@ linked from each package on the web page; the build stops if one is missing.
 Older versions stay available there.
 
 Packages are not signed yet: check downloads against the SHA256 sums.
-perl and timezone are Thorsten Otto's packages
-(`build/thirdparty.txt`), recompressed with gzip so they install with little free RAM,
-until SpareMiNT builds its own.
+timezone is Thorsten Otto's package (`build/thirdparty.txt`), recompressed
+with gzip so it installs with little free RAM, until SpareMiNT builds its own.
 
 `build/spm-repo.sh SITE [SRC]` assembles the repository locally, with the
 source rpms in `SRC`; `build/spm-publish-src.sh SRC` uploads them.

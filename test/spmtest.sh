@@ -1,5 +1,5 @@
 # Test 7: the SpareMiNT 2 base set built from our specs (build/spm-buildall.sh)
-# plus Thorsten Otto's perl and timezone, all with dependency checks
+# plus Thorsten Otto's timezone, all with dependency checks
 # (no --nodeps). Bootstrap: rpm, bash, coreutils unpacked. One package per rpm
 # run, repeated passes until nothing more installs.
 exec >/h/spmtest.log 2>&1
@@ -149,6 +149,20 @@ chmod 755 /tmp/su.sh
 ssh -tt $SO root@127.0.0.1 'su tester -c /tmp/su.sh' 2>&1 | tr -d '\r'
 sudo sleep 60 & sleep 2; kill $!; sleep 2; pstree 2>/dev/null | grep -q 'sleep' && echo "sudo: command still running after kill" || echo "sudo passes on a stop signal OK"
 rm -f /etc/sudoers.d/tester /tmp/su.sh /tmp/su.out; userdel -r tester 2>/dev/null
+echo "== perl"
+perl -v | sed -n 2p
+perl -Mstrict -Mwarnings -MPOSIX=floor -MList::Util=sum -MDigest::SHA=sha256_hex -MData::Dumper -MJSON::PP -MTime::HiRes -MFcntl -MStorable=dclone -MEncode -e '
+	die "sum" unless sum(1..100) == 5050; die "float" unless abs(sqrt(2)**2 - 2) < 1e-12 and floor(-1.5) == -2;
+	die "sha" unless sha256_hex("abc") =~ /^ba7816bf/; die "json" unless decode_json(q({"a":[1,2,{"b":"c"}]}))->{a}[2]{b} eq "c";
+	die "64" if length(2**31 + 1) < 10; my %h = map { $_ => length } qw(one three); die "hash" unless dclone(\%h)->{three} == 5;
+	die "utf8" unless length(decode("UTF-8", "\xc3\xa4")) == 1; print "perl modules OK\n"'
+perl -e 'for (qw(Digest::SHA Digest::MD5 Compress::Raw::Zlib Compress::Raw::Bzip2 Time::HiRes Time::Piece Unicode::Normalize Unicode::Collate Filter::Util::Call IPC::SysV Sys::Syslog DB_File Cwd Socket B Opcode Encode MIME::Base64)) { eval "require $_; $_->import; 1" or push @bad, "$_: $@" } print @bad ? "perl modules missing: @bad" : "perl built-in modules OK\n"; eval { require DynaLoader; DynaLoader::bootstrap("No::Such") }; print "perl message OK\n" if $@ =~ /not built into this perl/'
+perl -MCompress::Zlib -e '$x = "abc" x 1000; print uncompress(compress($x)) eq $x ? "perl zlib OK\n" : "bad\n"'
+[ "$(perl -e '$p = fork; if (!$p) { exit 3 } waitpid($p, 0); print $? >> 8')" = 3 ] && echo "perl fork OK"
+[ "$(perl -e 'print `echo from shell`; open F, "ls / |"; @a = <F>; close F; print scalar(@a) > 3 ? "pipe" : "none"')" = "from shell
+pipe" ] && echo "perl pipes OK"
+perl -MIO::Socket::INET -e '$s = IO::Socket::INET->new("127.0.0.1:22") or die $!; print <$s> =~ /^SSH-2/ ? "perl sockets OK\n" : "bad\n"'
+perl -MGDBM_File -e 'tie %d, "GDBM_File", "/tmp/p.db", &GDBM_WRCREAT, 0644 or die $!; $d{x} = 1; untie %d; print -s "/tmp/p.db" ? "perl gdbm OK\n" : ""'; rm -f /tmp/p.db
 echo "== git"
 export HOME=/root GIT_AUTHOR_DATE="2026-12-22T12:00:00+0200" GIT_COMMITTER_DATE="2026-12-22T12:00:00+0200"
 git config --global user.name Tester; git config --global user.email t@example.org; git config --global init.defaultBranch main

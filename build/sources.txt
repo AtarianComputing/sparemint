@@ -77,3 +77,4 @@ mksh-R57.tar.xz https://github.com/AtarianComputing/sparemint/releases/download/
 libwmf-0.2.8.4.tar.gz https://downloads.sourceforge.net/project/wvware/libwmf/0.2.8.4/libwmf-0.2.8.4.tar.gz
 libassuan-2.5.5.tar.bz2 https://www.gnupg.org/ftp/gcrypt/libassuan/libassuan-2.5.5.tar.bz2
 libksba-1.6.3.tar.bz2 https://www.gnupg.org/ftp/gcrypt/libksba/libksba-1.6.3.tar.bz2
+perl-cross-mint.tar.gz https://tho-otto.m68k.eu/download/rpm/SRPMS/perl-5.26.1-1.src.rpm # only in this source rpm

@@ -33,7 +33,7 @@ paging, and most programs work without it.
 | `RLIMIT_CORE` | sudo: not set | No core dumps on MiNT |
 | Rust | git stays at 2.x: git 3 requires it. rpm stays at 4 | |
 | POSIX threads | Packages are built without; GNU pth is available | |
-| `dlopen()`, shared libraries | sudo: plugins linked in. Python and Perl modules that load compiled code can't work | |
+| `dlopen()`, shared libraries | sudo: plugins linked in. perl: all its own compiled modules are built in (`patches/perl/DynaLoader.pm`); others can't be added. The same goes for Python | |
 
 ## Different from other systems
 
