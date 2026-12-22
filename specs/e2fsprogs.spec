@@ -9,7 +9,7 @@
 Summary:        Tools to create, check and repair ext2 file systems
 Name:           %{crossmint}%{pkgname}
 Version:        1.47.4
-Release:        1
+Release:        2
 License:        GPL-2.0-only AND LGPL-2.0-only AND BSD-3-Clause AND MIT
 Group:          System/Filesystems
 
@@ -145,5 +145,8 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Larger stack for the programs (256 KB)
+
 * Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - New rpm 4 spec, FreeMiNT's e2fsprogs 1.47.4 (SpareMiNT had 1.27)

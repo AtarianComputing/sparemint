@@ -54,6 +54,7 @@ paging, and most programs work without it.
 | The toolchain has no stack protector library | sudo, lame: `--disable-hardening`. flac: `--disable-stack-smash-protection`. mksh: built without it |
 | A program's stack has a fixed size, 64 KB unless it asks for more, and going over it overwrites other memory. Linux gives 8 MB | Every program with the default gets 256 KB (`build/macros.sparemint`); lame and pkgconf need 512 KB. 1 MB or more needs a higher `TPA_INITIALMEM` in mint.cnf |
 | `readdir()` does not tell file types (`d_type`) | dash: looks at every entry |
+| bash without job control (`--enable-minimal-config`) mixes up exit statuses of subshells. Not a MiNT problem, but only we shipped it as `/bin/sh` | bash: `sh` is built with job control |
 | The time of a symbolic link can't be set | cpio: no message about it |
 | Text files get DOS line endings unless `UNIXMODE` contains `b`. The kernel sets `/brUs` for everything it starts, but programs that clear the environment lose it | openssh: set for each session. sudo: kept |
 | File types in `st_mode` have their own numbers | git: `NEEDS_MODE_TRANSLATION` and `patches/git`, or other systems can't read links in its repositories. libarchive: `patches/libarchive`, or bsdtar can't store links |

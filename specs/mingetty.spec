@@ -5,7 +5,7 @@
 Summary:        A compact getty for the console
 Name:           %{pkgname}
 Version:        0.9.4
-Release:        1
+Release:        2
 License:        GPL-2.0-or-later
 Group:          System/Base
 
@@ -71,6 +71,9 @@ gzip -9nf %{buildroot}%{_rpmint_target_prefix}/share/man/man8/mingetty.8
 %{_rpmint_target_prefix}/share/man/man8/mingetty.8.gz
 
 %changelog
+* Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Larger stack for the programs (256 KB)
+
 * Sun Dec 20 2026 AtarianComputing <AtarianComputing@users.noreply.github.com>
 - SpareMiNT 2: from Sparemint's mingetty-0.9.4-1 (Guido Flohr), built
   with GCC 13; strerror() for sys_errlist.

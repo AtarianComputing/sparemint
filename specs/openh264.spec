@@ -9,7 +9,7 @@ Name:           cross-mint-%{pkgname}
 Name:           %{pkgname}
 %endif
 Version:        2.3.0
-Release:        2
+Release:        3
 License:        BSD-2-Clause
 Group:          Development/Libraries/C and C++
 
@@ -138,6 +138,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Larger stack for the programs (256 KB)
+
 * Mon Dec 21 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Compile and link with the CPU flags (binutils refuses mixed CPUs)
 

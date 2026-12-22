@@ -5,7 +5,7 @@
 Summary:        A development library for text mode user interfaces.
 Name:           %{crossmint}%{pkgname}
 Version:        0.50
-Release:        6
+Release:        7
 License:        LGPL-2.0-or-later
 Group:          Applications/System
 
@@ -147,6 +147,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Larger stack for the programs (256 KB)
+
 * Mon Dec 21 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Link whiptail with -liconv after -lintl (libintl.a needs libiconv)
 

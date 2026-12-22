@@ -11,7 +11,7 @@ Name:           cross-mint-%{pkgname}
 Name:           %{pkgname}
 %endif
 Version:        8.24.0
-Release:        1
+Release:        2
 License:        curl
 Group:          Productivity/Networking/Web/Utilities
 
@@ -177,6 +177,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Larger stack for the programs (256 KB)
+
 * Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Update to 8.24.0, with OpenSSL 3.5
 

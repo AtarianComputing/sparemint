@@ -5,7 +5,7 @@
 Summary:        BSD-style init for MiNT, with lean rc scripts
 Name:           %{pkgname}
 Version:        1.4.1
-Release:        2
+Release:        3
 # init.c carries only "(c) S.R.Usher 1991-94"; getttyent.c and ttyent.h
 # were placed into the public domain on 10 September 1994. The rc
 # scripts, halt, reboot and this spec are SpareMiNT's (GPL-3.0).
@@ -149,6 +149,9 @@ ln -s halt %{buildroot}/sbin/shutdown
 %attr(0644,root,root) %config(noreplace) %verify(not md5 size mtime) /var/log/lastlog
 
 %changelog
+* Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Larger stack for the programs (256 KB)
+
 * Sun Dec 20 2026 AtarianComputing <AtarianComputing@users.noreply.github.com>
 - /etc/rc.shutdown stops the /etc/rc.d services on halt and reboot; then
   init sends SIGTERM twice and SIGKILL, 1 s apart (was SIGHUP first and

@@ -9,7 +9,7 @@ Name:           cross-mint-%{pkgname}
 Name:           %{pkgname}
 %endif
 Version:        0.23.3
-Release:        1
+Release:        2
 License:        MIT AND MPL-2.0 AND BSD-3-Clause
 Group:          Development/Libraries/C and C++
 
@@ -138,6 +138,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Larger stack for the programs (256 KB)
+
 * Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Update to 0.23.3 (was 0.21.2)
 

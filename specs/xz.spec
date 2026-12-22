@@ -5,7 +5,7 @@
 Summary:        A Program for Compressing Files with the Lempel–Ziv–Markov algorithm
 Name:           %{crossmint}%{pkgname}
 Version:        5.8.5
-Release:        1
+Release:        2
 License:        LGPL-2.1+ AND GPL-2.0+
 Group:          Productivity/Archiving/Compression
 
@@ -46,6 +46,10 @@ The xz command is a program for compressing files.
 
 %prep
 %setup -q -n %{pkgname}-%{version}
+# The default level needs 94 MB of memory: without a limit, xz fails on
+# most Ataris. With one it takes a smaller dictionary, and says so.
+sed -i 's|^\tmemlimit_mt_default = total_ram / 4;|&\n\tmemlimit_compress = total_ram / 2;|' src/xz/hardware.c
+grep -q 'memlimit_compress = total_ram / 2;' src/xz/hardware.c
 cp %{S:1} build-aux/config.sub
 
 %build
@@ -126,6 +130,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Use at most half of the memory for compressing: failed on most Ataris
+
 * Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Update to 5.8.5 (was 5.4.4)
 

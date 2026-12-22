@@ -11,14 +11,15 @@ yet) a new installer and online updater. As piku proposed for RPMint, the distri
 what lives on the ext2 partition; the kernel, XaAES and the installer are not
 packages here.
 
-> **SpareMiNT 2 is at an early stage.** 177 packages build from source and
+> **SpareMiNT 2 is at an early stage.** 182 packages build from source and
 > install with dependency checks in ARAnyM: a base system with bash and rpm,
 > an init that starts the services and a login, ssh and curl, everyday tools
-> (nano, rsync, sudo, git, perl, man pages, minicom), and 95 more of Thorsten
-> Otto's ported packages (GEM, image, audio and video libraries, SDL 1.2).
-> Logins and copies over ssh, sudo, git, perl and file system repair are
-> tested by running them ([findings](docs/findings.md)); most other packages
-> are only known to install. Installing them one at a time, rpm needs at most
+> (nano, rsync, sudo, git, perl, man pages, minicom), [a C and C++
+> compiler](#compiling-on-the-atari), and 95 more of Thorsten Otto's ported
+> packages (GEM, image, audio and video libraries, SDL 1.2).
+> Logins and copies over ssh, sudo, git, perl, the compiler, image and sound
+> conversion and file system repair are tested by running them
+> ([findings](docs/findings.md)); every other program has been started once. Installing them one at a time, rpm needs at most
 > about 11 MB of free RAM; the test machine had 44 MB. There is no installer
 > yet, and nothing has been tested on real hardware.
 
@@ -143,6 +144,23 @@ rpm's signature checking now relies on Sequoia, written in Rust, which has no
 MiNT target. Nothing is lost by waiting: rpm 6 still installs rpm 4 packages
 and builds rpm 4 spec files, and an rpm database can be converted with
 `rpm --rebuilddb`. A newer rpm 4 release may come first.
+
+## Compiling on the Atari
+
+`gcc`, `gcc-c++`, `binutils`, `mintlib` and `fdlibm` are the compiler and
+libraries the packages themselves are built with (GCC 13.5, built from the same
+commits as our cross toolchain), here to run on the Atari. With make, m4,
+autoconf, automake, bison, flex and pkg-config, the usual
+`./configure && make` works.
+
+- Without an option, gcc compiles for the 68020 to 68060 with FPU. `-m68000`
+  is for the ST, `-mcpu=5475` for the FireBee; the libraries for all three are
+  included, also those of the other packages (zlib, OpenSSL, gemlib, SDL ...).
+- C needs about 40 MB of free memory. C++ with iostreams needs about 75 MB,
+  large templates more.
+- A program gets 64 KB of stack unless told otherwise. Programs written for
+  Linux often need more: link with `-Wl,-stack,256k`, or change a finished
+  program with `stack -S 256k PROGRAM` (package `mintbin`).
 
 ## Package repository
 

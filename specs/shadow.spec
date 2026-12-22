@@ -5,7 +5,7 @@
 Summary:        login, su, passwd and user account tools
 Name:           %{pkgname}
 Version:        4.1.4.3
-Release:        2
+Release:        3
 License:        BSD-3-Clause
 Group:          System/Base
 
@@ -104,6 +104,9 @@ gzip -9nf %{buildroot}%{_rpmint_target_prefix}/share/man/man*/*
 %{_rpmint_target_prefix}/share/man/man*/*
 
 %changelog
+* Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Larger stack for the programs (256 KB)
+
 * Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - userdel removes the user's own group again, so the name can be reused
 

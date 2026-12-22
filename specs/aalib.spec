@@ -9,7 +9,7 @@ Name:           cross-mint-%{pkgname}
 Name:           %{pkgname}
 %endif
 Version: 	1.4.0
-Release: 	3
+Release: 	4
 Group: 		System Environment/Libraries
 License: 	LGPL-2.0-or-later
 
@@ -161,6 +161,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 %{_isysroot}%{_rpmint_target_prefix}/share/man/man3/*
 
 %changelog
+* Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Larger stack for the programs (256 KB)
+
 * Mon Dec 21 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - No X11 driver and no XFree86 requirement until X11 is packaged
 - Curses driver: getmaxx/getmaxy, since ncurses keeps WINDOW opaque

@@ -9,7 +9,7 @@ Name:           cross-mint-%{pkgname}
 Name:           %{pkgname}
 %endif
 Version:        1.18
-Release:        1
+Release:        2
 License:        LGPL-2.1-or-later AND GPL-3.0-or-later
 Group:          System/Libraries
 
@@ -126,6 +126,9 @@ mkdir -p %{buildroot}%{_isysroot}%{_rpmint_target_prefix}/share/locale
 
 
 %changelog
+* Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Larger stack for the programs (256 KB)
+
 * Sat Dec 19 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Update to 1.18, as in Thorsten Otto's libiconv-1.18-build.sh (crossmint)
 - Keep the locale directory when built before gettext (bootstrap order)

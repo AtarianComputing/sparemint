@@ -5,7 +5,7 @@
 Summary:        Higher-level library to access ELF files
 Name:           %{crossmint}%{pkgname}
 Version:        0.170
-Release:        3
+Release:        4
 License:        GPL-2.0-or-later OR LGPL-3.0-or-later
 Group:          Development/Tools/Building
 
@@ -162,6 +162,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Larger stack for the programs (256 KB)
+
 * Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Rebuild with xz, zlib
 

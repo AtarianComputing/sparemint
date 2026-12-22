@@ -9,7 +9,7 @@ Name:           cross-mint-%{pkgname}
 Name:           %{pkgname}
 %endif
 Version:        0.19.8.1
-Release:        1
+Release:        2
 License:        GPL-3.0-or-later and LGPL-2.0-or-later
 Group:          Development/Tools/Other
 
@@ -160,6 +160,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Larger stack for the programs (256 KB)
+
 * Sat Dec 19 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Build from the GNU release tarball; its configure is used as is (no autogen.sh)
 - Drop the gettext-gnulib.patch hunk for tests/Makefile.gnulib, which the

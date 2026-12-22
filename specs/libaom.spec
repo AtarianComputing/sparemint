@@ -5,7 +5,7 @@
 Summary:        AV1 codec library
 Name:           %{crossmint}%{pkgname}
 Version:        3.7.0
-Release:        1
+Release:        2
 License:        BSD-2-Clause
 Group:          Productivity/Multimedia/Other
 
@@ -143,5 +143,8 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Larger stack for the programs (256 KB)
+
 * Mon Nov 06 2023 Thorsten Otto <admin@tho-otto.de>
 - RPMint spec file

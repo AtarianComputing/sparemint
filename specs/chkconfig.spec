@@ -8,7 +8,7 @@ Name:           cross-mint-%{pkgname}
 Name:           %{pkgname}
 %endif
 Version:        1.0.7
-Release:        5
+Release:        6
 Summary:        A system tool for maintaining the /etc/rc.d hierarchy.
 License:        GPL-2.0-or-later
 Group:          System/Base
@@ -107,6 +107,9 @@ gzip -9nf %{buildroot}%{_isysroot}/usr/share/man/man8/*.8
 
 
 %changelog
+* Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Larger stack for the programs (256 KB)
+
 * Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Remove ksh's install scripts: they made it impossible to remove chkconfig
 

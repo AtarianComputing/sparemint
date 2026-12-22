@@ -5,7 +5,7 @@
 Summary:        Terminal program for serial ports and modems
 Name:           %{crossmint}%{pkgname}
 Version:        2.11.1
-Release:        1
+Release:        2
 License:        GPL-2.0-or-later
 Group:          Applications/Communications
 
@@ -121,6 +121,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Larger stack for the programs (256 KB)
+
 * Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - New spec, minicom 2.11.1 (was 2.00.0)
 

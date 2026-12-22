@@ -5,7 +5,7 @@
 Summary:        A text file browser similar to more, but better
 Name:           %{crossmint}%{pkgname}
 Version:        710
-Release:        2
+Release:        3
 License:        GPL-3.0-or-later OR BSD-2-Clause
 Group:          Productivity/Text/Utilities
 
@@ -119,6 +119,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Larger stack for the programs (256 KB)
+
 * Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Require ncurses for the terminal descriptions: without them the program
   does not start

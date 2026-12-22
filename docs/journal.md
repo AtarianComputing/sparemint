@@ -47,6 +47,17 @@ in Finnish time. Details are in the commit messages and in
   first time an upgrade from the published set (62 packages, with `rpm -F`;
   changed files in `/etc` are kept).
 
+- Late evening: **a compiler for the Atari.** gcc and g++ 13.5, binutils 2.42 and
+  mintlib as packages, from the same commits as our cross toolchain.
+  `./configure && make` works in ARAnyM.
+- 50 more packages updated, among them freetype 2.15, tiff 4.7.1, libwebp
+  1.6.0, FLAC 1.5, lame 4.1, gawk 5.4.2, findutils 4.11, make 4.4.1 and readline
+  8.3.
+- GitHub's builds use finished packages again if nothing in them changed: 38
+  seconds instead of 98 minutes for an unchanged set, with identical files.
+- A test that starts every program once (511 of them). Five crashed; all are
+  fixed or gone.
+
 **In the clean build of the afternoon:** 161 source packages, 177 packages, no
 failures.
 
@@ -80,6 +91,18 @@ failures.
   could, but failed on symbolic links, because MiNT numbers file types its own
   way. It had never been run, only built. Fixed on `next`, and part of the
   install test now.
+
+- **`/bin/sh` had a bug that stopped every larger `make`.** It was a small bash
+  without job control, and in that variant the first command in `( )` can get
+  the exit status of an earlier subshell. Only compiling on the Atari itself
+  showed it.
+- `df` crashed on every call, `pkg-config --libs` and lame crashed for want of
+  stack, ImageMagick's PNG files ended after 8 bytes, and find could not read
+  `/dev` and `/kern`. All had been on the site for days: installed, never run.
+  270 of 516 programs had the smallest stack; they get 256 KB now.
+- libwebp's new library was missing a part, freetype's settings for other
+  programs were wrong, FLAC and lcms2 asked for threads. Building everything
+  that depends on them showed it before the clean build did.
 
 - The clean build failed on libgcrypt after we dropped a mintlib patch as
   unneeded. libgcrypt was the reason for that patch, and its description said

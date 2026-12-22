@@ -5,7 +5,7 @@
 Summary       : A set of documentation tools: man, apropos and whatis
 Name          : %{crossmint}%{pkgname}
 Version       : 1.5g
-Release       : 5
+Release       : 6
 License       : GPL-2.0-or-later
 Group         : System/Base
 
@@ -177,6 +177,9 @@ rm -f %{_isysroot}/var/catman/X11/cat[123456789n]/*
 
 
 %changelog
+* Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Larger stack for the programs (256 KB)
+
 * Sun Dec 20 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Program paths in man.config: /usr/bin, not the build host's /bin (man
   could not find gunzip, so it showed no compressed page)

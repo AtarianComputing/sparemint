@@ -5,7 +5,7 @@
 Summary:        Archiver for .arj files
 Name:           %{crossmint}%{pkgname}
 Version:        3.10.22
-Release:        2
+Release:        3
 License:        GPL-2.0-or-later
 Group:          Productivity/Archiving/Compression
 
@@ -170,6 +170,9 @@ done
 
 
 %changelog
+* Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Larger stack for the programs (256 KB)
+
 * Mon Dec 21 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Ignore make clean's errors (rm -f on the resource directories)
 

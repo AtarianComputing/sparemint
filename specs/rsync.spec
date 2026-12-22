@@ -5,7 +5,7 @@
 Summary:        Fast file copying and synchronizing, locally or over a network
 Name:           %{crossmint}%{pkgname}
 Version:        3.5.2
-Release:        1
+Release:        2
 License:        GPL-3.0-or-later
 Group:          Productivity/Networking/Other
 
@@ -113,5 +113,8 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Larger stack for the programs (256 KB)
+
 * Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - New rpm 4 spec, rsync 3.5.2 (SpareMiNT had 2.5.4)

@@ -5,7 +5,7 @@
 Summary:        Pack Program
 Name:           %{crossmint}%{pkgname}
 Version:        2.10.1
-Release:        2
+Release:        3
 License:        Public Domain
 Group:          Productivity/Archiving/Compression
 
@@ -124,6 +124,9 @@ done
 
 
 %changelog
+* Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Larger stack for the programs (256 KB)
+
 * Mon Dec 21 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Drop the makefile's dependencies on the build host's /usr/include
 
