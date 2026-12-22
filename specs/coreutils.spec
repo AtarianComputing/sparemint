@@ -5,7 +5,7 @@
 Summary:        GNU Core Utilities
 Name:           %{crossmint}%{pkgname}
 Version:        9.7
-Release:        1
+Release:        2
 License:        GPL-3.0-or-later
 Group:          System/Base
 
@@ -243,6 +243,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Rebuild with openssl
+
 * Sat Dec 19 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Update to 9.7 with the patches of Thorsten Otto's coreutils-9.7-build.sh
   (crossmint downloads), including the sort fix for CVE-2025-5278

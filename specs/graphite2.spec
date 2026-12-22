@@ -5,7 +5,7 @@
 Summary       : Font rendering capabilities for complex non-Roman writing systems
 Name          : %{crossmint}%{pkgname}
 Version       : 1.3.14
-Release       : 1
+Release       : 2
 License       : GPL-2.0-or-later OR LGPL-2.1-or-later OR MPL-2.0
 Group         : Development/Libraries/C and C++
 
@@ -128,5 +128,8 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Rebuild with freetype2
+
 * Mon Nov 06 2023 Thorsten Otto <admin@tho-otto.de>
 - RPMint spec file

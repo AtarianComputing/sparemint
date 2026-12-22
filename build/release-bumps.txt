@@ -34,3 +34,5 @@ SDL_ttf            1    Tue Dec 22 2026   Rebuild with libpng, zlib
 tiff               1    Tue Dec 22 2026   Rebuild with jpeg, xz, zlib
 tnftp              1    Tue Dec 22 2026   Rebuild with openssl, zlib
 zstd               1    Tue Dec 22 2026   Rebuild with zlib
+#
+# 22 Dec 2026: rebuilt with changed libraries (tools/rebuild-bumps.py)
