@@ -200,6 +200,31 @@ It needs ARAnyM, EmuTOS, a FreeMiNT 1.19 kernel and sys-root in
 `$WORK/aranym`, and a FreeMiNT source tree with a built `ext2.xfs` in
 `$WORK/src/freemint`.
 
+## Before pushing
+
+A long-used local build folder hides problems that GitHub's fresh build
+runs into: libraries in the sys-root from earlier builds make a package find
+a dependency that the build order doesn't provide yet. So before pushing a
+change to specs, patches or build scripts:
+
+```
+WORK=~/atari-work tools/check-order.py           # seconds: build order vs dependencies
+WORK=~/atari-work build/spm-cleanbuild.sh        # hours: everything from scratch
+```
+
+- `tools/check-order.py` compares each spec's cross `BuildRequires` with what
+  the packages before it provide (from the build logs).
+- `build/spm-cleanbuild.sh` builds the whole set the way GitHub does, in a
+  fresh `$WORK/clean/work` with an untouched toolchain, and writes
+  `$WORK/clean/summary.txt`: failed packages, the order check, and
+  `tools/cmp-configure.py`'s list of configure results that differ from the
+  local build. A difference there usually means a dependency that is built
+  too late or isn't declared; many are just the local build being older.
+- When a package's behaviour changes, also run the install test
+  (`test/spm-machine.sh`) with the clean build's packages.
+- New download URLs: `SPM_FETCH_ONLY=1` with an empty `SOURCES` folder checks
+  that every archive can be fetched.
+
 ## Credits
 
 - **Stephen Usher**, for MiNTOS and the init, shutdown and reboot that MiNT

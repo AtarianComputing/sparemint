@@ -76,7 +76,9 @@ jobs:
           restore-keys: sources-
       - name: Build the base set
         run: |
-          build/spm-buildall.sh | tee buildall.log
+          # the runner starts steps with SIGPIPE ignored, which changes how
+          # pipelines in configure scripts behave: restore the default
+          env --default-signal=PIPE build/spm-buildall.sh | tee buildall.log
           grep -q '^=== FAILED:$' buildall.log
       - name: Assemble the repository
         run: build/spm-repo.sh site
