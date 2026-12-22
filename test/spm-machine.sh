@@ -87,7 +87,9 @@ mcopy -s -i "$A/boot.img" "$A/boot/mint" ::/
 
 # D: ext2 root partition (features old ext2.xfs understands)
 rm -f "$A/rootfs.img"
-mke2fs -q -t ext2 -b 1024 -I 128 -O ^dir_index,^resize_inode,^ext_attr,^large_file \
+# unshare -r: the files belong to root there, as when rpm installs them (a
+# setuid ping that belonged to user 1000 could not open its socket)
+unshare -r mke2fs -q -t ext2 -b 1024 -I 128 -O ^dir_index,^resize_inode,^ext_attr,^large_file \
 	-L spmroot -d "$A/root" "$A/rootfs.img" "${SPM_SIZE_KB:-2097152}"
 
 sed -e "s|^EmuTOS = .*|EmuTOS = $A/emutos/emutos-aranym.img|" \

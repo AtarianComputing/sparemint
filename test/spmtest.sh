@@ -257,6 +257,8 @@ top -b -n 2 -d 3 -p $P | tail -1 | awk '{exit !($9 > 60)}' && echo "top OK"
 kill $P; wait $P 2>/dev/null
 timeout 5 watch -g -n 1 date < /dev/console > /dev/null 2>&1 && echo "watch OK"
 ping -c 1 127.0.0.1 | grep -q '1 packets received\|1 received' && echo "ping OK"
+grep -q '^tester:' /etc/passwd || useradd -m tester
+su tester -c 'ping -c 1 127.0.0.1' | grep -q '1 packets received\|1 received' && echo "ping as a user OK"
 cd /root/rpms; rm -rf /tmp/to
 echo "== timezone"
 [ "$(TZ=Europe/Helsinki date -d @1782993600 '+%H:%M %Z')" = "15:00 EEST" ] && echo "timezone summer OK"
