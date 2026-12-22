@@ -4,8 +4,8 @@
 
 Summary:        A Library for Working with GIF Images
 Name:           %{crossmint}%{pkgname}
-Version:        5.1.4
-Release:        2
+Version:        5.2.2
+Release:        1
 License:        MIT
 Group:          Development/Libraries/C and C++
 
@@ -16,11 +16,8 @@ Prefix:         %{_rpmint_target_prefix}
 Docdir:         %{_isysroot}%{_rpmint_target_prefix}/share/doc
 BuildRoot:      %{_tmppath}/%{name}-root
 
-Source0: http://downloads.sf.net/giflib/%{pkgname}-%{version}.tar.bz2
+Source0: https://downloads.sourceforge.net/giflib/giflib-%{version}.tar.gz
 Source1: patches/automake/mintelf-config.sub
-Patch0:  patches/giflib/giflib-visibility.patch
-Patch1:  patches/giflib/giflib-automake-1_13.patch
-Patch2:  patches/giflib/giflib-CVE-2016-3977.patch
 
 %rpmint_essential
 BuildRequires:  autoconf
@@ -42,19 +39,7 @@ have expired, giflib can again be used instead of libungif.
 %prep
 [ "%{buildroot}" == "/" -o "%{buildroot}" == "" ] && exit 1
 %setup -q -n %{pkgname}-%{version}
-%patch0 -p1
-%patch1 -p1
-%patch2 -p1
 
-rm -f aclocal.m4 ltmain.sh m4/*.m4
-libtoolize --force --automake
-aclocal -I m4
-autoconf
-autoheader
-automake --force --copy --add-missing
-rm -rf autom4te.cache config.h.in.orig
-
-cp %{S:1} config.sub
 
 %build
 
@@ -62,24 +47,26 @@ cp %{S:1} config.sub
 
 [ "%{buildroot}" != "/" ] && rm -rf %{buildroot}
 
-CONFIGURE_FLAGS="--host=${TARGET} --prefix=%{_rpmint_target_prefix} ${CONFIGURE_FLAGS_AMIGAOS}
-	--sysconfdir=/etc
-	--disable-nls
-	--disable-shared
-"
 
 for CPU in ${ALL_CPUS}; do
 	eval CPU_CFLAGS=\${CPU_CFLAGS_$CPU}
 	eval multilibdir=\${CPU_LIBDIR_$CPU}
 	eval multilibexecdir=\${CPU_LIBEXECDIR_$CPU}
 
-	CFLAGS="$CPU_CFLAGS $COMMON_CFLAGS" \
-	LDFLAGS="$CPU_CFLAGS $COMMON_CFLAGS ${STACKSIZE} -s" \
-	"./configure" ${CONFIGURE_FLAGS} \
-	--libdir='${exec_prefix}/lib'$multilibdir
-
-	make %{?_smp_mflags}
-	make DESTDIR=%{buildroot}%{_rpmint_sysroot} install
+	# only a Makefile since 5.2, and it wants a shared library, too
+	P="gif2rgb gifbuild giffix giftext giftool gifclrmp"
+	make %{?_smp_mflags} CC=${TARGET}-gcc AR=${TARGET}-ar \
+		CFLAGS="-std=gnu99 $CPU_CFLAGS $COMMON_CFLAGS" \
+		LDFLAGS="$CPU_CFLAGS $COMMON_CFLAGS ${STACKSIZE} -s" \
+		libgif.a libutil.a $P
+	D=%{buildroot}%{_rpmint_sysroot}%{_rpmint_target_prefix}
+	mkdir -p $D/bin $D/include $D/lib$multilibdir $D/share/man/man1
+	install -m 755 $P $D/bin
+	install -m 644 gif_lib.h $D/include
+	install -m 644 libgif.a $D/lib$multilibdir
+	for p in $P; do
+		xsltproc --nonet -o $D/share/man/man1/ http://docbook.sourceforge.net/release/xsl/current/manpages/docbook.xsl doc/$p.xml
+	done
 
 	# remove obsolete pkg config files for multilibs
 	%rpmint_remove_pkg_configs
@@ -123,7 +110,7 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 %files
 %defattr(-,root,root)
 %license COPYING
-%doc README NEWS BUGS AUTHORS ChangeLog
+%doc README NEWS ChangeLog
 %doc doc/*
 %{_isysroot}%{_rpmint_target_prefix}/bin/*
 %{_isysroot}%{_rpmint_target_prefix}/include/*
@@ -133,6 +120,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Update to 5.2.2 (was 5.1.4)
+
 * Mon Dec 21 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Build without xmlto (no manuals)
 

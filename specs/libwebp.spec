@@ -75,6 +75,11 @@ for CPU in ${ALL_CPUS}; do
 
 	make V=1 %{?_smp_mflags}
 	make DESTDIR=%{buildroot}%{_rpmint_sysroot} install
+	# programs only ask for -lwebp: put the SharpYuv part into it
+	for l in %{buildroot}%{_rpmint_sysroot}%{_rpmint_target_prefix}/lib$multilibdir/libwebp.a; do
+		rm -rf sy && mkdir sy && (cd sy && ${ar} x ${l%/*}/libsharpyuv.a && ${ar} r $l *.o && ${ranlib} $l)
+		rm -rf sy
+	done
 
 	# remove obsolete pkg config files for multilibs
 	%rpmint_remove_pkg_configs

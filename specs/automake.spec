@@ -4,8 +4,8 @@
 
 Summary:        A Program for Automatically Generating GNU-Style Makefile.in Files
 Name:           %{crossmint}%{pkgname}
-Version:        1.16
-Release:        2
+Version:        1.18.1
+Release:        1
 License:        GPL-2.0-or-later
 Group:          Development/Tools/Building
 
@@ -16,14 +16,12 @@ Prefix:         %{_rpmint_target_prefix}
 Docdir:         %{_isysroot}%{_rpmint_target_prefix}/share/doc/packages
 BuildRoot:      %{_tmppath}/%{name}-root
 
-Source0: https://ftp.gnu.org/gnu/automake/%{pkgname}-%{version}.tar.xz
+Source0: https://ftp.gnu.org/gnu/automake/automake-%{version}.tar.xz
 Source1: patches/automake/mintelf-config.sub
 
-Patch0: patches/automake/automake-1.16-0001-source.patch
 Patch1: patches/automake/automake-1.16-0002-crossconfig.patch
 Patch2: patches/automake/automake-1.16-0003-subdir-objects.patch
 Patch3: patches/automake/automake-1.16-0004-fix-primary-prefix-invalid-couples-test.patch
-Patch4: patches/automake/automake-1.16-0006-correct-parameter-parsing-in-test-driver-script.patch
 
 BuildRequires:  m4 >= 1.4.6
 Requires:       %{crossmint}autoconf >= 2.69
@@ -46,11 +44,9 @@ definitions (with rules occasionally thrown in).  The generated
 %setup -q -n %{pkgname}-%{version}
 # SpareMiNT: the bundled config.sub does not know m68k-atari-mintelf
 find . -name config.sub -exec cp %{S:1} {} \;
-%patch0 -p1
 %patch1 -p1
 %patch2 -p1
 %patch3 -p1
-%patch4 -p1
 
 sed -e 's@-unknown-@-${VENDOR}-@g' lib/config.guess > lib/config.guess.new && mv lib/config.guess.new lib/config.guess
 touch -r configure Makefile.am Makefile.in t/testsuite-part.am
@@ -122,14 +118,17 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 %doc AUTHORS ChangeLog NEWS README THANKS doc/amhello-1.0.tar.gz
 %{_isysroot}%{_rpmint_target_prefix}/bin/*
 %{_isysroot}%{_rpmint_target_prefix}/share/aclocal/*
-%{_isysroot}%{_rpmint_target_prefix}/share/aclocal-%{version}/*
-%{_isysroot}%{_rpmint_target_prefix}/share/automake-%{version}/*
+%{_isysroot}%{_rpmint_target_prefix}/share/aclocal-1.18/*
+%{_isysroot}%{_rpmint_target_prefix}/share/automake-1.18/*
 %{_isysroot}%{_rpmint_target_prefix}/share/info/*
 %{_isysroot}%{_rpmint_target_prefix}/share/man/*/*
 
 
 
 %changelog
+* Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Update to 1.18.1 (was 1.16)
+
 * Mon Dec 21 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Use the mintelf config.sub (the bundled one rejects m68k-atari-mintelf)
 

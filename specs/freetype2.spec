@@ -84,7 +84,7 @@ necessary to develop applications that use freetype.
 %setup -q -b 1 -a 2 -n freetype-%{version}
 %patch0 -p1
 # static library: programs need these, too
-sed -i 's,^exec_prefix=.*,exec_prefix=${prefix},; s,^Libs: .*,\& -lpng -lbz2 -lz -lm,; s,^Libs.private:.*,Libs.private:,; s,^Requires.private:.*,Requires.private:,' builds/unix/freetype2.in
+sed -i 's,^exec_prefix=.*,exec_prefix=${prefix},; s,^Libs: .*,& -lpng -lbz2 -lz -lm,; s,^Libs.private:.*,Libs.private:,; s,^Requires.private:.*,Requires.private:,' builds/unix/freetype2.in
 
 cp "%{S:3}" builds/unix/config.sub
 

@@ -4,8 +4,8 @@
 
 Summary:        A GNU Tool for Automatically Configuring Source Code
 Name:           %{crossmint}%{pkgname}
-Version:        2.69
-Release:        2
+Version:        2.73
+Release:        1
 License:        GPL-3.0-or-later
 Group:          Development/Tools/Building
 
@@ -16,17 +16,8 @@ Prefix:         %{_rpmint_target_prefix}
 Docdir:         %{_isysroot}%{_rpmint_target_prefix}/share/doc/packages
 BuildRoot:      %{_tmppath}/%{name}-root
 
-Source0: http://ftp.gnu.org/gnu/autoconf/%{pkgname}-%{version}.tar.xz
+Source0: https://ftp.gnu.org/gnu/autoconf/autoconf-%{version}.tar.xz
 Source1: patches/automake/mintelf-config.sub
-Patch0:  patches/autoconf/autoconf-2.69-0001-install-version.patch
-Patch1:  patches/autoconf/autoconf-2.69-0002-atomic-replace.patch
-Patch2:  patches/autoconf/autoconf-2.69-0003-ltdl.patch
-Patch3:  patches/autoconf/autoconf-2.69-0004-cache.patch
-Patch4:  patches/autoconf/autoconf-2.69-0006-man.patch
-Patch5:  patches/autoconf/autoconf-2.69-0007-define.patch
-Patch6:  patches/autoconf/autoconf-2.69-0008-crossconfig.patch
-Patch7:  patches/autoconf/autoconf-2.69-0009-perl-5.17-fixes.patch
-Patch8:  patches/autoconf/autoconf-texinfo.patch
 
 BuildRequires:  m4 >= 1.4.6
 Requires:       %{crossmint}info
@@ -58,15 +49,6 @@ only required for the generation of the scripts, not their use.
 %setup -q -n %{pkgname}-%{version}
 # SpareMiNT: the bundled config.sub does not know m68k-atari-mintelf
 find . -name config.sub -exec cp %{S:1} {} \;
-%patch0 -p1
-%patch1 -p1
-%patch2 -p1
-%patch3 -p1
-%patch4 -p1
-%patch5 -p1
-%patch6 -p1
-%patch7 -p1
-%patch8 -p1
 
 %build
 
@@ -140,6 +122,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Update to 2.73 (was 2.69)
+
 * Mon Dec 21 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Use the mintelf config.sub (the bundled one rejects m68k-atari-mintelf)
 

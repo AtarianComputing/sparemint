@@ -69,6 +69,7 @@ cp %{S:1} config.sub
 
 CONFIGURE_FLAGS="--host=${TARGET} --prefix=%{_rpmint_target_prefix} ${CONFIGURE_FLAGS_AMIGAOS}
 	--disable-stack-smash-protection
+	--disable-multithreading
 	--docdir=%{_rpmint_target_prefix}/share/doc/packages/%{pkgname}
 	--with-ogg=yes
 	--disable-shared

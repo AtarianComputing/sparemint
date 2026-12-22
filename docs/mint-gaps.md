@@ -20,6 +20,7 @@ paging, and most programs work without it.
 | `getgrnam()`, `getgrent()`: a group without members gets one member with an empty name (`pwdgrp/grp.c`: the line's end counts as a name) | Programs think the group is in use | shadow: userdel kept the user's group, so the name could not be used again (`shadow-4.1.4.3-mint-emptygroup.patch`) | not reported yet |
 | Kernel `_mint_bzero()`: asked to clear 1 or 2 bytes at an address that isn't a multiple of 4, it can clear everything up to the end of the memory (`size -= cruft` goes below zero) | "Bus Error" when a program reads one or two bytes from `/dev/zero`, or from the end of a file whose last block was left out (a hole). `mke2fs -d` leaves out blocks of zeros, so disk images made with it have such files; rpm then crashed on a package | Packages: none needed. Test machine: those files are copied in again (`test/spm-machine.sh`) | not reported yet |
 | Kernel, `bios_getdev()` in `biosfs.c`: `open()` on the folder `/dev` itself follows a null pointer | The program dies with "Bus Error": `df /dev`, `find /dev` | findutils: reads folders with `opendir()`. coreutils: df uses `stat()` only (`patches/coreutils/coreutils-mint-df.patch`) | not reported yet |
+| `read()` from `/dev/null` with `O_NONBLOCK` gives -1/`EWOULDBLOCK` instead of 0 (end of file) | `xz -dc < /dev/null` waits forever | None: rare | |
 | `ftruncate()` can't make a file longer on ext2 (`EACCES`) | `cp` of a file with a hole at its end: "failed to extend" | None yet: `cp --sparse=never` | |
 | `setsid()` fails when `/dev/tty` can't be opened | sshd logs "setsid: Bad file descriptor" | None needed, logins work | not reported yet |
 
@@ -29,11 +30,11 @@ paging, and most programs work without it.
 | --- | --- | --- |
 | `mmap()`, `munmap()`, `mprotect()` | openssh: check left out. sudo: `calloc()` instead, and no read-only memory (`patches/sudo`) | Needs loading on demand in the kernel. FreeMiNT reserves the call numbers 0x17e and 0x17f. 41 packages check for mmap and build without it. |
 | `openat()`, `fstatat()`, `readlinkat()`, `unlinkat()` | rsync: two places that assumed them (`patches/rsync/rsync-no-openat.patch`). Its protection against swapped links is weaker without them. psmisc: killall opens files by their full path (`patches/psmisc`) | |
-| `SA_SIGINFO` (who sent a signal), `SA_RESTART` | sudo: ordinary signal handler, "no information available" (`patches/sudo`). diffutils: does without `SA_RESTART` | Ctrl-C and stop signals work; `sudo reboot` still to be tested |
+| `SA_SIGINFO` (who sent a signal), `SA_RESTART`, `SA_ONSTACK` | sudo: ordinary signal handler, "no information available" (`patches/sudo`). diffutils, findutils, libedit: do without the others | Ctrl-C and stop signals work; `sudo reboot` still to be tested |
 | Sending open files over a socket (`SCM_RIGHTS`) | openssh: `-DDISABLE_FD_PASSING`, else `ssh -t` closes at once | |
 | `_SC_NPROCESSORS_CONF`, `_SC_NPROCESSORS_ONLN` | libgcrypt: `--disable-jent-support` | freemint/mintlib#99, closed: the answer would always be 1 |
 | `langinfo.h`, `__progname` | psmisc: pstree assumes ASCII and takes its name from `argv[0]` (`patches/psmisc`). tree, dosfstools, gawk: assume ASCII | |
-| `posix_fadvise()` is declared, but missing | rhash: call left out | |
+| `posix_fadvise()`, `getservbyport_r()` are declared, but missing | rhash: call left out. c-ares: told so | |
 | `utimensat()`, `fstatfs()`, `blksize_t` | flac: `utime()` instead. gdbm: `long` | |
 | `/etc/mtab` | coreutils and findutils make the list of drives themselves, from Thorsten Otto's code | `df` crashed until coreutils 9.7-3, because a part of that list was empty |
 | `open()` on `/kern` and `/pipe` (`EACCES`; `opendir()` works) | findutils, coreutils: see `/dev` above | |

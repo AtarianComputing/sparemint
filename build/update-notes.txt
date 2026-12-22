@@ -2,28 +2,38 @@
 #   NAME [PROJECT] [| NOTE]
 # PROJECT: its name on release-monitoring.org; "-" if it has none there, or
 # only one that is something else. NOTE: why it stays at our version.
+automake | 1.20 is on release-monitoring.org, 1.18.1 is what ftp.gnu.org has a stable release of
 bash | which version to ship is a question for the community
 ca-certificates -
 chkconfig -
+coreutils | 9.7 has SUSE's large i18n patch, which does not fit newer versions
 e2fsprogs | FreeMiNT's own branch (1.47.4)
+elfutils | needs new patches for building without threads and shared libraries
 fdlibm -
 filesystem -
 freetype | the old FreeType 1, for programs that need it; see freetype2
 freetype2 freetype
 gemlib -
+gettext | works; the library is part of almost every program
+giflib | 6.x changes the interface; 5.2 is the last with the old one
 git | 3.x needs Rust
 glib | the old 1.2, for programs that need it
+groff | works; 14 patches to look at
 ImageMagick | 5.x and 7.x differ too much for a simple update
 info texinfo
 ldg -
 lha -
 libbeecrypt beecrypt
+libiconv | works; Thorsten Otto's extra names for encodings have to be redone
+libuv | 475 changed lines for MiNT have to be redone
 libwmf -
+libxmp | has a sample format of its own for the Atari (XMP_FORMAT_BYTESWAP)
 lua53 lua | 5.3 is wanted by name
 mingetty -
 mintlib -
 mintos -
 openssl | 3.5 is the long-term version, supported until April 2030
+pixman | newer versions need meson
 rpm | stays at version 4 (README)
 SDL | from version 2 on it is another library
 SDL_gfx -

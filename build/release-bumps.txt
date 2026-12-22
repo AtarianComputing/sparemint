@@ -7,7 +7,6 @@
 #
 # 21 Dec 2026: %{ext_info} was undefined, so the install-info calls in %post
 # and %preun named "foo.info%{ext_info}" and never registered the info pages.
-autoconf-archive   1    Mon Dec 21 2026   Rebuild: register the info pages (install-info)
 flex               1    Mon Dec 21 2026   Rebuild: register the info pages (install-info)
 gmp                1    Mon Dec 21 2026   Rebuild: register the info pages (install-info)
 #
@@ -23,6 +22,5 @@ opkg               1    Tue Dec 22 2026   Rebuild with curl, libidn2, libpsl, li
 povray             1    Tue Dec 22 2026   Rebuild with jpeg, libpng, zlib
 SDL_image          1    Tue Dec 22 2026   Rebuild with jpeg, libpng, xz, zlib
 SDL_ttf            1    Tue Dec 22 2026   Rebuild with libpng, zlib
-tiff               1    Tue Dec 22 2026   Rebuild with jpeg, xz, zlib
 #
 # 22 Dec 2026: rebuilt with changed libraries (tools/rebuild-bumps.py)

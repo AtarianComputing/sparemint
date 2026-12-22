@@ -1,0 +1,20 @@
+ImageMagick-png.patch (for libpng 1.6) set the image header after it had been
+written: every PNG file ended after its 8 byte signature.
+
+--- a/coders/png.c
++++ b/coders/png.c
+@@ -5281,11 +5281,11 @@
+     if (adjoin)
+       png_set_sig_bytes(ping,8);
+ 
+-    png_write_info(ping,ping_info);
+-    png_set_packing(ping);
+-
+     interlace_method=image_info->interlace != NoInterlace;
+     png_set_IHDR(ping, ping_info, width, height, bit_depth, color_type, interlace_method, compression_method, filter_method);
++
++    png_write_info(ping,ping_info);
++    png_set_packing(ping);
+ 
+     /*
+       Allocate memory.

@@ -56,6 +56,7 @@ COMMON_CFLAGS+=" -fno-strict-aliasing"
 [ "%{buildroot}" != "/" ] && rm -rf %{buildroot}
 
 CONFIGURE_FLAGS="--host=${TARGET} --prefix=%{_rpmint_target_prefix} ${CONFIGURE_FLAGS_AMIGAOS}
+	--without-threads
 	--enable-static
 	--disable-shared
 	--without-pic

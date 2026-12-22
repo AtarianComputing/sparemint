@@ -5,7 +5,7 @@
 Summary       : An X application for displaying and manipulating images
 Name          : %{crossmint}%{pkgname}
 Version       : 5.3.6
-Release       : 3
+Release       : 4
 License       : ImageMagick
 Group         : Applications/Multimedia
 
@@ -41,6 +41,7 @@ Patch3: ImageMagick-perl-link.patch
 Patch4: ImageMagick-DESTDIR.patch
 Patch5: ImageMagick-config.patch
 Patch6: ImageMagick-png.patch
+Patch7: patches/ImageMagick/ImageMagick-png-header.patch
 
 %rpmint_build_arch
 
@@ -86,6 +87,7 @@ however.
 %patch4 -p1
 %patch5 -p1
 %patch6 -p1
+%patch7 -p1
 
 rm -f aclocal.m4 ltmain.sh ltconfig
 libtoolize --force --automake
@@ -188,6 +190,8 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 #%%{_isysroot}%%{_rpmint_target_prefix}/lib/perl*/site_perl/*/*/Image
 %{_isysroot}%{_rpmint_target_prefix}/X11R6/share/man/*/*
 %{_isysroot}%{_rpmint_target_prefix}/X11R6/share/%{pkgname}/*
+# the programs read delegates.mgk and fonts.mgk from here
+%{_isysroot}%{_rpmint_target_prefix}/X11R6/lib/ImageMagick
 
 
 %files devel
@@ -195,12 +199,14 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 %{_isysroot}%{_rpmint_target_prefix}/X11R6/include/magick
 %{_isysroot}%{_rpmint_target_prefix}/X11R6/include/Magick++.h
 %{_isysroot}%{_rpmint_target_prefix}/X11R6/include/Magick++/*
-%{_isysroot}%{_rpmint_target_prefix}/X11R6/lib/ImageMagick
 %{_isysroot}%{_rpmint_target_prefix}/X11R6/lib/*.a
 %{_isysroot}%{_rpmint_target_prefix}/X11R6/lib/*/*.a
 
 
 %changelog
+* Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Write PNG files again; delegates.mgk and fonts.mgk where the programs look for them
+
 * Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Rebuild with jpeg, libpng, libxml2, xz, zlib
 
