@@ -1,0 +1,34 @@
+# For tools/check-updates.py. One package per line:
+#   NAME [PROJECT] [| NOTE]
+# PROJECT: its name on release-monitoring.org; "-" if it has none there, or
+# only one that is something else. NOTE: why it stays at our version.
+bash | which version to ship is a question for the community
+ca-certificates -
+chkconfig -
+e2fsprogs | FreeMiNT's own branch (1.47.4)
+fdlibm -
+filesystem -
+freetype | the old FreeType 1, for programs that need it; see freetype2
+freetype2 freetype
+gemlib -
+git | 3.x needs Rust
+glib | the old 1.2, for programs that need it
+ImageMagick | 5.x and 7.x differ too much for a simple update
+info texinfo
+ldg -
+lha -
+libbeecrypt beecrypt
+libwmf -
+lua53 lua | 5.3 is wanted by name
+mingetty -
+mintlib -
+mintos -
+openssl | 3.5 is the long-term version, supported until April 2030
+rpm | stays at version 4 (README)
+SDL | from version 2 on it is another library
+SDL_gfx -
+setup -
+slang | version 1 for old programs; 2.x is another library
+smpeg -
+sqlite3 sqlite
+windom -
