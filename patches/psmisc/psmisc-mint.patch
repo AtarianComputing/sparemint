@@ -1,0 +1,202 @@
+MiNT: processes are in /kern, there is no openat(), and the program file is in
+"fname" instead of the link "exe".
+
+diff -ru a/src/comm.h b/src/comm.h
+--- a/src/comm.h	2024-01-13 09:17:11.038237036 +0200
++++ b/src/comm.h	2026-12-22 11:55:51.836942206 +0200
+@@ -37,6 +37,10 @@
+  * Older kernels had only 16 characters, which means we may have to check this
+  * too
+  */
++#ifdef __MINT__
++#define OLD_COMM_LEN 33 /* PNAMSIZ + 1 */
++#else
+ #define OLD_COMM_LEN 16
++#endif
+ 
+ #endif
+diff -ru a/src/killall.c b/src/killall.c
+--- a/src/killall.c	2024-01-13 09:14:59.514297473 +0200
++++ b/src/killall.c	2026-12-22 11:55:51.836942206 +0200
+@@ -38,7 +38,9 @@
+ #include <errno.h>
+ #include <sys/types.h>
+ #include <sys/stat.h>
++#ifndef __MINT__
+ #include <sys/syscall.h>
++#endif
+ #include <fcntl.h>
+ #include <getopt.h>
+ #include <pwd.h>
+@@ -59,7 +61,45 @@
+ #include "comm.h"
+ #include "signals.h"
+ 
++#ifdef __MINT__
++#define PROC_BASE "/kern"
++
++/* No openat(): what is called pidfd here is the process ID itself, and the
++ * files are opened by their full path. */
++static int
++open_pid_file(int pid, const char *name)
++{
++    char path[64];
++
++    snprintf(path, sizeof path, PROC_BASE "/%d/%s", pid, name);
++    return open(path, O_RDONLY);
++}
++#define openat(pid, name, flags, mode) open_pid_file(pid, name)
++
++/* No "exe" link: "fname" holds the name of the program file. */
++static int
++stat_program(int pid, struct stat *st)
++{
++    char name[1024];
++    ssize_t len;
++    int fd = open_pid_file(pid, "fname");
++
++    if (fd < 0)
++        return -1;
++    len = read(fd, name, sizeof name - 1);
++    close(fd);
++    while (len > 0 && (name[len - 1] == '\n' || name[len - 1] == '\0'))
++        len--;
++    if (len <= 0)
++        return -1;
++    name[len] = '\0';
++    return stat(name, st);
++}
++#define CLOSE_PIDFD(fd) ((void)0)
++#else
+ #define PROC_BASE "/proc"
++#define CLOSE_PIDFD(fd) close(fd)
++#endif
+ #define MAX_NAMES (int)(sizeof(unsigned long)*8)
+ 
+ #define TSECOND "s"
+@@ -669,9 +709,14 @@
+ 
+         /* Open PID directory */
+         if (pidfd > 0)
+-            close(pidfd);
++            CLOSE_PIDFD(pidfd);
+         snprintf (pidpath, sizeof pidpath, PROC_BASE "/%d", pid_table[i]);
++#ifdef __MINT__
++        pidfd = pid_table[i];
++        if (access(pidpath, F_OK) < 0)
++#else
+         if ( (pidfd = open(pidpath, O_RDONLY|O_DIRECTORY)) < 0)
++#endif
+             continue;
+         /* match by UID */
+         if (pwent && match_process_uid(pidfd, pwent->pw_uid)==0)
+@@ -720,6 +765,12 @@
+ 
+                 } else {
+                     int ok = 1; 
++#ifdef __MINT__
++                    if (stat_program(pidfd, &st) < 0 ||
++                        name_info[j].st.st_dev != st.st_dev ||
++                        name_info[j].st.st_ino != st.st_ino)
++                        ok = 0;
++#else
+                     if (fstatat(pidfd, "exe", &st, 0) < 0)
+                         ok = 0;
+                     else if (name_info[j].st.st_dev != st.st_dev ||
+@@ -737,6 +788,7 @@
+                             ok = 0;
+                         free(linkbuf);
+                     }
++#endif
+                     if (!ok)
+                         continue;
+                 }
+@@ -789,7 +841,7 @@
+         free_regexp_list(reglist, name_count);
+     free(pgids);
+     if (pidfd > 0)
+-        close(pidfd);
++        CLOSE_PIDFD(pidfd);
+     if (!quiet)
+         for (i = 0; i < name_count; i++)
+             if (!(found & (1UL << i)))
+diff -ru a/src/pstree.c b/src/pstree.c
+--- a/src/pstree.c	2024-01-13 09:17:48.507359537 +0200
++++ b/src/pstree.c	2026-12-22 11:55:51.846942206 +0200
+@@ -37,7 +37,11 @@
+ #include <curses.h>
+ #include <term.h>
+ #include <termios.h>
++#ifndef __MINT__
+ #include <langinfo.h>
++#else
++#define nl_langinfo(item) "ASCII" /* mintlib has no langinfo.h */
++#endif
+ #include <assert.h>
+ #include <sys/types.h>
+ #include <sys/stat.h>
+@@ -62,9 +66,19 @@
+ typedef void* security_context_t; /* DUMMY to remove most ifdefs */
+ #endif /* !WITH_SELINUX && !WITH_APPARMOR  */
+ 
++#ifdef __MINT__
++static const char *__progname;
++#else
+ extern const char *__progname;
++#endif
+ 
++#ifdef __MINT__
++#define PROC_BASE    "/kern"
++#define ROOT_NAME    "MiNT" /* the kernel has no entry in /kern */
++#else
++#define ROOT_NAME    "?"
+ #define PROC_BASE    "/proc"
++#endif
+ 
+ #if defined(__FreeBSD_kernel__) || defined(__FreeBSD__)
+ #define DEFAULT_ROOT_PID 0
+@@ -207,11 +221,15 @@
+  */
+ static pid_t find_root_pid(void)
+ {
++#ifdef __MINT__
++    return 0; /* the kernel; init, if used, is one of its children */
++#else
+     struct stat s;
+ 
+     if (stat(PROC_BASE "/0", &s) == 0)
+         return 0;
+     return DEFAULT_ROOT_PID;
++#endif
+ }
+ 
+ const char *get_ns_name(enum ns_type id) {
+@@ -763,7 +781,7 @@
+     if (isthread)
+       this->flags |= PFLAG_THREAD;
+     if (!(parent = find_proc(ppid))) {
+-        parent = new_proc("?", ppid, 0);
++        parent = new_proc(ppid == 0 ? ROOT_NAME : "?", ppid, 0);
+     }
+     if (pid != 0) {
+       add_child(parent, this);
+@@ -1268,7 +1286,7 @@
+     PROC *root, *walk;
+ 
+     if (!(root = find_proc(root_pid))) {
+-        root = new_proc("?", root_pid, 0);
++        root = new_proc(ROOT_NAME, root_pid, 0);
+     }
+     for (walk = list; walk; walk = walk->next) {
+         if (walk->pid == 1 || walk->pid == 0)
+@@ -1390,6 +1408,10 @@
+     textdomain(PACKAGE);
+ #endif
+ 
++#ifdef __MINT__
++    __progname = strrchr(argv[0], '/');
++    __progname = __progname ? __progname + 1 : argv[0];
++#endif
+     if (!strcmp(__progname, "pstree.x11"))
+         wait_end = 1;
+ 

@@ -322,10 +322,10 @@ rpm-build ships rpm's Python dependency scripts; it no longer requires
 package, plus three translations his build lost to `find-lang.sh`. perl and
 timezone still come from Thorsten.
 
-## nano, rsync, sudo, e2fsprogs
+## nano, rsync, sudo, e2fsprogs, psmisc
 
 New specs for current versions; the old SpareMiNT specs were from about 2001.
-All four were run in ARAnyM (`test/spmtest.sh`), which found what the build
+All were run in ARAnyM (`test/spmtest.sh`), which found what the build
 could not:
 
 - **rsync 3.5.2** built without a complaint, then failed on its first copy:
@@ -342,6 +342,10 @@ could not:
 - **e2fsprogs 1.47.4** is FreeMiNT's branch, maintained by Miro Kropacek,
   with disk access through libIO. Tested on an image file: create, write and
   read back, damage, repair. It refuses a partition that is in use.
+- **psmisc 23.7**: only pstree and killall; MiNT does not say which files a
+  program has open (fuser). `/kern/PID/stat` has Linux's format, so the port is
+  mostly the path. pstree starts at process 0, the kernel. pidof is not part of
+  psmisc any more.
 - **nano 9.4** only starts in the test; editing needs a person.
 
 A quick way to test a few packages: unpack them straight into the test

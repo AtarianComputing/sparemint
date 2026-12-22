@@ -83,6 +83,18 @@ SECONDS=0
 scp -q $SO /bin/bash root@127.0.0.1:/tmp/bash.copy && [ "$(md5sum < /bin/bash)" = "$(md5sum < /tmp/bash.copy)" ] && echo "scp OK (${SECONDS}s, $(wc -c < /bin/bash) bytes)"
 printf 'cd /tmp\nput /etc/ssl/cert.pem cert.copy\nls -l cert.copy\n' | sftp -q $SO -b - root@127.0.0.1 && [ "$(md5sum < /etc/ssl/cert.pem)" = "$(md5sum < /tmp/cert.copy)" ] && echo "sftp OK"
 echo "-- sshd.log"; cat /tmp/sshd.log
+echo "== psmisc"
+cp /bin/sleep /tmp/spm-a-rather-long-name
+sleep 600 & sleep 601 & /tmp/spm-a-rather-long-name 602 &
+sleep 1
+pstree -p | head -12
+[ $(pstree | grep -c sleep) -ge 1 ] && echo "pstree OK"
+killall -v sleep 2>&1 | sort | sed 's/([0-9]*)/(PID)/'; sleep 1
+kill -0 %1 2>/dev/null || kill -0 %2 2>/dev/null || echo "killall by name OK"
+kill -0 %3 && echo "other program left alone OK"
+killall /tmp/spm-a-rather-long-name; sleep 1; kill -0 %3 2>/dev/null || echo "killall by path OK"
+killall no-such-program; echo "killall rc=$? (1)"
+rm -f /tmp/spm-a-rather-long-name
 echo "== sudo"
 visudo -c; echo "visudo rc=$?"
 useradd -m -s /bin/sh tester 2>&1; echo 'tester:right-Pw1' | chpasswd; echo "chpasswd rc=$?"

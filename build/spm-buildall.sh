@@ -30,7 +30,7 @@ freetype2 libwebp giflib pixman graphite2 libwmf aalib ImageMagick
 SDL SDL_image SDL_mixer SDL_net SDL_sound SDL_ttf SDL_gfx smpeg physfs
 libaacplus fdk-aac x264 libaom pth openh264
 autoconf automake chkconfig p7zip zoo arc dhcp gdbm libassuan libksba mksh
-nano rsync e2fsprogs sudo"
+nano rsync e2fsprogs sudo psmisc"
 # Not built yet; Thorsten Otto's packages are used for now:
 #   timezone (no spec in rpmint), perl (needs his perl-cross-mint.tar.gz, which
 #   was never published). rpm itself is built (specs/rpm.spec), but needs

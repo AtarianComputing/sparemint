@@ -23,10 +23,11 @@ paging, and most programs work without it.
 | What | Packages and workaround | Notes |
 | --- | --- | --- |
 | `mmap()`, `munmap()`, `mprotect()` | openssh: check left out. sudo: `calloc()` instead, and no read-only memory (`patches/sudo`) | Needs loading on demand in the kernel. FreeMiNT reserves the call numbers 0x17e and 0x17f. 41 packages check for mmap and build without it. |
-| `openat()`, `fstatat()`, `readlinkat()`, `unlinkat()` | rsync: two places that assumed them (`patches/rsync/rsync-no-openat.patch`). Its protection against swapped links is weaker without them. | |
+| `openat()`, `fstatat()`, `readlinkat()`, `unlinkat()` | rsync: two places that assumed them (`patches/rsync/rsync-no-openat.patch`). Its protection against swapped links is weaker without them. psmisc: killall opens files by their full path (`patches/psmisc`) | |
 | `SA_SIGINFO` (who sent a signal), `SA_RESTART` | sudo: ordinary signal handler, "no information available" (`patches/sudo`) | `sudo reboot` still to be tested |
 | Sending open files over a socket (`SCM_RIGHTS`) | openssh: `-DDISABLE_FD_PASSING`, else `ssh -t` closes at once | |
 | `_SC_NPROCESSORS_CONF`, `_SC_NPROCESSORS_ONLN` | None needed: programs fall back to one processor | freemint/mintlib#99, closed: nothing needed it |
+| `langinfo.h`, `__progname` | psmisc: pstree assumes ASCII and takes its name from `argv[0]` (`patches/psmisc`) | |
 | POSIX threads | Packages are built without; GNU pth is available | |
 | `dlopen()`, shared libraries | sudo: plugins linked in. Python and Perl modules that load compiled code can't work | |
 
@@ -37,6 +38,7 @@ paging, and most programs work without it.
 | `st_mtim`, `st_atim`, `st_ctim` hold only the nanoseconds; the seconds are in `st_mtime` etc. | nano: `patches/nano`. openssh, sudo: `ac_cv_member_struct_stat_st_mtim=no` |
 | The toolchain has no thread-local storage | pixman: `PIXMAN_NO_TLS`. e2fsprogs: `--disable-tls` |
 | The toolchain has no stack protector library | sudo: `--disable-hardening`. mksh: built without it |
+| Processes are listed in `/kern`, not `/proc`. The format of `stat`, `status` and `cmdline` is Linux's, but `exe` and `fd` are empty: `fname` holds the program file, and nothing lists open files. The kernel is process 0 and has no entry | psmisc: `patches/psmisc`; fuser and the other tools that need open files are left out |
 | FreeMiNT restarts the machine when init exits | mintos: init ends with `Shutdown()` |
 | Every running copy of a program loads all of it (no shared text, no loading on demand) | Keep programs that start often small: sh, awk, sed, grep |
 | rpm takes every Atari for a plain `m68k` | `rpm-config/`: platform `m68020` |
