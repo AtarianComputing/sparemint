@@ -23,6 +23,8 @@ in Finnish time. Details are in the commit messages and in
   mikro). All were run in ARAnyM, not only built.
 - git 2.56.1 (Thorsten's was 2.21): commits, merges, and clones and pushes over
   ssh. Repositories go back and forth between MiNT and Linux.
+- minicom 2.11.1 and arj. nano, less and info now bring in the terminal
+  descriptions they need.
 - perl is our own build, and twelve modules work that never did. timezone is
   the last package that isn't built here.
 

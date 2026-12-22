@@ -116,7 +116,7 @@ do
 	cd "$build_dir/gnu"
 	CFLAGS="$CPU_CFLAGS $COMMON_CFLAGS" \
 	LDFLAGS="$CPU_CFLAGS $COMMON_CFLAGS" \
-	./configure ${CONFIGURE_FLAGS} \
+	./configure ${CONFIGURE_FLAGS} --enable-outdir=${BASEDIR} \
 	--libdir='${exec_prefix}/lib'$multilibdir
 	cd ..
 

@@ -5,7 +5,7 @@
 Summary:        install-info: maintain the Info directory (from GNU Texinfo)
 Name:           %{crossmint}%{pkgname}
 Version:        7.1
-Release:        1
+Release:        2
 License:        GPL-3.0-or-later
 Group:          Productivity/Publishing/Texinfo
 
@@ -23,6 +23,7 @@ Provides:       /sbin/install-info
 
 %rpmint_essential
 BuildRequires:  make
+Requires:       ncurses
 
 %rpmint_build_arch
 
@@ -96,6 +97,10 @@ done
 %{_isysroot}%{_rpmint_target_prefix}/share/man/man1/*
 
 %changelog
+* Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Require ncurses for the terminal descriptions: without them the program
+  does not start
+
 * Sat Dec 19 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Cache texinfo_cv_sys_iconv_converts_euc_cn=yes (iconv test cannot run when cross-compiling)
 - First version for SpareMiNT 2: install-info only, also as /sbin/install-info

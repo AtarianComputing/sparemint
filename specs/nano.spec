@@ -24,6 +24,7 @@ Patch0: patches/nano/nano-st_mtim.patch
 %rpmint_essential
 BuildRequires:  make
 BuildRequires:  %{crossmint}ncurses
+Requires:       ncurses
 
 %rpmint_build_arch
 

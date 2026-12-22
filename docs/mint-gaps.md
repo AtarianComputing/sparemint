@@ -31,6 +31,7 @@ paging, and most programs work without it.
 | `langinfo.h`, `__progname` | psmisc: pstree assumes ASCII and takes its name from `argv[0]` (`patches/psmisc`) | |
 | `MSG_WAITALL` is defined, but the kernel refuses it on local sockets (`EOPNOTSUPP`) | sudo: not used (`patches/sudo`) | sudo could not start a command on a terminal |
 | `RLIMIT_CORE` | sudo: not set | No core dumps on MiNT |
+| `TIOCMSET`: setting RTS by hand | minicom: left out | DTR (hang up) works, and hardware flow control handles RTS |
 | Rust | git stays at 2.x: git 3 requires it. rpm stays at 4 | |
 | POSIX threads | Packages are built without; GNU pth is available | |
 | `dlopen()`, shared libraries | sudo: plugins linked in. perl: all its own compiled modules are built in (`patches/perl/DynaLoader.pm`); others can't be added. The same goes for Python | |

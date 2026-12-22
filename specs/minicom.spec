@@ -2,63 +2,52 @@
 
 %rpmint_header
 
-Summary: A text-based modem control and terminal emulation program.
-%if "%{buildtype}" == "cross"
-Name:           cross-mint-%{pkgname}
-%else
-Name:           %{pkgname}
-%endif
-Version: 2.00.0
-Release: 2
+Summary:        Terminal program for serial ports and modems
+Name:           %{crossmint}%{pkgname}
+Version:        2.11.1
+Release:        1
+License:        GPL-2.0-or-later
+Group:          Applications/Communications
 
-Packager: Thorsten Otto <admin@tho-otto.de>
-
-License: GPL-2.0-or-later
-Group: Applications/Communications
-Source0: https://www.ibiblio.org/pub/linux/apps/serialcomm/dialout/%{pkgname}-%{version}.src.tar.gz
-Source1: patches/automake/mintelf-config.sub
-Patch0: minicom-2.00.0-mint.patch
-Patch1: minicom-2.00.0-gettext.patch
+Packager:       %{packager}
+URL:            https://salsa.debian.org/minicom-team/minicom
 
 Prefix:         %{_rpmint_target_prefix}
-Docdir:         %{_isysroot}%{_rpmint_target_prefix}/share/doc
-Buildroot: /var/tmp/%{name}-root
+Docdir:         %{_isysroot}%{_rpmint_target_prefix}/share/doc/packages
+BuildRoot:      %{_tmppath}/%{name}-root
+
+Source0: https://salsa.debian.org/minicom-team/minicom/-/archive/%{version}/%{pkgname}-%{version}.tar.bz2
+Source1: patches/automake/mintelf-config.sub
 
 %rpmint_essential
-BuildRequires:  autoconf
 BuildRequires:  make
-BuildRequires:  gettext-tools
+BuildRequires:  %{crossmint}ncurses
+Requires:       ncurses
+BuildRequires:  autoconf
+BuildRequires:  automake
 
 %rpmint_build_arch
 
 %description
-Minicom is a simple text-based modem control and terminal emulation
-program somewhat similar to MSDOS Telix.  Minicom includes a dialing
-directory, full ANSI and VT100 emulation, an (external) scripting
-language, and other features.
+minicom talks to whatever is connected to a serial port: modems, BBSs,
+routers, or another computer. It has a phone book, a script language and
+ANSI and VT102 emulation.
 
-Minicom should be installed if you need a simple modem control program
-or terminal emulator.
+Start it as "minicom -s" to choose the port and speed. The default is
+/dev/modem1 at 19200, the most the ST's own serial chip can do.
 
 %prep
 [ "%{buildroot}" == "/" -o "%{buildroot}" == "" ] && exit 1
 %setup -q -n %{pkgname}-%{version}
-
-%patch0 -p1
-%patch1 -p1
-
-rm -f aclocal.m4
-rm -rf aux
-mkdir build-aux
-cp ${gettext_datadir:-/usr/share/gettext}/config.rpath build-aux
-
-aclocal
-autoconf
-autoheader
-automake --force --copy --add-missing || exit 1
-rm -rf autom4te.cache config.h.in.orig
-
-cp %{S:1} build-aux/config.sub
+# MiNT has no ioctl to set RTS (hardware flow control handles it)
+sed -i 's/defined(TIOCM_RTS) && defined(TIOCMODG)/defined(TIOCM_RTS) \&\& defined(TIOCMODG) \&\& defined(TIOCMODS)/' src/sysdep1.c
+grep -q 'defined(TIOCMODS)' src/sysdep1.c || exit 1
+# minicom sets and reads the screen size itself, in variables it borrows from
+# ncurses; ours is built reentrant and has functions instead
+echo 'int LINES, COLS;' >> src/window.c
+AUTOPOINT=true autoreconf -fiv
+rm -rf autom4te.cache
+find . -name config.sub -exec cp %{S:1} {} \;
 
 %build
 
@@ -66,31 +55,39 @@ cp %{S:1} build-aux/config.sub
 
 [ "%{buildroot}" != "/" ] && rm -rf %{buildroot}
 
-COMMON_CFLAGS="-O2 -fomit-frame-pointer ${CFLAGS_AMIGAOS}"
 CONFIGURE_FLAGS="--host=${TARGET} --prefix=%{_rpmint_target_prefix} ${CONFIGURE_FLAGS_AMIGAOS}
-	--enable-dfl-port=/dev/ttyS1
-	--enable-dfl_baud=57600
+	--sysconfdir=/etc
+	--disable-nls
+	--enable-dfl-port=/dev/modem1
+	--enable-dfl-baud=19200
+	--enable-lock-dir=/var/lock
 "
+STACKSIZE="-Wl,-stack,64k"
 
-for CPU in ${ALL_CPUS}; do
+#
+# there are no libraries in this package, so we
+# have to build for the target CPU only
+#
+%if "%{buildtype}" == "cross"
+for CPU in 000
+%else
+for CPU in %{buildtype}
+%endif
+do
 	eval CPU_CFLAGS=\${CPU_CFLAGS_$CPU}
 	eval multilibdir=\${CPU_LIBDIR_$CPU}
 	eval multilibexecdir=\${CPU_LIBEXECDIR_$CPU}
 
 	CFLAGS="$CPU_CFLAGS $COMMON_CFLAGS" \
-	LDFLAGS="$CPU_CFLAGS $COMMON_CFLAGS ${STACKSIZE}" \
+	LDFLAGS="$CPU_CFLAGS $COMMON_CFLAGS ${STACKSIZE} -s" \
 	"./configure" ${CONFIGURE_FLAGS} \
 	--libdir='${exec_prefix}/lib'$multilibdir
 
 	make %{?_smp_mflags}
 	make DESTDIR=%{buildroot}%{_rpmint_sysroot} install
 
-	# remove obsolete pkg config files for multilibs
-	%rpmint_remove_pkg_configs
-
 	# compress manpages
 	%rpmint_gzip_docs
-	rm -f %{buildroot}%{_rpmint_libdir}$multilibdir/charset.alias
 
 	%if "%{buildtype}" != "cross"
 	if test "%{buildtype}" != "$CPU"; then
@@ -99,21 +96,13 @@ for CPU in ${ALL_CPUS}; do
 	%rpmint_make_bin_archive $CPU
 	%endif
 
-	make clean
+	make clean >/dev/null
 done
 
 
 %install
 
-
-%rpmint_cflags
-
-%rpmint_strip_archives
-
-%if "%{buildtype}" == "cross"
-configured_prefix="%{_rpmint_target_prefix}"
-%rpmint_copy_pkg_configs
-%else
+%if "%{buildtype}" != "cross"
 [ "%{buildroot}" != "/" ] && rm -rf %{buildroot}%{_rpmint_sysroot}
 rmdir %{buildroot}%{_rpmint_installdir} || :
 rmdir %{buildroot}%{_prefix} 2>/dev/null || :
@@ -122,20 +111,18 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 %clean
 [ "%{buildroot}" != "/" ] && rm -rf %{buildroot}
 
+
 %files
 %defattr(-,root,root)
-%doc doc
-#%%config %%{_isysroot}/etc/minicom.users
-%attr(2755,root,uucp) %{_isysroot}%{_rpmint_target_prefix}/bin/minicom
-%{_isysroot}%{_rpmint_target_prefix}/bin/xminicom
-%{_isysroot}%{_rpmint_target_prefix}/bin/runscript
-%{_isysroot}%{_rpmint_target_prefix}/bin/ascii-xfr
-%{_isysroot}%{_rpmint_target_prefix}/share/man/*/*
-%{_isysroot}%{_rpmint_target_prefix}/share/locale/*/*/*
+%license COPYING
+%doc AUTHORS ChangeLog NEWS README
+%{_isysroot}%{_rpmint_target_prefix}/bin/*
+%{_isysroot}%{_rpmint_target_prefix}/share/man/man*/*
+
 
 %changelog
-* Mon Dec 21 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
-- config.rpath from the host's gettext data directory
+* Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- New spec, minicom 2.11.1 (was 2.00.0)
 
 * Wed Mar 29 2023 Thorsten Otto <admin@tho-otto.de>
 - Rewritten as RPMint spec file

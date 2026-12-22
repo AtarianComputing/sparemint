@@ -178,6 +178,13 @@ export GIT_SSH_COMMAND="ssh $SO"
 git clone -q root@127.0.0.1:/tmp/g/a /tmp/g/b && diff -r -x .git /tmp/g/a /tmp/g/b && [ -L /tmp/g/b/link ] && [ -x /tmp/g/b/run.sh ] && echo "git clone over ssh OK"
 cd /tmp/g/b && echo five > five && git add five && git commit -q -m fifth && git push -q origin HEAD:refs/heads/fromclone && git -C /tmp/g/a rev-parse -q --verify fromclone >/dev/null && echo "git push over ssh OK"
 cd /; rm -rf /tmp/g; unset GIT_AUTHOR_DATE GIT_COMMITTER_DATE GIT_SSH_COMMAND
+echo "== arj, minicom"
+rm -rf /tmp/aj && mkdir -p /tmp/aj/in/sub /tmp/aj/out && cd /tmp/aj && cp /bin/sh in/sub/sh.bin && echo text > in/text
+arj a -r -y t.arj in > /dev/null; echo "arj rc=$?"; arj t t.arj | tail -1
+cd out && arj x -y ../t.arj > /dev/null; diff -r in ../in && echo "arj OK"; cd /; rm -rf /tmp/aj
+minicom --version 2>&1 | head -1
+printf '(sleep 5; printf "\\001x"; sleep 1; printf "\\r") | TERM=vt100 timeout 40 minicom -o -D /dev/modem1 >/dev/null 2>&1; echo "minicom rc=$? (0)"\n' > /tmp/mc.sh
+ssh -tt $SO root@127.0.0.1 'sh /tmp/mc.sh' 2>/dev/null | tr -d '\r'; rm -f /tmp/mc.sh
 echo "== line endings over ssh"
 [ "$(ssh $SO root@127.0.0.1 'gawk "BEGIN{print 1 > \"/tmp/le\"}"; wc -c < /tmp/le')" -eq 2 ] && echo "ssh UNIXMODE OK"
 rm -f /tmp/le

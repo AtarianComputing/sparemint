@@ -5,7 +5,7 @@
 Summary:        A text file browser similar to more, but better
 Name:           %{crossmint}%{pkgname}
 Version:        710
-Release:        1
+Release:        2
 License:        GPL-3.0-or-later OR BSD-2-Clause
 Group:          Productivity/Text/Utilities
 
@@ -25,6 +25,7 @@ Source4: patches/less/less.csh
 %rpmint_essential
 BuildRequires:  make
 BuildRequires:  %{crossmint}ncurses
+Requires:       ncurses
 
 %rpmint_build_arch
 
@@ -118,6 +119,10 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Require ncurses for the terminal descriptions: without them the program
+  does not start
+
 * Sun Dec 20 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Rewritten as an rpm 4 spec, update to less 710
 - lesspipe.sh: quote file names, show .xz files

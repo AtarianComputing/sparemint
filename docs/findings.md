@@ -280,8 +280,7 @@ Speed in ARAnyM (relative; real hardware is slower):
   - Work of their own: git (its manuals need asciidoc and xmlto), cairo
     (needs meson and a meson cross file), libsolv (needs rpm's library),
     source-highlight (needs Boost), gemma (links without libc, and GCC 13
-    calls memcpy), minicom (ncurses is built reentrant, so LINES and COLS are
-    functions), arj (mixes its mint and mintelf output folders), windom1
+    calls memcpy), windom1
     (WF_XAAES is gone from gemlib; windom 2 builds).
   - Not worth chasing: pml and fdlibm-headers (replaced by fdlibm), Hermes,
     wolfssl (OpenSSL is there), yum (no use on MiNT): their archives exist
@@ -353,6 +352,14 @@ could not:
   compiled code (Digest::SHA, Compress::Raw::Zlib, Time::HiRes, DB_File ...)
   were built into perl but could not be used. 5.26 is from 2017; an update
   needs a newer perl-cross.
+- **minicom 2.11.1** (was 2.00 from 2001): keeps the screen size in its own
+  variables, since our ncurses is built reentrant. It refuses a speed the port
+  doesn't take, so the default is 19200 on /dev/modem1, the ST chip's limit.
+- **arj 3.10.22**: the cross build gets the same output folder as the native
+  tools it needs.
+- nano, less, info and minicom now require ncurses, which has the terminal
+  descriptions; alone they did not start. The tests always install everything,
+  so they can't show a missing requirement.
 - **Line endings over ssh**: every program run through our sshd wrote files
   with DOS line endings since OpenSSH 10.6p2-1, because Thorsten's patch that
   passes `UNIXMODE` on was lost in the update. Found because git over ssh
