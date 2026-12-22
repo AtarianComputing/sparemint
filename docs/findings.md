@@ -400,3 +400,24 @@ A quick way to test a few packages: unpack them straight into the test
 machine's disk instead of installing the whole set with rpm (minutes instead
 of 13). Files then belong to the build host's user, so give them to root
 first; sudo and sshd check that.
+
+## dash as /bin/sh
+
+22 December 2026: all 177 packages were installed with a plain dash (184 KB,
+no line editing) as `/bin/sh`, and the 24 packages with removal scripts were
+removed and installed again. Every script works with dash. The run found
+three mistakes that have nothing to do with the shell:
+
+- chkconfig had ksh's scripts, copied by accident: it could not be removed
+  (update-alternatives does not exist here), and would have rewritten
+  `/etc/shells`.
+- install-info unpacks manuals with gzip. Packages installed before gzip did
+  not get into the info menu; info requires gzip now.
+- findutils registered `findutils.info`, but its manual is `find.info`.
+
+## OpenSSL 3.5
+
+3.5.10 replaces 1.1.1p. Each program that uses it grows by about 1.1 MB (ssh
+2.3 to 3.4 MB, curl 4.5 to 5.7 MB). Tested in ARAnyM: ssh with RSA, ECDSA and
+Ed25519 keys and three ciphers, curl and wget over https, git over ssh. curl
+8.24 only accepts certificates with a subjectAltName.

@@ -8,7 +8,7 @@ Name:           cross-mint-%{pkgname}
 Name:           %{pkgname}
 %endif
 Version:        1.0.7
-Release:        4
+Release:        5
 Summary:        A system tool for maintaining the /etc/rc.d hierarchy.
 License:        GPL-2.0-or-later
 Group:          System/Base
@@ -92,30 +92,6 @@ gzip -9nf %{buildroot}%{_isysroot}/usr/share/man/man8/*.8
 %clean
 [ "%{buildroot}" != "/" ] && rm -rf %{buildroot}
 
-%if "%{buildtype}" != "cross"
-%post
-%{_sbindir}/update-alternatives \
-  --install /bin/ksh ksh %{_bindir}/lksh 15 \
-  --slave %{_rpmint_target_prefix}/bin/ksh usr-bin-ksh %{_rpmint_target_prefix}/bin/lksh \
-  --slave %{_rpmint_target_prefix}/share/man/man1/ksh.1%{?ext_man} ksh.1%{?ext_man} %{_rpmint_target_prefix}/share/man/man1/lksh.1%{?ext_man}
-
-%preun
-if test $1 -eq 0 ; then
-    %{_sbindir}/update-alternatives --remove ksh /bin/lksh
-fi
-
-%postun
-test -x %{_bindir}/mksh && awk '
-($1 != "/bin/mksh") && ($1 != "%{_bindir}/mksh") {
-    line[n++] = $0
-}
-END {
-    for (i = 0; i < n; i++) {
-        print line[i] >"%{_sysconfdir}/shells"
-    }
-}' '%{_sysconfdir}/shells' || true
-%endif
-
 %files
 %defattr(-,root,root)
 %if "%{buildtype}" == "cross"
@@ -127,12 +103,13 @@ END {
 /sbin
 %{_rpmint_target_prefix}/sbin
 %{_rpmint_target_prefix}/share
-%ghost /etc/alternatives/ksh
-%ghost /etc/alternatives/usr-bin-ksh
-%ghost /etc/alternatives/ksh.1%{?ext_man}
 %endif
 
+
 %changelog
+* Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Remove ksh's install scripts: they made it impossible to remove chkconfig
+
 * Mon Dec 21 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Strip with the mintelf toolchain's strip
 

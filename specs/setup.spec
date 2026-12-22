@@ -1,7 +1,7 @@
 Summary:        The SpareMiNT user, group and shell tables
 Name:           setup
 Version:        2.0
-Release:        2
+Release:        3
 License:        Public Domain
 Group:          System/Base
 URL:            https://github.com/AtarianComputing/sparemint
@@ -38,6 +38,7 @@ EOF
 cat > %{buildroot}/etc/group <<'EOF'
 root::0:
 wheel::10:root
+man::15:
 sshd::74:
 nogroup::65534:
 EOF
@@ -59,6 +60,9 @@ echo atari > %{buildroot}/etc/hostname
 %config(noreplace) /etc/hostname
 
 %changelog
+* Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Group man, for the formatted manual pages
+
 * Sun Dec 20 2026 AtarianComputing <AtarianComputing@users.noreply.github.com>
 - /etc/hostname (mintlib reads the machine name from it)
 * Sat Dec 19 2026 AtarianComputing <AtarianComputing@users.noreply.github.com>

@@ -1,0 +1,14 @@
+mintlib's getgrnam() gives a group without members one member with an empty
+name, so userdel took the user's own group for one in use and kept it.
+
+--- a/src/userdel.c	2026-12-22 15:20:32.376800180 +0200
++++ b/src/userdel.c	2026-12-22 15:20:32.376800180 +0200
+@@ -203,7 +203,7 @@
+ 	grp = xgetgrnam (user_name);
+ 	if (   (NULL != grp)
+ 	    && getdef_bool ("USERGROUPS_ENAB")
+-	    && (   (NULL == grp->gr_mem[0])
++	    && (   (NULL == grp->gr_mem[0]) || ('\0' == grp->gr_mem[0][0])
+ 	        || (   (NULL == grp->gr_mem[1])
+ 	            && (strcmp (grp->gr_mem[0], user_name) == 0)))) {
+ 

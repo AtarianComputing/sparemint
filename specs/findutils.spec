@@ -5,7 +5,7 @@
 Summary:        The GNU versions of find utilities (find and xargs)
 Name:           %{crossmint}%{pkgname}
 Version:        4.7.0
-Release:        2
+Release:        3
 License:        GPL-3.0-or-later
 Group:          Productivity/File utilities
 
@@ -152,12 +152,15 @@ install -m 644 %{S:2} %{buildroot}%{_isysroot}/etc/cron.daily/updatedb.cron
 
 
 %post
-%rpmint_install_info %{pkgname}
+%rpmint_install_info find
 
 %preun
-%rpmint_uninstall_info %{pkgname}
+%rpmint_uninstall_info find
 
 %changelog
+* Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Register the manual under its real name, find.info
+
 * Mon Dec 21 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Rebuild: register the info pages (install-info)
 

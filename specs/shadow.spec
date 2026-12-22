@@ -5,7 +5,7 @@
 Summary:        login, su, passwd and user account tools
 Name:           %{pkgname}
 Version:        4.1.4.3
-Release:        1
+Release:        2
 License:        BSD-3-Clause
 Group:          System/Base
 
@@ -22,6 +22,7 @@ Patch1:  patches/shadow/shadow-4.1.4.3-mint-utmp.patch
 Patch2:  patches/shadow/shadow-4.1.4.3-mint-putgrent.patch
 Patch3:  patches/shadow/shadow-4.1.4.3-mint-ruman2.patch
 Patch4:  patches/shadow/shadow-4.1.4.3-mint-nopam.patch
+Patch5: patches/shadow/shadow-4.1.4.3-mint-emptygroup.patch
 
 Requires:       setup
 
@@ -43,6 +44,7 @@ without NLS.
 %patch2 -p1
 %patch3 -p1
 %patch4 -p1
+%patch5 -p1
 
 %build
 %rpmint_cflags
@@ -102,6 +104,9 @@ gzip -9nf %{buildroot}%{_rpmint_target_prefix}/share/man/man*/*
 %{_rpmint_target_prefix}/share/man/man*/*
 
 %changelog
+* Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- userdel removes the user's own group again, so the name can be reused
+
 * Sun Dec 20 2026 AtarianComputing <AtarianComputing@users.noreply.github.com>
 - SpareMiNT 2: from Sparemint's shadow-4.1.4.3-1 (Mark Duckworth), built
   with GCC 13, /etc as sysconfdir, no NLS.

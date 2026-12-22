@@ -8,7 +8,7 @@ Name:           cross-mint-%{pkgname}
 %else
 Name:           %{pkgname}
 %endif
-Version:        2.2.4
+Version:        2.11.0
 Release:        1
 License:        MIT
 Group:          System/Libraries
@@ -20,7 +20,7 @@ Prefix:         %{_prefix}
 Docdir:         %{_prefix}/share/doc
 BuildRoot:      %{_tmppath}/%{name}-root
 
-Source0: http://downloads.sourceforge.net/project/%{pkgname}/%{pkgname}/2.2.4/expat-%{version}.tar.bz2
+Source0: https://github.com/libexpat/libexpat/releases/download/R_2_11_0/expat-%{version}.tar.xz
 Source1: patches/automake/mintelf-config.sub
 
 %rpmint_essential
@@ -49,9 +49,14 @@ cp %{S:1} conftools/config.sub
 
 %rpmint_cflags
 
-COMMON_CFLAGS="-O2 -fomit-frame-pointer"
+# random numbers from /dev/urandom; mintlib has no O_CLOEXEC
+COMMON_CFLAGS="-O2 -fomit-frame-pointer -D_GNU_SOURCE -DXML_DEV_URANDOM -DO_CLOEXEC=0"
 CONFIGURE_FLAGS="--host=${TARGET} --prefix=%{_rpmint_target_prefix} ${CONFIGURE_FLAGS_AMIGAOS}
     --docdir=%{_rpmint_target_prefix}/share/doc/%{pkgname}
+    --without-docbook
+    --without-examples
+    --without-tests
+    --disable-shared
 "
 
 [ "%{buildroot}" != "/" ] && rm -rf %{buildroot}
@@ -66,10 +71,6 @@ for CPU in ${ALL_CPUS}; do
 	"./configure" ${CONFIGURE_FLAGS} \
 	--libdir='${exec_prefix}/lib'$multilibdir
 	: hack_lto_cflags
-	# make the xmlwf man page with xsltproc and the DocBook XSL stylesheets
-	# (writes xmlwf.1 itself) instead of docbook2x-man
-	sed -i -e 's|^DOCBOOK_TO_MAN = .*|DOCBOOK_TO_MAN = xsltproc --nonet http://docbook.sourceforge.net/release/xsl/current/manpages/docbook.xsl|' \
-		-e 's|^\tcp \$< \$@$|\ttest -f $@ \|\| cp $< $@|' doc/doc.mk
 
 	make %{?_smp_mflags}
 	make DESTDIR=%{buildroot}%{_rpmint_sysroot} install
@@ -126,6 +127,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Update to 2.11.0 (was 2.2.4)
+
 * Sat Dec 19 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Make the xmlwf man page with xsltproc and the DocBook XSL stylesheets
 

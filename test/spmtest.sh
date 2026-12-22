@@ -95,6 +95,10 @@ kill -0 %3 && echo "other program left alone OK"
 killall /tmp/spm-a-rather-long-name; sleep 1; kill -0 %3 2>/dev/null || echo "killall by path OK"
 killall no-such-program; echo "killall rc=$? (1)"
 rm -f /tmp/spm-a-rather-long-name
+echo "== users and manuals"
+useradd -m again >/dev/null 2>&1 && userdel -r again >/dev/null 2>&1; useradd -m again >/dev/null 2>&1 && echo "same user twice OK"; userdel -r again >/dev/null 2>&1
+for i in gzip grep find gawk make nano; do grep -q "($i)" /usr/share/info/dir || echo "manual $i missing in the info menu"; done
+rpm -e --test chkconfig && echo "chkconfig removable OK"
 echo "== sudo"
 visudo -c; echo "visudo rc=$?"
 useradd -m -s /bin/sh tester 2>&1; echo 'tester:right-Pw1' | chpasswd; echo "chpasswd rc=$?"
