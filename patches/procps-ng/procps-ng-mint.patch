@@ -1,0 +1,1045 @@
+procps-ng for FreeMiNT (SpareMiNT 2)
+
+- /kern instead of /proc. MiNT can't open() a folder, so the "handle" of a
+  process folder is the process number (local/mint.h).
+- /kern/PID/stat has fields in another order and other units than Linux. The
+  start time comes from the date of /kern/PID, the terminal from the link
+  /kern/PID/fd/-1.
+- Processor use of the whole system comes from /kern/uptime.
+- No mmap, threads, pidfd, sigqueue and locale_t.
+
+diff -urN a/library/devname.c b/library/devname.c
+--- a/library/devname.c	2026-12-22 22:51:30.516487251 +0200
++++ b/library/devname.c	2026-12-22 22:51:34.276487208 +0200
+@@ -67,7 +67,7 @@
+   char *p;
+   int fd;
+   int bytes;
+-  fd = open("/proc/tty/drivers",O_RDONLY);
++  fd = open("/kern/tty/drivers",O_RDONLY);
+   if(fd == -1) goto fail;
+   bytes = read(fd, buf, sizeof(buf) - 1);
+   if(bytes == -1) goto fail;
+@@ -287,7 +287,7 @@
+   struct stat sbuf;
+   char path[32];
+   ssize_t count;
+-  const int len = snprintf(path, sizeof path, "/proc/%d/%s", pid, name);  /* often permission denied */
++  const int len = snprintf(path, sizeof path, "/kern/%d/%s", pid, name);  /* often permission denied */
+   if(len <= 0 || (size_t)len >= sizeof path) return 0;
+   count = readlink(path,buf,TTY_NAME_SIZE-1);
+   if(count <= 0 || count >= TTY_NAME_SIZE-1) return 0;
+@@ -305,7 +305,7 @@
+   char path[32];
+   FILE *fp;
+   char *lf;
+-  sprintf (path, "/proc/%d/ctty", pid);  /* often permission denied */
++  sprintf (path, "/kern/%d/ctty", pid);  /* often permission denied */
+   fp = fopen (path, "r");
+   if (!fp)
+     return 0;
+@@ -322,6 +322,82 @@
+ }
+ #endif
+ 
++#ifdef __MINT__
++/* /kern/PID/fd/-1 is the controlling terminal. It is a link, but not to a
++   path: "[0032]:17140712" is the device and the file number, the same ones
++   stat() gives for the file in /dev or, for pseudo terminals, /pipe. */
++#include <dirent.h>
++#include <time.h>
++unsigned mint_tty(int pid, char *name, size_t len)
++{
++  static struct { unsigned long dev, ino; unsigned num; char name[32]; } known[16];
++  static int n_known;
++  static const char *const dirs[] = { "/dev", "/pipe" };
++  char path[64], link[64];
++  unsigned long dev, ino;
++  struct stat sb;
++  struct dirent *de;
++  DIR *d;
++  int i;
++  ssize_t n;
++
++  snprintf(path, sizeof path, "/kern/%d/fd/-1", pid);
++  if ((n = readlink(path, link, sizeof link - 1)) <= 0) return 0;
++  link[n] = '\0';
++  if (sscanf(link, "[%lu]:%lu", &dev, &ino) != 2) return 0;
++  for (i = 0; i < n_known; i++)
++    if (known[i].dev == dev && known[i].ino == ino) goto found;
++  if (n_known == 16) n_known = 0;
++  i = n_known;
++  known[i].dev = dev; known[i].ino = ino; known[i].num = 0; known[i].name[0] = '\0';
++  for (unsigned k = 0; k < 2 && !known[i].num; k++) {
++    if (!(d = opendir(dirs[k]))) continue;
++    while ((de = readdir(d))) {
++      if (!strcmp(de->d_name, "tty")) continue;      /* "my own terminal" */
++      snprintf(path, sizeof path, "%s/%s", dirs[k], de->d_name);
++      if (stat(path, &sb) < 0 || !S_ISCHR(sb.st_mode)) continue;
++      if ((unsigned long)sb.st_dev != dev || (unsigned long)sb.st_ino != ino) continue;
++      known[i].num = sb.st_rdev ? (unsigned)sb.st_rdev : (unsigned)sb.st_ino;
++      snprintf(known[i].name, sizeof known[i].name, "/dev/%s", de->d_name);
++      break;
++    }
++    closedir(d);
++  }
++  n_known++;
++found:
++  if (name) snprintf(name, len, "%s", known[i].name);
++  return known[i].num;
++}
++
++/* time since the system started */
++int mint_boottime(struct timespec *ts)
++{
++  double up;
++  if (procps_uptime(&up, NULL) < 0) return -1;
++  ts->tv_sec = (time_t)up;
++  ts->tv_nsec = (long)((up - ts->tv_sec) * 1e9);
++  return 0;
++}
++
++/* The date of /kern/PID is when the process started. procps wants it in
++   ticks after the system start. */
++unsigned long long mint_ticks_at_start(int pid)
++{
++  static time_t boot;
++  struct stat sb;
++  char path[32];
++
++  if (!boot) {
++    double up = 0;
++    procps_uptime(&up, NULL);
++    boot = time(NULL) - (time_t)up;
++  }
++  snprintf(path, sizeof path, "/kern/%d", pid);
++  if (stat(path, &sb) < 0 || sb.st_mtime < boot) return 0;
++  return (unsigned long long)(sb.st_mtime - boot) * procps_hertz_get();
++}
++#endif
++
+ /* number --> name */
+ unsigned dev_to_tty(char *restrict ret, unsigned chop, dev_t dev_t_dev, int pid, unsigned int flags) {
+   static __thread char buf[TTY_NAME_SIZE];
+@@ -333,6 +409,10 @@
+   if(  ctty_name(tmp, pid                                        )) goto abbrev;
+ #endif
+   if(dev == 0u) goto no_tty;
++#ifdef __MINT__
++  if(mint_tty(pid, tmp, TTY_NAME_SIZE)) goto abbrev;
++  goto no_tty;
++#endif
+   if(driver_name(tmp, major(dev), minor(dev)               )) goto abbrev;
+   if(  link_name(tmp, major(dev), minor(dev), pid, "fd/2"  )) goto abbrev;
+   if( guess_name(tmp, major(dev), minor(dev)               )) goto abbrev;
+diff -urN a/library/diskstats.c b/library/diskstats.c
+--- a/library/diskstats.c	2026-12-22 22:51:30.366487253 +0200
++++ b/library/diskstats.c	2026-12-22 22:51:33.956487212 +0200
+@@ -46,7 +46,7 @@
+ 
+ #define DISKSTATS_LINE_LEN  1024
+ #define DISKSTATS_NAME_LEN  34
+-#define DISKSTATS_FILE      "/proc/diskstats"
++#define DISKSTATS_FILE      "/kern/diskstats"
+ #define SYSBLOCK_DIR        "/sys/block"
+ 
+ #define STACKS_INCR         64           // amount reap stack allocations grow
+diff -urN a/library/meminfo.c b/library/meminfo.c
+--- a/library/meminfo.c	2026-12-22 22:51:30.506487251 +0200
++++ b/library/meminfo.c	2026-12-22 22:51:34.256487208 +0200
+@@ -35,7 +35,7 @@
+ #include "meminfo.h"
+ 
+ 
+-#define MEMINFO_FILE  "/proc/meminfo"
++#define MEMINFO_FILE  "/kern/meminfo"
+ #define MEMINFO_BUFF  8192
+ 
+ /* ------------------------------------------------------------------------- +
+@@ -704,6 +704,9 @@
+     head = buf;
+ 
+     for (;;) {
++#ifdef __MINT__
++        while (*head == '\n') head++;     /* an empty line before MemTotal */
++#endif
+         static __thread ENTRY e;  // keep coverity off our backs (e.data)
+         ENTRY *ep;
+ 
+diff -urN a/library/namespace.c b/library/namespace.c
+--- a/library/namespace.c	2026-12-22 22:51:30.876487247 +0200
++++ b/library/namespace.c	2026-12-22 22:51:33.986487211 +0200
+@@ -106,7 +106,7 @@
+         return -EINVAL;
+ 
+     for (i=0; i < PROCPS_NS_COUNT; i++) {
+-        snprintf(path, NSPATHLEN, "/proc/%d/ns/%s", pid, ns_names[i]);
++        snprintf(path, NSPATHLEN, "/kern/%d/ns/%s", pid, ns_names[i]);
+         if (0 == stat(path, &st))
+             nsp->ns[i] = (unsigned long)st.st_ino;
+         else
+diff -urN a/library/pids.c b/library/pids.c
+--- a/library/pids.c	2026-12-22 22:51:30.406487253 +0200
++++ b/library/pids.c	2026-12-22 22:51:33.936487212 +0200
+@@ -45,6 +45,11 @@
+ #ifndef CLOCK_BOOTTIME
+ #define CLOCK_BOOTTIME CLOCK_MONOTONIC
+ #endif
++#ifdef __MINT__
++#define BOOTTIME(ts) mint_boottime(ts)
++#else
++#define BOOTTIME(ts) clock_gettime(CLOCK_BOOTTIME, ts)
++#endif
+ 
+ //#define UNREF_RPTHASH                // report hash details at uref() time
+ 
+@@ -1518,7 +1523,7 @@
+         pids_containers_check();
+ 
+     info->boot_tics = 0;
+-    if (0 >= clock_gettime(CLOCK_BOOTTIME, &ts))
++    if (0 >= BOOTTIME(&ts))
+         info->boot_tics = (ts.tv_sec + ts.tv_nsec * 1.0e-9) * info->hertz;
+ 
+     if (NULL == info->read_something(info->get_PT, &info->get_proc))
+@@ -1562,7 +1567,7 @@
+     info->read_something = which ? readeither : readproc;
+ 
+     info->boot_tics = 0;
+-    if (0 >= clock_gettime(CLOCK_BOOTTIME, &ts))
++    if (0 >= BOOTTIME(&ts))
+         info->boot_tics = (ts.tv_sec + ts.tv_nsec * 1.0e-9) * info->hertz;
+ 
+     rc = pids_stacks_fetch(info);
+@@ -1671,7 +1676,7 @@
+     info->read_something = (which & PIDS_FETCH_THREADS_TOO) ? readeither : readproc;
+ 
+     info->boot_tics = 0;
+-    if (0 >= clock_gettime(CLOCK_BOOTTIME, &ts))
++    if (0 >= BOOTTIME(&ts))
+         info->boot_tics = (ts.tv_sec + ts.tv_nsec * 1.0e-9) * info->hertz;
+ 
+     rc = pids_stacks_fetch(info);
+diff -urN a/library/readproc.c b/library/readproc.c
+--- a/library/readproc.c	2026-12-22 22:51:30.446487252 +0200
++++ b/library/readproc.c	2026-12-22 22:51:33.926487212 +0200
+@@ -81,6 +81,14 @@
+     int   siz;     // current len of the above
+ } utlbuf_s;
+ 
++#ifdef __MINT__
++#define NULL_OR_FDOPENDIR(fd) NULL
++#define PROCDIR_STAT(fd, sb) mint_statat(fd, ".", sb)
++#else
++#define NULL_OR_FDOPENDIR(fd) fdopendir(fd)
++#define PROCDIR_STAT(fd, sb) fstat(fd, sb)
++#endif
++
+ static int task_dir_missing;
+ 
+ char *str_none = "-";
+@@ -119,7 +127,9 @@
+ static void close_dirfd(int *fd)
+ {
+     if (*fd >= 0) {
++#ifndef __MINT__            /* there it is the process number, see mint.h */
+         close(*fd);
++#endif
+         *fd = -1;
+     }
+ }
+@@ -138,10 +148,13 @@
+     int fd;
+     DIR *dirp;
+ 
++#ifdef __MINT__
++   return NULL;            /* no threads, so no "task" folders */
++#endif
+    if ((dirfd < 0)
+    || ((fd = openat(dirfd, pathname, O_DIRECTORY | O_RDONLY)) < 0))
+        return NULL;
+-   if ((dirp = fdopendir(fd)) == NULL) {
++   if ((dirp = NULL_OR_FDOPENDIR(fd)) == NULL) {
+        int tmperrno = errno;
+        close(fd);
+        errno = tmperrno;
+@@ -597,6 +610,40 @@
+ 
+ ///////////////////////////////////////////////////////////////////////
+ 
++#ifdef __MINT__
++// FreeMiNT's stat has no terminal number after the session, and the system
++// time comes before the user time. CPU times are in milliseconds, sizes in
++// bytes, and the start time is the same wrong number for every process.
++static void mint_stat2proc (const char *S, proc_t *restrict P) {
++    unsigned long sys = 0, usr = 0, csys = 0, cusr = 0, size = 0;
++    int slice = 0, nice = 0;
++    long hz = procps_hertz_get(), page = getpagesize();
++
++    P->flags = P->min_flt = P->cmin_flt = P->maj_flt = P->cmaj_flt = 0;
++    sscanf(S, "%c %d %d %d %d %*u %*u %*u %*u %*u %lu %lu %lu %lu %d %d %*d %*d %*d %*d %lu",
++        &P->state, &P->ppid, &P->pgrp, &P->session, &P->tpgid,
++        &sys, &usr, &csys, &cusr, &slice, &nice, &size);
++    P->utime  = (unsigned long long)usr  * hz / 1000;
++    P->stime  = (unsigned long long)sys  * hz / 1000;
++    P->cutime = (unsigned long long)cusr * hz / 1000;
++    P->cstime = (unsigned long long)csys * hz / 1000;
++    P->nice = nice;
++    P->priority = 20 + nice;
++    P->nlwp = 1;
++    P->alarm = 0;
++    P->vsize = size;
++    P->rss = size / page;
++    P->vm_rss = size / 1024;           // status has no VmRSS
++    P->rss_rlim = P->start_stack = P->kstk_esp = P->kstk_eip = 0;
++    P->wchan = 0;
++    P->exit_signal = P->processor = 0;
++    P->rtprio = P->sched = 0;
++    P->blkio_tics = P->gtime = P->cgtime = 0;
++    P->tty = mint_tty(P->tid, NULL, 0);
++    P->start_time = mint_ticks_at_start(P->tid);
++}
++#endif
++
+ // Reads /proc/*/stat files, being careful not to trip over processes with
+ // names like ":-) 1 2 3 4 5 6".
+ static int stat2proc (const char *S, proc_t *restrict P) {
+@@ -664,6 +711,10 @@
+        &P->blkio_tics, &P->gtime, &P->cgtime
+     );
+ 
++#ifdef __MINT__
++    mint_stat2proc(S, P);
++#endif
++
+     if(!P->nlwp)
+       P->nlwp = 1;
+ 
+@@ -1210,9 +1261,13 @@
+     struct stat sb;
+ 
+     p->fds = 0;
++#ifndef __MINT__
+     // for the fd directory, st_size has a special meaning ...
+     if (0 == fstatat(dirfd, "fd", &sb,0))
+        p->fds = (int)sb.st_size;
++#else
++    (void)dirfd; (void)sb;
++#endif
+ }
+ 
+ 
+@@ -1249,7 +1304,7 @@
+     unsigned flags = PT->flags;
+     int rc = 0;
+ 
+-    if (fstat(PT->pidfd, &sb) == -1)              /* no such dirent (anymore) */
++    if (PROCDIR_STAT(PT->pidfd, &sb) == -1)              /* no such dirent (anymore) */
+         goto next_proc;
+ 
+     if ((flags & PROC_UID) && !XinLN(uid_t, sb.st_uid, PT->uids, PT->nuid))
+@@ -1391,7 +1446,7 @@
+     unsigned flags = PT->flags;
+     int rc = 0;
+ 
+-    if (fstat(PT->taskfd, &sb) == -1)                  /* no such dirent (anymore) */
++    if (PROCDIR_STAT(PT->taskfd, &sb) == -1)                  /* no such dirent (anymore) */
+         goto next_task;
+ 
+ //  if ((flags & PROC_UID) && !XinLN(uid_t, sb.st_uid, PT->uids, PT->nuid))
+@@ -1533,8 +1588,13 @@
+             p->tgid = strtoul(ent->d_name, NULL, 10);
+             if (errno == 0) {
+                 p->tid = p->tgid;
+-                snprintf(path, PROCPATHLEN, "/proc/%d", p->tgid);
++                snprintf(path, PROCPATHLEN, "/kern/%d", p->tgid);
++                
++#ifdef __MINT__
++                PT->pidfd = p->tgid;
++#else
+                 PT->pidfd = open(path, O_RDONLY | O_DIRECTORY);
++#endif
+                 return 1;
+             }
+         }
+@@ -1583,8 +1643,12 @@
+ 
+   close_dirfd(&(PT->pidfd));
+   if (pid > 0) {
+-    snprintf(path, PROCPATHLEN, "/proc/%d", pid);
++    snprintf(path, PROCPATHLEN, "/kern/%d", pid);
++#ifdef __MINT__
++    PT->pidfd = pid;
++#else
+     PT->pidfd = open(path, O_RDONLY | O_DIRECTORY);
++#endif
+     p->tid = p->tgid = pid;        // this tgid may be a huge fib |
+ 
+     /* the 'status' directory is the only place where we find the |
+@@ -1690,7 +1754,7 @@
+     if (hide_kernel < 0)
+         hide_kernel = (NULL != getenv("LIBPROC_HIDE_KERNEL"));
+     if (!did_stat){
+-        task_dir_missing = stat("/proc/self/task", &sbuf);
++        task_dir_missing = stat("/kern/self/task", &sbuf);
+         did_stat = 1;
+     }
+     PT->pidfd = -1;
+@@ -1705,7 +1769,7 @@
+         PT->procfs = NULL;
+         PT->finder = listed_nextpid;
+     }else{
+-        PT->procfs = opendir("/proc");
++        PT->procfs = opendir("/kern");
+         if (!PT->procfs) { free(PT); return NULL; }
+         PT->finder = simple_nextpid;
+     }
+@@ -1755,11 +1819,14 @@
+ 
+ //////////////////////////////////////////////////////////////////////////////////
+ pid_t look_up_our_self (void) {
++#ifdef __MINT__
++    return getpid();
++#else
+     struct utlbuf_s ub = { NULL, 0 };
+     pid_t tid;
+     int fd;
+ 
+-    fd = open("/proc/self", O_PATH|O_DIRECTORY);
++    fd = open("/kern/self", O_PATH|O_DIRECTORY);
+     if(fd < 0 || file2str(fd, "stat", &ub) == -1) {
+         fprintf(stderr, "Error, do this: mount -t proc proc /proc\n");
+         _exit(47);
+@@ -1770,6 +1837,7 @@
+     free(ub.buf);
+     close(fd);
+     return tid;
++#endif
+ }
+ 
+ #undef IS_THREAD
+diff -urN a/library/slabinfo.c b/library/slabinfo.c
+--- a/library/slabinfo.c	2026-12-22 22:51:30.376487253 +0200
++++ b/library/slabinfo.c	2026-12-22 22:51:33.926487212 +0200
+@@ -41,7 +41,7 @@
+ #include "slabinfo.h"
+ 
+ 
+-#define SLABINFO_FILE        "/proc/slabinfo"
++#define SLABINFO_FILE        "/kern/slabinfo"
+ #define SLABINFO_LINE_LEN    2048
+ #define SLABINFO_NAME_LEN    128
+ 
+diff -urN a/library/stat.c b/library/stat.c
+--- a/library/stat.c	2026-12-22 22:51:30.426487252 +0200
++++ b/library/stat.c	2026-12-22 22:51:33.956487212 +0200
+@@ -34,11 +34,12 @@
+ #include "sort.h"
+ 
+ #include "procps-private.h"
++#include "misc.h"
+ #include "stat.h"
+ 
+ 
+-#define STAT_FILE "/proc/stat"
+-#define CORE_FILE "/proc/cpuinfo"
++#define STAT_FILE "/kern/stat"
++#define CORE_FILE "/kern/cpuinfo"
+ 
+ #define CORE_BUFSIZ   1024             // buf size for line of /proc/cpuinfo
+ #define BUFFER_INCR   8192             // amount i/p buffer allocations grow
+@@ -810,7 +811,7 @@
+     sum_ptr->numa_node = STAT_NODE_INVALID;     // mark as invalid
+ 
+     // now value the cpu summary tics from line #1
+-#ifdef __CYGWIN__
++#if defined(__CYGWIN__) || defined(__MINT__)
+     if (4 > sscanf(bp, "cpu %llu %llu %llu %llu %llu %llu %llu %llu %llu %llu"
+ #else
+     if (8 > sscanf(bp, "cpu %llu %llu %llu %llu %llu %llu %llu %llu %llu %llu"
+@@ -822,6 +823,31 @@
+             errno = ERANGE;
+             return 1;
+     }
++#ifdef __MINT__
++    /* FreeMiNT: user and system time are the sums, in milliseconds, of the
++       processes that exist now, so they shrink when one ends, and the idle
++       time is calculated with another unit. /kern/uptime is right: time
++       since the start and idle time. */
++    {
++        double up = 0, idle = 0;
++        long hz = procps_hertz_get();
++        unsigned long long busy, usr = sum_ptr->new.user, sys = sum_ptr->new.system;
++
++        procps_uptime(&up, &idle);
++        busy = up > idle ? (unsigned long long)((up - idle) * hz) : 0;
++        if (busy < sum_ptr->old.user + sum_ptr->old.system)
++            busy = sum_ptr->old.user + sum_ptr->old.system;
++        /* share out the new busy time as in the processes' sums */
++        busy -= sum_ptr->old.user + sum_ptr->old.system;
++        usr = usr + sys ? busy * usr / (usr + sys) : busy;
++        sum_ptr->new.user = sum_ptr->old.user + usr;
++        sum_ptr->new.system = sum_ptr->old.system + busy - usr;
++        sum_ptr->new.idle = (unsigned long long)(idle * hz);
++        sum_ptr->new.nice = sum_ptr->new.iowait = sum_ptr->new.irq = 0;
++        sum_ptr->new.sirq = sum_ptr->new.stolen = 0;
++        sum_ptr->new.guest = sum_ptr->new.gnice = 0;
++    }
++#endif
+     stat_derive_unique(sum_ptr);
+ #ifdef CPU_IDLE_FORCED
+     /* if any cpu accumulated substantially fewer tics than what is expected |
+@@ -843,7 +869,7 @@
+         cpu_ptr->numa_node = STAT_NODE_INVALID;
+         cpu_ptr->count = 1;
+ 
+-#ifdef __CYGWIN__
++#if defined(__CYGWIN__) || defined(__MINT__)
+         if (4 > (rc = sscanf(bp, "cpu%d %llu %llu %llu %llu %llu %llu %llu %llu %llu %llu"
+ #else
+         if (8 > (rc = sscanf(bp, "cpu%d %llu %llu %llu %llu %llu %llu %llu %llu %llu %llu"
+@@ -903,6 +929,13 @@
+     if ((b = strstr(bp, "btime ")))
+         sscanf(b,  "btime %llu", &llnum);
+     info->sys_hist.new.btime = llnum;
++#ifdef __MINT__
++    if (!llnum) {
++        double up = 0;
++        procps_uptime(&up, NULL);
++        info->sys_hist.new.btime = time(NULL) - (time_t)up;
++    }
++#endif
+ 
+     llnum = 0;
+     if ((b = strstr(bp, "processes ")))
+diff -urN a/library/sysinfo.c b/library/sysinfo.c
+--- a/library/sysinfo.c	2026-12-22 22:51:30.566487251 +0200
++++ b/library/sysinfo.c	2026-12-22 22:51:33.906487212 +0200
+@@ -38,7 +38,7 @@
+ #include "procps-private.h"
+ 
+ 
+-#define LOADAVG_FILE "/proc/loadavg"
++#define LOADAVG_FILE "/kern/loadavg"
+ 
+ /* evals 'x' twice */
+ #define SET_IF_DESIRED(x,y) do{  if(x) *(x) = (y); }while(0)
+@@ -116,7 +116,7 @@
+ 
+ /////////////////////////////////////////////////////////////////////////////
+ 
+-#define PROCFS_PID_MAX "/proc/sys/kernel/pid_max"
++#define PROCFS_PID_MAX "/kern/sys/kernel/pid_max"
+ #define DEFAULT_PID_LENGTH 5
+ 
+ /*
+diff -urN a/library/uptime.c b/library/uptime.c
+--- a/library/uptime.c	2026-12-22 22:51:30.476487252 +0200
++++ b/library/uptime.c	2026-12-22 22:51:33.946487212 +0200
+@@ -48,7 +48,7 @@
+ #define CLOCK_BOOTTIME CLOCK_MONOTONIC
+ #endif
+ 
+-#define UPTIME_FILE "/proc/uptime"
++#define UPTIME_FILE "/kern/uptime"
+ 
+ #define UPTIME_BUFLEN 256
+ static __thread char upbuf[UPTIME_BUFLEN];
+@@ -101,6 +101,10 @@
+     }
+ #endif
+ 
++#ifdef __MINT__
++    /* mintlib complains if the file is not there */
++    if (access(UTMP_FILE, F_OK) < 0) return 0;
++#endif
+ #ifdef HAVE_UTMP_X
+     setutxent();
+     while ((ut = getutxent())) {
+diff -urN a/library/version.c b/library/version.c
+--- a/library/version.c	2026-12-22 22:51:30.786487248 +0200
++++ b/library/version.c	2026-12-22 22:51:33.906487212 +0200
+@@ -28,10 +28,10 @@
+ #include "procps-private.h"
+ 
+ #if defined(__CYGWIN__) || defined(__GNU__)
+-#define PROCFS_OSRELEASE "/proc/version"
++#define PROCFS_OSRELEASE "/kern/version"
+ #define PROCFS_OSPATTERN "%*s version %u.%u.%u"
+ #else
+-#define PROCFS_OSRELEASE "/proc/sys/kernel/osrelease"
++#define PROCFS_OSRELEASE "/kern/sys/kernel/osrelease"
+ #define PROCFS_OSPATTERN "%u.%u.%u"
+ #endif
+ 
+diff -urN a/library/vmstat.c b/library/vmstat.c
+--- a/library/vmstat.c	2026-12-22 22:51:30.796487248 +0200
++++ b/library/vmstat.c	2026-12-22 22:51:33.996487211 +0200
+@@ -38,7 +38,7 @@
+ #include "vmstat.h"
+ 
+ 
+-#define VMSTAT_FILE  "/proc/vmstat"
++#define VMSTAT_FILE  "/kern/vmstat"
+ #define VMSTAT_BUFF  8192
+ 
+ /* ------------------------------------------------------------- +
+diff -urN a/library/wchan.c b/library/wchan.c
+--- a/library/wchan.c	2026-12-22 22:51:30.776487248 +0200
++++ b/library/wchan.c	2026-12-22 22:51:33.876487212 +0200
+@@ -34,7 +34,7 @@
+    ssize_t num;
+    int fd;
+ 
+-   snprintf(buf, sizeof buf, "/proc/%d/wchan", pid);
++   snprintf(buf, sizeof buf, "/kern/%d/wchan", pid);
+    fd = open(buf, O_RDONLY);
+    if (fd==-1) return "?";
+ 
+diff -urN a/local/fileutils.c b/local/fileutils.c
+--- a/local/fileutils.c	2026-12-22 22:51:29.736487260 +0200
++++ b/local/fileutils.c	2026-12-22 22:51:34.726487203 +0200
+@@ -7,7 +7,11 @@
+ #else
+ /* FIXME: use a more portable definition of __fpending() (from gnulib?) */
+ # include <stdio.h>
+-# define __fpending(fp) ((fp)->_p - (fp)->_bf._base)
++# ifdef __MINT__
++#  define __fpending(fp) ((fp)->__bufp - (fp)->__buffer)
++# else
++#  define __fpending(fp) ((fp)->_p - (fp)->_bf._base)
++# endif
+ #endif
+ #include <stdlib.h>
+ #include <unistd.h>
+diff -urN a/local/mint.h b/local/mint.h
+--- a/local/mint.h	1970-01-01 02:00:00.000000000 +0200
++++ b/local/mint.h	2026-12-22 22:51:34.536487205 +0200
+@@ -0,0 +1,91 @@
++/* mint.h: what procps needs and FreeMiNT or mintlib lacks (SpareMiNT 2)
++
++   /kern is close to Linux's /proc, but its folders can't be opened with
++   open(). procps keeps such a handle for the folder of the current process.
++   Here that "handle" is the process number, and the functions that take a
++   file relative to it build the whole path. */
++#ifndef PROCPS_MINT_H
++#define PROCPS_MINT_H
++#ifndef _GNU_SOURCE
++#define _GNU_SOURCE 1
++#endif
++#include <sys/types.h>
++#include <sys/stat.h>
++#include <stdio.h>
++#include <fcntl.h>
++#include <unistd.h>
++#include <signal.h>
++
++#ifndef AT_EACCESS
++#define AT_EACCESS 0x200
++#endif
++
++static inline int mint_openat(int pid, const char *what, int flags)
++{
++	char path[64];
++	snprintf(path, sizeof path, "/kern/%d/%s", pid, what);
++	return open(path, flags);
++}
++#define openat(pid, what, flags, ...) mint_openat(pid, what, flags)
++
++static inline int mint_statat(int pid, const char *what, struct stat *sb)
++{
++	char path[64];
++	snprintf(path, sizeof path, "/kern/%d/%s", pid, what);
++	return stat(path, sb);
++}
++
++static inline ssize_t mint_readlinkat(int pid, const char *what, char *buf, size_t len)
++{
++	char path[64];
++	snprintf(path, sizeof path, "/kern/%d/%s", pid, what);
++	return readlink(path, buf, len);
++}
++#define readlinkat mint_readlinkat
++
++static inline int mint_accessat(int pid, const char *what, int mode)
++{
++	char path[64];
++	snprintf(path, sizeof path, "/kern/%d/%s", pid, what);
++	return access(path, mode);
++}
++#define faccessat(pid, what, mode, flags) mint_accessat(pid, what, mode)
++
++/* mintlib's headers don't have these */
++#ifndef O_CLOEXEC
++#define O_CLOEXEC 0
++#endif
++#ifndef TAB3
++#define TAB3 0
++#endif
++#ifndef SIGRTMIN
++#define SIGRTMIN NSIG
++#define SIGRTMAX NSIG
++#endif
++#ifndef _NSIG
++#define _NSIG NSIG
++#endif
++
++/* no sigqueue() */
++union sigval { int sival_int; void *sival_ptr; };
++
++/* numbers in /kern are always written with a point */
++#include <locale.h>
++#ifndef LC_GLOBAL_LOCALE
++typedef int locale_t;
++#define LC_GLOBAL_LOCALE 0
++#define LC_NUMERIC_MASK 0
++#define newlocale(mask, name, base) 0
++#define uselocale(l) ((void)(l))
++#define freelocale(l) ((void)(l))
++#endif
++
++/* terminal of a process: its number (0: none) and, if asked for, its name */
++extern unsigned mint_tty(int pid, char *name, size_t len);
++/* mintlib has the clocks, but all of them count from 1970 */
++#include <time.h>
++extern int mint_boottime(struct timespec *ts);
++
++/* when the process started, in ticks since the system started */
++extern unsigned long long mint_ticks_at_start(int pid);
++#endif
+diff -urN a/local/nls.h b/local/nls.h
+--- a/local/nls.h	2026-12-22 22:51:29.796487260 +0200
++++ b/local/nls.h	2026-12-22 22:51:34.706487203 +0200
+@@ -44,9 +44,13 @@
+ #else
+ 
+ typedef int nl_item;
++#ifdef __MINT__
++# define nl_langinfo(item)	"US-ASCII"
++#else
+ extern char *langinfo_fallback(nl_item item);
+ 
+ # define nl_langinfo	langinfo_fallback
++#endif
+ 
+ enum {
+ 	CODESET = 1,
+diff -urN a/local/procio.c b/local/procio.c
+--- a/local/procio.c	2026-12-22 22:51:29.746487260 +0200
++++ b/local/procio.c	2026-12-22 22:51:34.736487203 +0200
+@@ -124,7 +124,7 @@
+ 	cookie->length = 0;
+ 	cookie->delim = delim;
+ 
+-	cookie->fd = openat(AT_FDCWD, path, flags);
++	cookie->fd = open(path, flags);
+ 	if (cookie->fd < 0) {
+ 		int errsv = errno;
+ 		free(cookie->buf);
+diff -urN a/src/pgrep.c b/src/pgrep.c
+--- a/src/pgrep.c	2026-12-22 22:51:29.476487263 +0200
++++ b/src/pgrep.c	2026-12-22 22:51:33.676487215 +0200
+@@ -42,7 +42,9 @@
+ #include <stdbool.h>
+ #include <time.h>
+ #include <sys/syscall.h>
++#ifndef __MINT__
+ #include <sys/mman.h>
++#endif
+ 
+ #ifdef ENABLE_PIDWAIT
+ #include <sys/epoll.h>
+@@ -1018,6 +1020,11 @@
+     return -1;
+ }
+ 
++#ifdef __MINT__
++/* kill() does the work */
++#define pidfd_open(pid, flags) (-1)
++#define process_mrelease(fd, flags) (errno = ENOSYS, -1)
++#else
+ #if !defined(HAVE_PIDFD_OPEN)
+ 
+ #ifndef SYS_pidfd_open
+@@ -1067,6 +1074,8 @@
+ }
+ #endif
+ 
++#endif
++
+ static void parse_opts (int argc, char **argv)
+ {
+     char opts[64] = "";
+@@ -1387,6 +1396,7 @@
+ 
+ inline static int execute_kill(int pidfd, pid_t pid, int sig_num)
+ {
++#ifndef __MINT__
+     if (pidfd >= 0) {
+         siginfo_t sinfo;
+         int rc;
+@@ -1403,9 +1413,12 @@
+         if (rc == 0 || errno != ENOSYS)
+             return rc;
+     } // ENOSYS will fall through to below
++#endif
++#ifndef __MINT__
+     if (use_sigqueue)
+         return sigqueue(pid, sig_num, sigval);
+     else
++#endif
+         return kill(pid, sig_num);
+ }
+ 
+diff -urN a/src/pidof.c b/src/pidof.c
+--- a/src/pidof.c	2026-12-22 22:51:29.196487267 +0200
++++ b/src/pidof.c	2026-12-22 22:51:33.566487216 +0200
+@@ -124,7 +124,7 @@
+ 	ssize_t path_alloc_size;
+ 	ssize_t len;
+ 
+-	snprintf(link, sizeof(link), "/proc/%d/%s", pid, base_name);
++	snprintf(link, sizeof(link), "/kern/%d/%s", pid, base_name);
+ 
+ 	len = path_alloc_size = 0;
+ 	result = NULL;
+diff -urN a/src/pmap.c b/src/pmap.c
+--- a/src/pmap.c	2026-12-22 22:51:29.246487266 +0200
++++ b/src/pmap.c	2026-12-22 22:51:33.776487214 +0200
+@@ -165,7 +165,7 @@
+ 	char mapbuf_b[256];
+     FILE *fp;
+ 
+-    if ( (fp = fopen("/proc/self/maps", "r")) == NULL)
++    if ( (fp = fopen("/kern/self/maps", "r")) == NULL)
+ 		return;
+ 
+ 	/* create */
+@@ -584,11 +584,11 @@
+ 	printf("%u:   %s\n", PIDS_VAL(tgid, s_int, p), PIDS_VAL(cmdline, str, p));
+ 
+ 	if (x_option || X_option || c_option) {
+-		snprintf(buf, sizeof buf, "/proc/%u/smaps", PIDS_VAL(tgid, s_int, p));
++		snprintf(buf, sizeof buf, "/kern/%u/smaps", PIDS_VAL(tgid, s_int, p));
+ 		if ((fp = fopen(buf, "r")) == NULL)
+ 			return 1;
+ 	} else {
+-		snprintf(buf, sizeof buf, "/proc/%u/maps", PIDS_VAL(tgid, s_int, p));
++		snprintf(buf, sizeof buf, "/kern/%u/maps", PIDS_VAL(tgid, s_int, p));
+ 		if ((fp = fopen(buf, "r")) == NULL)
+ 			return 1;
+ 	}
+@@ -1209,7 +1209,7 @@
+ 		char *walk = *argv++;
+ 		char *endp;
+ 		unsigned long pid;
+-		if (!strncmp("/proc/", walk, 6)) {
++		if (!strncmp("/kern/", walk, 6)) {
+ 			walk += 6;
+ 			/*  user allowed to do: pmap /proc/PID */
+ 			if (*walk < '0' || *walk > '9')
+diff -urN a/src/ps/output.c b/src/ps/output.c
+--- a/src/ps/output.c	2026-12-22 22:51:29.626487262 +0200
++++ b/src/ps/output.c	2026-12-22 22:51:33.416487218 +0200
+@@ -51,12 +51,17 @@
+ 
+ #include <ctype.h>
+ #if ENABLE_LIBSELINUX
++#ifndef __MINT__
+ #include <dlfcn.h>
+ #endif
++#endif
+ #include <ctype.h>
+ #include <fcntl.h>
+ #include <grp.h>
++#ifdef HAVE_LANGINFO_H
+ #include <langinfo.h>
++#endif
++#include "nls.h"
+ #include <limits.h>
+ #include <pwd.h>
+ #include <stdio.h>
+@@ -68,7 +73,9 @@
+ #include <wctype.h>
+ 
+ #include <sys/ioctl.h>
++#ifndef __MINT__
+ #include <sys/mman.h>
++#endif
+ #include <sys/resource.h>
+ #include <sys/types.h>
+ 
+@@ -1519,7 +1526,7 @@
+     ssize_t num_read;
+     int fd;
+ 
+-    snprintf(filename, sizeof filename, "/proc/%d/attr/current", rSv(ID_TGID, s_int, pp));
++    snprintf(filename, sizeof filename, "/kern/%d/attr/current", rSv(ID_TGID, s_int, pp));
+ 
+     if ((fd = open(filename, O_RDONLY, 0)) != -1) {
+       num_read = read(fd, outbuf, OUTBUF_SIZE-1);
+@@ -2379,6 +2386,12 @@
+ 
+     // add page_size-1 to round up
+     outbuf_pages = (OUTBUF_SIZE+SPACE_AMOUNT+page_size-1)/page_size;
++#ifdef __MINT__
++    outbuf = malloc(page_size * (outbuf_pages+1));
++    if(!outbuf)
++        catastrophic_failure(__FILE__, __LINE__, _("please report this bug"));
++    memset(outbuf, (delimiter_option?delimiter_option:' '), SPACE_AMOUNT);
++#else
+     outbuf = mmap(
+ 	    0,
+ 	    page_size * (outbuf_pages+1), // 1 more, for guard page at high addresses
+@@ -2394,6 +2407,7 @@
+     if(SPACE_AMOUNT==page_size)
+ 	mprotect(outbuf, page_size, PROT_READ);
+     mprotect(outbuf + page_size*outbuf_pages, page_size, PROT_NONE); // guard page
++#endif
+     saved_outbuf = outbuf + SPACE_AMOUNT;
+     // available space:  page_size*outbuf_pages-SPACE_AMOUNT
+     seconds_since_1970 = time(NULL);
+diff -urN a/src/pwdx.c b/src/pwdx.c
+--- a/src/pwdx.c	2026-12-22 22:51:29.456487264 +0200
++++ b/src/pwdx.c	2026-12-22 22:51:33.696487215 +0200
+@@ -53,7 +53,7 @@
+ 	long pid;
+ 	char *end = NULL;
+ 
+-	if (!strncmp("/proc/", input, 6))
++	if (!strncmp("/kern/", input, 6))
+ 		skip = 6;
+ 	errno = 0;
+ 	pid = strtol(input + skip, &end, 10);
+@@ -108,7 +108,7 @@
+ 	for (i = 0; i < argc; i++) {
+ 		char *s;
+ 		ssize_t len, buflen;
+-		/* Constant 10 is the length of strings "/proc/" + "/cwd" */
++		/* Constant 10 is the length of strings "/kern/" + "/cwd" */
+ 		char *buf;
+ 		buflen = 10 + strlen(argv[i]) + 1;
+ 		buf = xmalloc(buflen);
+@@ -122,7 +122,7 @@
+ 		 * the first char is possible
+ 		 */
+ 		if (argv[i][0] != '/')
+-			snprintf(buf, buflen, "/proc/%s/cwd", argv[i]);
++			snprintf(buf, buflen, "/kern/%s/cwd", argv[i]);
+ 		else
+ 			snprintf(buf, buflen, "%s/cwd", argv[i]);
+ 
+diff -urN a/src/sysctl.c b/src/sysctl.c
+--- a/src/sysctl.c	2026-12-22 22:51:29.236487266 +0200
++++ b/src/sysctl.c	2026-12-22 22:51:33.766487214 +0200
+@@ -58,7 +58,7 @@
+ /*
+  *    Globals...
+  */
+-static const char PROC_PATH[] = "/proc/sys/";
++static const char PROC_PATH[] = "/kern/sys/";
+ static const char DEFAULT_PRELOAD[] = "/etc/sysctl.conf";
+ static const char *DEPRECATED[] = {
+ 	"base_reachable_time",
+diff -urN a/src/top/top.c b/src/top/top.c
+--- a/src/top/top.c	2026-12-22 22:51:29.306487265 +0200
++++ b/src/top/top.c	2026-12-22 22:51:33.616487215 +0200
+@@ -35,6 +35,7 @@
+ #undef    raw
+ #undef    tab
+ #undef    TTY
++#undef    buttons            // a member name in <mint/ostruct.h>
+ #include <termios.h>
+ #include <time.h>
+ #include <unistd.h>
+@@ -62,6 +63,11 @@
+ #ifndef CLOCK_BOOTTIME
+ #define CLOCK_BOOTTIME CLOCK_MONOTONIC
+ #endif
++#ifdef __MINT__
++#define BOOTTIME(ts) mint_boottime(ts)
++#else
++#define BOOTTIME(ts) clock_gettime(CLOCK_BOOTTIME, ts)
++#endif
+ 
+ /*######  Miscellaneous global stuff  ####################################*/
+ 
+@@ -2832,7 +2838,7 @@
+       while (sem_wait(&Semaphore_tasks_beg) == -1 && errno == EINTR)
+          ;
+ #endif
+-      if (0 != clock_gettime(CLOCK_BOOTTIME, &ts))
++      if (0 != BOOTTIME(&ts))
+          Frame_etscale = 0;
+       else {
+          uptime_cur = (ts.tv_sec + ts.tv_nsec * 1.0e-9);
+@@ -5917,7 +5923,7 @@
+                if (num > GET_NUM_NOT) {
+                   if (num < -20 || num > +19)
+                      show_msg(N_txt(AGNI_invalid_txt));
+-                  else if (0 > (fd = open(fmtmk("/proc/%d/autogroup", pid), O_WRONLY)))
++                  else if (0 > (fd = open(fmtmk("/kern/%d/autogroup", pid), O_WRONLY)))
+                      show_msg(fmtmk(N_fmt(AGNI_notopen_fmt), strerror(errno)));
+                   else {
+                      char buf[TNYBUFSIZ];
+diff -urN a/src/w.c b/src/w.c
+--- a/src/w.c	2026-12-22 22:51:29.236487266 +0200
++++ b/src/w.c	2026-12-22 22:51:33.706487214 +0200
+@@ -39,7 +39,9 @@
+ #include <stdlib.h>
+ #include <string.h>
+ #include <sys/ioctl.h>
++#ifndef __MINT__
+ #include <sys/mman.h>
++#endif
+ #include <sys/stat.h>
+ #include <sys/types.h>
+ #include <termios.h>
+@@ -833,9 +835,11 @@
+ 	endutxent();
+ #else
+ 	utmpname(UTMP_FILE);
+-	setutent();
+-        u = getutline(&search);
+-	endutent();
++	if (access(UTMP_FILE, F_OK) == 0) {
++	    setutent();
++	    u = getutline(&search);
++	    endutent();
++	}
+ #endif
+     }
+ #endif // SYSTEMD
+@@ -1185,13 +1189,14 @@
+ 	setutxent();
+ #else
+ 	utmpname(UTMP_FILE);
+-	setutent();
++	if (access(UTMP_FILE, F_OK) == 0)
++	    setutent();
+ #endif
+ 	for (;;) {
+ #ifdef HAVE_UTMPX_H
+ 		u = getutxent();
+ #else
+-		u = getutent();
++		u = access(UTMP_FILE, F_OK) == 0 ? getutent() : NULL;
+ #endif
+ 		if (!u)
+ 			break;
+diff -urN a/src/watch.c b/src/watch.c
+--- a/src/watch.c	2026-12-22 22:51:29.226487266 +0200
++++ b/src/watch.c	2026-12-22 22:51:33.736487214 +0200
+@@ -969,6 +969,12 @@
+ 			(void)!write(STDERR_FILENO, errmsg, strlen(errmsg));
+ 			_Exit(0x7f);  // sort of like sh
+ 		}
++#ifdef __MINT__
++		/* Start the shell directly. system() uses vfork(), and FreeMiNT gives
++		   the parent the wrong stack when a child calls vfork() right after
++		   fork(). */
++		execl("/bin/sh", "sh", "-c", command, (char *)NULL);
++#endif
+ 		status = system(command);
+ 		// errno from system() not guaranteed
+ 		// -1 = error from system() (exec(), wait(), ...), not command

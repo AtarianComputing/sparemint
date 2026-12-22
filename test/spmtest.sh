@@ -248,6 +248,14 @@ povray +Is.pov +Os.png +FN +W20 +H15 -D > /dev/null 2>&1; [ $(stat -c %s s.png) 
 printf '%%%%\n[0-9]+ printf("N");\n%%%%\nint yywrap(void){return 1;}\nint main(void){yylex();return 0;}\n' > l.l; flex l.l && gcc lex.yy.c -o l && [ "$(echo a12 | ./l)" = aN ] && echo "flex OK"
 printf '       IDENTIFICATION DIVISION.\n       PROGRAM-ID. HI.\n       PROCEDURE DIVISION.\n           DISPLAY "COBOL".\n           STOP RUN.\n' > hi.cob; cobc -x hi.cob && [ "$(./hi)" = COBOL ] && echo "cobol OK"
 printf '#include <ncursesw/ncurses.h>\nint main(void){return !curses_version();}\n' > w.c; gcc w.c -o w $(pkg-config --libs ncursesw) && ./w && echo "ncursesw OK"
+sleep 30 & P=$!
+[ "$(ps -o comm= -p $P)" = sleep ] && ps -ef | grep -q '[s]leep 30' && echo "ps OK"
+[ "$(pgrep -x sleep)" = $P ] && pkill -x sleep && ! wait $P 2>/dev/null && echo "pgrep and pkill OK"
+[ $(free -k | awk '/^Mem/ {print $2}') = $(awk '/^MemTotal/ {print $2}' /kern/meminfo) ] && echo "free OK"
+( while :; do :; done ) & P=$!
+top -b -n 2 -d 3 -p $P | tail -1 | awk '{exit !($9 > 60)}' && echo "top OK"
+kill $P; wait $P 2>/dev/null
+timeout 5 watch -g -n 1 date < /dev/console > /dev/null 2>&1 && echo "watch OK"
 ping -c 1 127.0.0.1 | grep -q '1 packets received\|1 received' && echo "ping OK"
 cd /root/rpms; rm -rf /tmp/to
 echo "== timezone"

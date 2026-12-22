@@ -30,7 +30,7 @@ freetype2 libwebp giflib pixman graphite2 libwmf aalib ImageMagick
 SDL SDL_image SDL_mixer SDL_net SDL_sound SDL_ttf SDL_gfx smpeg physfs
 libaacplus fdk-aac x264 libaom pth openh264
 autoconf automake chkconfig p7zip zoo arc dhcp gdbm libassuan libksba mksh
-nano rsync e2fsprogs sudo psmisc git perl
+nano rsync e2fsprogs sudo psmisc procps-ng git perl
 minicom arj timezone
 mintbin mintlib binutils gcc"
 # --list: print the build order (for tools/check-order.py)

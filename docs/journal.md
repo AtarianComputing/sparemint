@@ -58,6 +58,12 @@ in Finnish time. Details are in the commit messages and in
 - Manuals for `ls`, `cp` and 100 others of coreutils (they were never in our
   package), the info reader, `/etc/services` and `/etc/protocols`, and the
   wide character libraries of ncurses. GnuCOBOL works: it needs the compiler.
+- procps-ng 4.0.8: `ps`, `top`, `free`, `pgrep`, `pkill`, `w`, `watch` and
+  `tload`. SpareMiNT 2 had no `ps` at all. Mark Duckworth (piku) pointed to
+  the first port, 3.3.2 from 2015, which showed that `/kern` has what they
+  need. The patch for the current version is new.
+- Found with `watch`: a FreeMiNT fault when a child calls `vfork()` right
+  after `fork()` (see docs/mint-gaps.md).
 - xz adapts to the memory. Its default level failed on Ataris with less than
   about 100 MB.
 - A test that starts every program once (511 of them). Five crashed; all are
