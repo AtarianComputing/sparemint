@@ -31,6 +31,7 @@ mkdir -p "$CW/spm-build"
 # and a copy is kept for later runs.
 if [ ! -d "$TC" ]; then
 	log "toolchain ($key)"
+	rm -rf "$C/src" "$C/build-tc"          # fresh clones, as on GitHub
 	PREFIX=$CW/cross-spm SRC=$C/src BLD=$C/build-tc "$REPO/build/build-toolchain.sh" \
 		> "$C/toolchain.log" 2>&1 || { echo "toolchain failed: $C/toolchain.log"; exit 1; }
 	rm -rf "$C"/toolchain-* "$C/build-tc"

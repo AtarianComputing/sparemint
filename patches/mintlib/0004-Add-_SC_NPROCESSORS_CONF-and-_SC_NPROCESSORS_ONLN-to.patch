@@ -23,7 +23,7 @@ index 984024c..cf47f95 100644
 @@ -44,6 +44,8 @@
  #define _SC_GETPW_R_SIZE_MAX	8 /* passwd buffer size */
  #define _SC_GETGR_R_SIZE_MAX	9 /* group buffer size */
- #define _SC_PHYS_PAGES	10	/* physical pages */
+ #define _SC_AVPHYS_PAGES	10	/* available physical pages */
 +#define _SC_NPROCESSORS_CONF	11 /* processors configured */
 +#define _SC_NPROCESSORS_ONLN	12 /* processors online */
  
