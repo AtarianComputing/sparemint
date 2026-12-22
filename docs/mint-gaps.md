@@ -18,6 +18,8 @@ paging, and most programs work without it.
 | GCC 13 with 68060 tuning at -O2 writes an invalid `sub.l` | The assembler stops | coreutils: `dd.c` built at -O1 | m68k-atari-mint-gcc#54, duplicate of GCC bug 115010 |
 | Kernel `Fpoll()`: when a signal interrupts it, each closed descriptor in the list is still counted on top of `EINTR` (-128), so `poll()` fails with -127, `ECHRNG`. It also waits instead of reporting them at once. `sys/dosfile.c`, `sys_f_poll()` | Programs using poll and signals fail at random | sudo: `--disable-poll` (uses select) | not reported yet |
 | `getgrnam()`, `getgrent()`: a group without members gets one member with an empty name (`pwdgrp/grp.c`: the line's end counts as a name) | Programs think the group is in use | shadow: userdel kept the user's group, so the name could not be used again (`shadow-4.1.4.3-mint-emptygroup.patch`) | not reported yet |
+| Kernel `_mint_bzero()`: asked to clear 1 or 2 bytes at an address that isn't a multiple of 4, it can clear everything up to the end of the memory (`size -= cruft` goes below zero) | "Bus Error" when a program reads one or two bytes from `/dev/zero`, or from the end of a file whose last block was left out (a hole). `mke2fs -d` leaves out blocks of zeros, so disk images made with it have such files; rpm then crashed on a package | Packages: none needed. Test machine: those files are copied in again (`test/spm-machine.sh`) | not reported yet |
+| `ftruncate()` can't make a file longer on ext2 (`EACCES`) | `cp` of a file with a hole at its end: "failed to extend" | None yet: `cp --sparse=never` | |
 | `setsid()` fails when `/dev/tty` can't be opened | sshd logs "setsid: Bad file descriptor" | None needed, logins work | not reported yet |
 
 ## Missing functions

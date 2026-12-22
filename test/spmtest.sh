@@ -4,6 +4,7 @@
 # run, repeated passes until nothing more installs.
 exec >/h/spmtest.log 2>&1
 cd /root/rpms
+for f in /h/rpms/*.rpm; do [ -f "$f" ] && rm -f ${f##*/} && cp "$f" . && echo "copied: ${f##*/}"; done
 ALL=$(ls *.rpm)
 rpm --initdb
 rpm --import /root/rpms/atari-mint-cross.asc

@@ -42,7 +42,8 @@ fi
 
 [ $# -gt 0 ] || { echo "usage: $0 RPM... | --run [secs]"; exit 1; }
 M=$A/boot/mint/1-19-cur
-rm -rf "$A/root" "$A/boot" && mkdir -p "$A/root/root/rpms" "$M" "$A/drive_c"
+rm -rf "$A/root" "$A/boot" && mkdir -p "$A/root/root/rpms" "$M" "$A/drive_c/rpms"
+rm -f "$A/drive_c/rpms"/*
 # Packages named in SPM_BOOT (default: all) are unpacked as the bootstrap root;
 # every RPM is also copied to /root/rpms for rpm to install properly.
 for r in "$@"; do
@@ -51,6 +52,13 @@ for r in "$@"; do
 		python3 "$REPO/tools/rpmtool.py" x "$r" "$A/root"
 	fi
 	cp "$r" "$A/root/root/rpms/"
+	# mke2fs -d leaves out blocks of zeros. If the last one is left out and only
+	# a byte or two long, reading it can crash (docs/mint-gaps.md, bzero): the
+	# test script copies such a file again from H:.
+	t=$(($(stat -c %s "$r") % 1024))
+	if [ $t -gt 0 ] && [ $t -lt 3 ] && [ -z "$(tail -c $t "$r" | tr -d '\0')" ]; then
+		cp "$r" "$A/drive_c/rpms/"
+	fi
 done
 [ -z "${SPM_KEYS:-}" ] || cp $SPM_KEYS "$A/root/root/rpms/"
 # Top-level folders: MiNT's root (U:\) holds only the sln links from mint.cnf,

@@ -61,6 +61,17 @@ failures.
 - sudo passed its first tests and still failed on a real terminal. One of the
   reasons is a bug in the kernel's `Fpoll()`; sudo now uses select instead.
 
+- GitHub's build of the 177 packages failed after two hours on the last but one
+  package: arj's source had no address. The local builds had the archive lying
+  around. `tools/check-sources.sh` now downloads everything into an empty
+  folder before a push, and every archive has a checksum.
+- ftp.gnu.org was unreachable in the evening; the build uses a GNU mirror then.
+- rpm crashed with a bus error on one of the new packages. Not the package's
+  fault and not rpm's: the kernel's `_mint_bzero()` clears far too much when
+  asked for one or two bytes at certain addresses, and our test disk image had
+  a file that led to it. Found, proven with a small program, and written down
+  in mint-gaps.md.
+
 - bsdtar never worked: the published 3.3.2 can't read a folder, and 3.8.11
   could, but failed on symbolic links, because MiNT numbers file types its own
   way. It had never been run, only built. Fixed on `next`, and part of the
