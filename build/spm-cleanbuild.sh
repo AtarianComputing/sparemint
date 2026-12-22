@@ -72,7 +72,12 @@ built=$(sed -n 's/^=== built://p' "$C/buildall.log" | wc -w)
 	echo
 	python3 "$REPO/tools/cmp-configure.py" "$CW/spm-build/logs" "$WORK/spm-build/logs"
 	echo
-	[ -z "$failed" ] && WORK=$CW "$REPO/build/spm-repo.sh" "$C/site" 2>&1 | tail -1
+	rm -f "$C/repo.ok"
+	if [ -z "$failed" ]; then
+		WORK=$CW "$REPO/build/spm-repo.sh" "$C/site" "$C/srpms" > "$C/repo.log" 2>&1 && touch "$C/repo.ok"
+		tail -2 "$C/repo.log"
+		[ -e "$C/repo.ok" ] || echo "site: FAILED ($C/repo.log)"
+	fi
 } > "$C/summary.txt" 2>&1
 cat "$C/summary.txt"
-[ -z "$failed" ]
+[ -z "$failed" ] && [ -e "$C/repo.ok" ]

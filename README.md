@@ -136,22 +136,30 @@ specs or build scripts change, and publishes it with GitHub Pages:
 | --- | --- |
 | `m68020/`, `noarch/` | the RPM packages |
 | `SPMINDEX` | the package index, for EasyMiNT and scripts |
+| `toolchain-sources.txt` | the commits of mintlib, GCC etc. the programs are linked with |
 | `index.html` | the same as a web page |
 
 `SPMINDEX` is plain text in the style of Debian's `Packages` file: one
 record per package, one `Field: value` per line, records separated by an
 empty line. Fields: `Package`, `Version`, `Arch`, `File` (path in the
 repository), `Size`, `Installed-Size`, `SHA256`, `Summary`, `License`,
-`Vendor`, `Depends` (the packages in the repository that provide what this
+`Vendor`, `Source` (the source rpm), `Depends` (the packages in the repository that provide what this
 one requires, space-separated), and one line per `Provides` and `Requires`.
 The build fails if a requirement is not provided within the repository.
+
+**Source code:** every package has a source rpm with the original source,
+all patches and the spec file. They are in the GitHub release
+[source-rpms](https://github.com/AtarianComputing/sparemint/releases/tag/source-rpms),
+linked from each package on the web page; the build stops if one is missing.
+Older versions stay available there.
 
 Packages are not signed yet: check downloads against the SHA256 sums.
 perl and timezone are Thorsten Otto's packages
 (`build/thirdparty.txt`), recompressed with gzip so they install with little free RAM,
 until SpareMiNT builds its own.
 
-`build/spm-repo.sh SITE` assembles the repository locally.
+`build/spm-repo.sh SITE [SRC]` assembles the repository locally, with the
+source rpms in `SRC`; `build/spm-publish-src.sh SRC` uploads them.
 
 ## Building packages
 
@@ -173,7 +181,7 @@ WORK=~/atari-work build/spm-rpmbuild.sh zlib cross 020 # a library: cross + nati
 WORK=~/atari-work build/spm-buildall.sh               # the whole base set
 ```
 
-Results go to `$WORK/spm-build/RPMS/`. `build/macros.sparemint` holds the
+Results go to `$WORK/spm-build/RPMS/` and `$WORK/spm-build/SRPMS/`. `build/macros.sparemint` holds the
 differences from RPMint's macros: gzip payload, vendor, and which CPUs
 libraries are built for (68020-60, ColdFire and 68000).
 

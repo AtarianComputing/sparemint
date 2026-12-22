@@ -78,4 +78,14 @@ for cpu in -m68000 -m68020-60; do
 		|| { echo "toolchain self-test failed ($cpu)" >&2; exit 1; }
 done
 rm -rf "$TST"
+# what went into it: this code is linked into every package, so the exact
+# commits are published with them (spm-repo.sh)
+{
+	echo "# Toolchain and libraries linked into the SpareMiNT 2 packages"
+	for r in "$SRC/binutils" "$SRC/gcc" "$SRC/mintlib" "$SRC/fdlibm" "$SRC/gemlib" "$SRC/mintbin"; do
+		echo "$(git -C "$r" remote get-url origin) $(git -C "$r" rev-parse HEAD)"
+	done
+	echo "# plus these patches to mintlib, from https://github.com/AtarianComputing/sparemint"
+	(cd "$REPO" && ls patches/mintlib/*.patch)
+} > "$PREFIX/SOURCES.txt"
 echo "Toolchain ready in $PREFIX"

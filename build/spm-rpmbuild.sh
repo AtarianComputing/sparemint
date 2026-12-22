@@ -2,7 +2,8 @@
 # Build a SpareMiNT 2 package from a th-otto/rpmint spec with our GCC 13 mintelf
 # toolchain. Usage: WORK=~/atari-work spm-rpmbuild.sh NAME [CPU...]
 #   CPU: 020 (default), 000, v4e, or cross (library headers+archives, installed
-#   into the toolchain sys-root). Output: $WORK/spm-build/RPMS/<arch>/
+#   into the toolchain sys-root). Output: $WORK/spm-build/RPMS/<arch>/ and
+#   the source rpm in $WORK/spm-build/SRPMS/
 # SPM_RPMBUILD=-bc stops after %build, before packaging and stripping (for
 # addr2line, remove the spec's closing "make distclean" first).
 # SPM_FETCH_ONLY=1 stops once the sources are downloaded (to check them).
@@ -185,7 +186,7 @@ for cpu in $cpus; do
 		continue
 	fi
 	case $cpu in 000) arch=m68k;; 020) arch=m68020;; v4e) arch=m5475;; esac
-	rpmbuild ${SPM_RPMBUILD:--bb} --nodeps \
+	rpmbuild ${SPM_RPMBUILD:--ba} --nodeps \
 		--define "_topdir $B" \
 		--define "_rpmint_installdir $CROSS/m68k-atari-mintelf" \
 		--define "_spm_cmake_toolchain $B/cmake/Platform/mintelf.cmake" \

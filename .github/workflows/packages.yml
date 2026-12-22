@@ -50,6 +50,8 @@ jobs:
     needs: toolchain
     runs-on: ubuntu-24.04
     timeout-minutes: 340
+    permissions:
+      contents: write     # the source rpms go to a release
     steps:
       - uses: actions/checkout@v5
       - uses: actions/cache/restore@v5
@@ -81,7 +83,7 @@ jobs:
           env --default-signal=PIPE build/spm-buildall.sh | tee buildall.log
           grep -q '^=== FAILED:$' buildall.log
       - name: Assemble the repository
-        run: build/spm-repo.sh site
+        run: build/spm-repo.sh site srpms
       - if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -89,6 +91,12 @@ jobs:
           path: |
             buildall.log
             ${{ env.WORK }}/spm-build/logs
+      # before the site: no package goes online without its source
+      - name: Publish the source rpms
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: build/spm-publish-src.sh srpms
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site

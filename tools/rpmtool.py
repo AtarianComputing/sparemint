@@ -6,6 +6,7 @@
   rpmtool.py deps  PKG.rpm...          requirements the given set does not provide
   rpmtool.py index DIR                 write DIR/SPMINDEX for the RPMs under DIR; fails if a
                                        requirement is not provided within DIR
+  rpmtool.py srcindex DIR              write DIR/SRPMINDEX for the source rpms in DIR
   rpmtool.py repack PKG.rpm... DIR     recompress payloads with gzip -9 into DIR
                                        (low memory to install; drops GPG signature)
   rpmtool.py x     PKG.rpm DESTDIR [ONLY]  (ONLY: just files under this path)
@@ -22,7 +23,7 @@ TAGS = {1000: 'NAME', 1001: 'VERSION', 1002: 'RELEASE', 1006: 'BUILDTIME',
         1050: 'REQUIREVERSION', 1064: 'RPMVERSION', 1085: 'PREINPROG', 1086: 'POSTINPROG',
         1116: 'DIRINDEXES', 1117: 'BASENAMES', 1118: 'DIRNAMES', 1124: 'PAYLOADFORMAT',
         1125: 'PAYLOADCOMPRESSOR', 1126: 'PAYLOADFLAGS', 1132: 'PLATFORM', 5011: 'FILEDIGESTALGO',
-        1027: 'OLDFILENAMES', 1030: 'FILEMODES', 1004: 'SUMMARY', 1009: 'SIZE',
+        1027: 'OLDFILENAMES', 1035: 'FILEDIGESTS', 1030: 'FILEMODES', 1004: 'SUMMARY', 1009: 'SIZE',
         1011: 'VENDOR', 1014: 'LICENSE'}
 
 
@@ -249,6 +250,7 @@ def index(paths, root):
                ('SHA256', hashlib.sha256(data).hexdigest()),
                ('Summary', _first(h.get('SUMMARY', ''))),
                ('License', h.get('LICENSE', '')), ('Vendor', h.get('VENDOR', '')),
+               ('Source', h.get('SOURCERPM', '')),
                ('Depends', ' '.join(sorted(dep)))]
         rec += [('Provides', n) for n in h.get('PROVIDENAME', [])]
         rec += [('Requires', r) for r in requires(h) if not r.startswith('rpmlib(')]
@@ -256,6 +258,22 @@ def index(paths, root):
     with open(os.path.join(root, 'SPMINDEX'), 'w', encoding='utf-8', newline='\n') as fh:
         fh.write('\n'.join(out))
     return missing
+
+
+def srcindex(root):
+    """Write root/SRPMINDEX: one line per source rpm, FILE DIGEST. DIGEST is
+    over the names and digests of the files inside, so it only changes when
+    the sources, patches or spec do, not with the build time."""
+    import hashlib
+    out = []
+    for f in sorted(os.listdir(root)):
+        if f.endswith('.src.rpm'):
+            h, _ = parse(os.path.join(root, f))
+            files = sorted(zip(h['BASENAMES'], h['FILEDIGESTS']))
+            out.append('%s %s\n' % (f, hashlib.sha256(repr(files).encode()).hexdigest()))
+    with open(os.path.join(root, 'SRPMINDEX'), 'w', encoding='utf-8', newline='\n') as fh:
+        fh.writelines(out)
+    return len(out)
 
 
 def main(argv):
@@ -301,6 +319,8 @@ def main(argv):
         for n in sorted(missing):
             print('unresolved: %-34s needed by %s' % (n, ' '.join(sorted(missing[n]))))
         sys.exit(1 if missing else 0)
+    elif cmd == 'srcindex':
+        print('%s/SRPMINDEX: %d source rpms' % (argv[2], srcindex(argv[2])))
     elif cmd == 'repack':
         for path in argv[2:-1]:
             dst = os.path.join(argv[-1], os.path.basename(path))
