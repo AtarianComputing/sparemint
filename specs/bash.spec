@@ -8,7 +8,7 @@
 Summary:        The GNU Bourne-Again Shell
 Name:           %{crossmint}%{pkgname}
 Version:        %{baseversion}%{patchlevel}
-Release:        3
+Release:        4
 License:        GPL-3.0-or-later
 Group:          System/Shells
 
@@ -198,8 +198,12 @@ CONFIGURE_FLAGS="$COMMON_CONFIGURE_FLAGS
 	--enable-disabled-builtins
 "
 
+# /bin/sh. With job control: the code for shells without it has a bug, the
+# first command in ( ) can get the exit status of an earlier ( ):
+#   if (exit 1); then :; fi; (true && echo ok) || echo wrong
 MINSH_CONFIGURE_FLAGS="$COMMON_CONFIGURE_FLAGS
 	--enable-minimal-config
+	--enable-job-control
 	--enable-arith-for-command
 	--disable-readline
 	--without-installed-readline
@@ -403,6 +407,9 @@ fi
 
 
 %changelog
+* Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- /bin/sh with job control: without it, the first command in ( ) could get the exit status of an earlier subshell, and make stopped
+
 * Mon Dec 21 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Rebuild: register the info pages (install-info)
 

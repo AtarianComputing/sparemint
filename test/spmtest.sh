@@ -199,6 +199,36 @@ xz -1 < s/a | xz -dc | cmp - s/a && echo "xz OK"
 sqlite3 t.db "create table t(a integer primary key, b text); insert into t(b) values('one'),('two'); create virtual table f using fts5(x); insert into f values('hello atari');"
 [ "$(sqlite3 t.db "pragma integrity_check; select b from t where a=2; select x from f where f match 'atari';" | tr '\n' ' ')" = "ok two hello atari " ] && echo "sqlite OK"
 cd /root/rpms; rm -rf /tmp/ar
+echo "== sh, df, find, pkg-config"
+sh -c 'if (exit 5); then :; fi; (true && echo "sh status OK") || echo "sh status WRONG"'
+df / > /tmp/df1 && df > /tmp/df2 && grep -q '/d$' /tmp/df2 && df /dev /tmp > /dev/null && echo "df OK"
+[ "$(find /dev -maxdepth 1 -name null)" = /dev/null ] && [ "$(find /kern -maxdepth 1 -name version)" = /kern/version ] && echo "find in /dev and /kern OK"
+[ "$(find /etc -maxdepth 0 -printf %F)" = ext2 ] && echo "find knows filesystems OK"
+[ "$(pkg-config --libs zlib | tr -d ' ')" = -lz ] && echo "pkg-config OK"
+echo "== images and sound"
+mkdir /tmp/im; cd /tmp/im; PATH=$PATH:/usr/X11R6/bin
+printf 'P3\n2 2\n255\n255 0 0 0 255 0\n0 0 255 9 9 9\n' > a.ppm
+for t in png gif tif jpg bmp; do convert a.ppm a.$t && [ $(stat -c %s a.$t) -gt 30 ] && convert a.$t b.ppm && echo "ImageMagick $t OK"; done
+cwebp -quiet -lossless a.png -o a.webp && dwebp -quiet a.webp -o c.png && echo "webp OK"
+{ printf 'RIFF\044\254\0\0WAVEfmt \020\0\0\0\001\0\001\0\042\126\0\0\104\254\0\0\002\0\020\0data\0\254\0\0'; head -c 44032 /bin/bash; } > a.wav
+flac -s a.wav && flac -s -d a.flac -o b.wav && cmp a.wav b.wav && echo "flac OK"
+lame --quiet a.wav a.mp3 && mpg123 -q -w c.wav a.mp3 && [ $(stat -c %s c.wav) -gt 40000 ] && echo "lame and mpg123 OK"
+oggenc -Q a.wav -o a.ogg && oggdec -Q a.ogg -o d.wav && echo "ogg OK"
+cd /root/rpms; rm -rf /tmp/im
+echo "== compiler"
+mkdir /tmp/cc; cd /tmp/cc; mkdir sub
+printf '#include <stdio.h>\n#include <math.h>\n#include <zlib.h>\nint main(void){printf("%%s %%.3f\\n",zlibVersion(),sqrt(2.0));return 0;}\n' > a.c
+for m in "" -m68000 -m68060; do gcc $m -O2 -Wall a.c -o a -lz -lm && [ "$(./a | cut -d' ' -f2)" = 1.414 ] && echo "gcc $m OK"; done
+[ "$(gcc -print-multi-directory)" = m68020-60 ] && echo "gcc default OK"
+printf 'int f(int x){return x*2;}\n' > sub/b.c; printf 'int f(int);int main(void){return f(21)!=42;}\n' > m.c
+printf 'all:\n\t@if (exit 1); then :; fi; (cd sub && $(MAKE) -f ../sub.mk) || exit 1\n\tgcc m.c sub/libb.a -o m\n' > Makefile
+printf 'libb.a: b.o\n\tar rcs libb.a b.o\nb.o: b.c\n\tgcc -c b.c\n' > sub.mk
+make > /dev/null && ./m && echo "make and ar OK"
+if [ $(($(sed -n 's/^MemFree:[^0-9]*\([0-9]*\).*/\1/p' /kern/meminfo))) -gt 80000 ]; then
+	printf '#include <iostream>\nint main(){try{throw 1;}catch(int i){std::cout<<"C++ "<<i<<"\\n";}}\n' > c.cc
+	g++ c.cc -o c && [ "$(./c)" = "C++ 1" ] && echo "g++ OK"
+else echo "g++ not tested: needs 80 MB"; fi
+cd /root/rpms; rm -rf /tmp/cc
 echo "== timezone"
 [ "$(TZ=Europe/Helsinki date -d @1782993600 '+%H:%M %Z')" = "15:00 EEST" ] && echo "timezone summer OK"
 [ "$(TZ=Europe/Helsinki date -d @1766491200 '+%H:%M %Z')" = "14:00 EET" ] && echo "timezone winter OK"
