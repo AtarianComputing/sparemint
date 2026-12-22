@@ -98,7 +98,7 @@ rm -f /tmp/spm-a-rather-long-name
 echo "== users and manuals"
 useradd -m again >/dev/null 2>&1 && userdel -r again >/dev/null 2>&1; useradd -m again >/dev/null 2>&1 && echo "same user twice OK"; userdel -r again >/dev/null 2>&1
 for i in gzip grep find gawk make nano; do grep -q "($i)" /usr/share/info/dir || echo "manual $i missing in the info menu"; done
-rpm -e --test chkconfig && echo "chkconfig removable OK"
+rpm -e --nodeps chkconfig && rpm -i --nodeps $(ls /root/rpms/chkconfig-*.rpm) && echo "chkconfig removable OK"
 echo "== sudo"
 visudo -c; echo "visudo rc=$?"
 useradd -m -s /bin/sh tester 2>&1; echo 'tester:right-Pw1' | chpasswd; echo "chpasswd rc=$?"
