@@ -33,6 +33,12 @@ in Finnish time. Details are in the commit messages and in
 - perl is our own build, and twelve modules work that never did. timezone is
   the last package that isn't built here.
 
+- On the branch `next`, for the following push: OpenSSL 3.5.10 with curl 8.24,
+  timezone 2026f as the last package that wasn't built here, newer expat,
+  libidn2, libpsl, nghttp2 and wget, and a tool that lists which packages have
+  a newer version upstream (104 of them).
+- All install scripts run with dash as `/bin/sh`.
+
 **In the clean build of the afternoon:** 161 source packages, 177 packages, no
 failures.
 
