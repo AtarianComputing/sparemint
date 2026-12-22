@@ -9,7 +9,7 @@ Name:           cross-mint-%{pkgname}
 Name:           %{pkgname}
 %endif
 Version:        8d
-Release:        4
+Release:        5
 License:        BSD-3-Clause
 Group:          Development/Libraries/C and C++
 
@@ -95,16 +95,14 @@ cp -a README usage.txt "%{buildroot}%{_isysroot}%{_rpmint_target_prefix}/share/d
 %rpmint_strip_archives
 
 %if "%{buildtype}" == "cross"
-configured_prefix="%{_rpmint_target_prefix}"
-%rpmint_copy_pkg_configs
+pcdir=%{buildroot}%{_rpmint_libdir}/pkgconfig
 %else
-[ "%{buildroot}" != "/" ] && rm -rf %{buildroot}%{_rpmint_sysroot}
-rmdir %{buildroot}%{_rpmint_installdir} || :
-rmdir %{buildroot}%{_prefix} 2>/dev/null || :
+pcdir=%{buildroot}%{_isysroot}%{_rpmint_target_prefix}/lib/pkgconfig
+%endif
 # SpareMiNT: jpeg 8d installs no pkg-config file, but tiff's libtiff-4.pc
 # requires libjpeg (tiff-devel needs pkgconfig(libjpeg)). Library 8.4.0 = 8d.
-mkdir -p %{buildroot}%{_isysroot}%{_rpmint_target_prefix}/lib/pkgconfig
-cat > %{buildroot}%{_isysroot}%{_rpmint_target_prefix}/lib/pkgconfig/libjpeg.pc <<EOF
+mkdir -p "$pcdir"
+cat > "$pcdir/libjpeg.pc" <<EOF
 prefix=%{_rpmint_target_prefix}
 exec_prefix=\${prefix}
 libdir=\${exec_prefix}/lib
@@ -116,6 +114,14 @@ Version: 8.4.0
 Libs: -L\${libdir} -ljpeg
 Cflags: -I\${includedir}
 EOF
+
+%if "%{buildtype}" == "cross"
+configured_prefix="%{_rpmint_target_prefix}"
+%rpmint_copy_pkg_configs
+%else
+[ "%{buildroot}" != "/" ] && rm -rf %{buildroot}%{_rpmint_sysroot}
+rmdir %{buildroot}%{_rpmint_installdir} || :
+rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 %endif
 
 %clean
@@ -130,10 +136,15 @@ EOF
 %doc %{_isysroot}%{_rpmint_target_prefix}/share/doc/%{pkgname}/README
 %doc %{_isysroot}%{_rpmint_target_prefix}/share/doc/%{pkgname}/usage.txt
 %{_isysroot}%{_rpmint_target_prefix}/share/man/*/*
-
+%if "%{buildtype}" == "cross"
+%{_rpmint_cross_pkgconfigdir}/*.pc
+%endif
 
 
 %changelog
+* Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- libjpeg.pc for the cross build too, so that tiff is found with pkg-config
+
 * Sun Dec 20 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Add libjpeg.pc (tiff-devel needs pkgconfig(libjpeg)) and provide libjpeg
 
