@@ -1,0 +1,38 @@
+mintlib's st_atim and st_mtim hold only the nanoseconds; the seconds are in
+st_atime and st_mtime (as everywhere else).
+
+--- a/src/files.c	2026-12-09 10:39:37.000000000 +0200
++++ b/src/files.c	2026-12-22 11:06:13.816976647 +0200
+@@ -1639,8 +1639,10 @@
+ 
+ 	/* Set the backup's timestamps to those of the original file.
+ 	 * Failure is unimportant: saving the file apparently worked. */
+-	filetimes[0] = fileinfo.st_atim;
+-	filetimes[1] = fileinfo.st_mtim;
++	filetimes[0].tv_sec = fileinfo.st_atime;
++	filetimes[0].tv_nsec = fileinfo.st_atim.tv_nsec;
++	filetimes[1].tv_sec = fileinfo.st_mtime;
++	filetimes[1].tv_nsec = fileinfo.st_mtim.tv_nsec;
+ 	IGNORE_CALL_RESULT(futimens(descriptor, filetimes));
+ 
+ 	if (fclose(backup_file) == 0) {
+--- a/src/text.c	2026-11-19 16:08:02.000000000 +0200
++++ b/src/text.c	2026-12-22 11:06:13.816976647 +0200
+@@ -2135,7 +2135,7 @@
+ 			return;
+ 		}
+ 
+-		timestamp_sec = (long)fileinfo.st_mtim.tv_sec;
++		timestamp_sec = (long)fileinfo.st_mtime;
+ 		timestamp_nsec = (long)fileinfo.st_mtim.tv_nsec;
+ 	}
+ 
+@@ -2190,7 +2190,7 @@
+ 
+ 	/* When the temporary file wasn't touched, say so and leave. */
+ 	if (timestamp_sec > 0 && stat(tempfile_name, &fileinfo) == 0 &&
+-					(long)fileinfo.st_mtim.tv_sec == timestamp_sec &&
++					(long)fileinfo.st_mtime == timestamp_sec &&
+ 					(long)fileinfo.st_mtim.tv_nsec == timestamp_nsec) {
+ 		statusline(REMARK, _("Nothing changed"));
+ 		return;
