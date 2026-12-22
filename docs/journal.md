@@ -18,6 +18,8 @@ in Finnish time. Details are in the commit messages and in
 - The toolchain follows the current mintlib (four of our five patches are gone),
   stops on any error, and tests C and C++ at the end. The commits it was built from are published.
 - libsndfile with MP3 and Opus support.
+- A new logo: the box alone, in mint green. Nearly square, so it also works as
+  a small icon.
 - New ports with new specs: nano 9.4, rsync 3.5.2, sudo 1.9.17p2, psmisc 23.7
   (pstree and killall), and FreeMiNT's own e2fsprogs 1.47.4 (maintained by
   mikro). All were run in ARAnyM, not only built.
