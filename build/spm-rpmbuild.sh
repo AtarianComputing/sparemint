@@ -106,7 +106,7 @@ if [ -n "$bump" ] && [ "$spec" = "$RPMINT/www/rpm/SPECS/$name.spec" ]; then
 		by = $2; date = $3 " " $4 " " $5 " " $6
 		$1 = $2 = $3 = $4 = $5 = $6 = ""; sub(/^ +/, ""); note = $0
 		while ((getline l < spec) > 0) {
-			if (!r && l ~ /^Release:[ \t]*[0-9]+/) {
+			if (!r && l ~ /^Release[ \t]*:[ \t]*[0-9]+/) {
 				match(l, /[0-9]+/)
 				l = substr(l, 1, RSTART - 1) (substr(l, RSTART, RLENGTH) + by) substr(l, RSTART + RLENGTH)
 				r = 1

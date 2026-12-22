@@ -84,8 +84,8 @@ def current(n, bump):
     for tag in ('Version', 'Release'):
         v = re.search(r'^%s\s*:\s*(\S+)' % tag, text, re.M | re.I).group(1)
         val.append(re.sub(r'%\{\??(\w+)\}', lambda m: macros.get(m.group(1), m.group(0)), v))
-    if not own and n in bump and val[1].isdigit():
-        val[1] = str(int(val[1]) + bump[n])
+    if not own and n in bump:                     # as spm-rpmbuild.sh does it
+        val[1] = re.sub(r'^\d+', lambda m: str(int(m.group(0)) + bump[n]), val[1])
     return '-'.join(val)
 
 
