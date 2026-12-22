@@ -27,7 +27,7 @@ paging, and most programs work without it.
 | `openat()`, `fstatat()`, `readlinkat()`, `unlinkat()` | rsync: two places that assumed them (`patches/rsync/rsync-no-openat.patch`). Its protection against swapped links is weaker without them. psmisc: killall opens files by their full path (`patches/psmisc`) | |
 | `SA_SIGINFO` (who sent a signal), `SA_RESTART` | sudo: ordinary signal handler, "no information available" (`patches/sudo`) | Ctrl-C and stop signals work; `sudo reboot` still to be tested |
 | Sending open files over a socket (`SCM_RIGHTS`) | openssh: `-DDISABLE_FD_PASSING`, else `ssh -t` closes at once | |
-| `_SC_NPROCESSORS_CONF`, `_SC_NPROCESSORS_ONLN` | None needed: programs fall back to one processor | freemint/mintlib#99, closed: nothing needed it |
+| `_SC_NPROCESSORS_CONF`, `_SC_NPROCESSORS_ONLN` | libgcrypt: `--disable-jent-support` | freemint/mintlib#99, closed: the answer would always be 1 |
 | `langinfo.h`, `__progname` | psmisc: pstree assumes ASCII and takes its name from `argv[0]` (`patches/psmisc`) | |
 | `MSG_WAITALL` is defined, but the kernel refuses it on local sockets (`EOPNOTSUPP`) | sudo: not used (`patches/sudo`) | sudo could not start a command on a terminal |
 | `RLIMIT_CORE` | sudo: not set | No core dumps on MiNT |

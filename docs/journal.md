@@ -43,6 +43,10 @@ in Finnish time. Details are in the commit messages and in
 - sudo passed its first tests and still failed on a real terminal. One of the
   reasons is a bug in the kernel's `Fpoll()`; sudo now uses select instead.
 
+- The clean build failed on libgcrypt after we dropped a mintlib patch as
+  unneeded. libgcrypt was the reason for that patch, and its description said
+  so. It is built without the part that needs it now.
+
 **Decided**
 - Nothing is pushed without a clean build, and an install test when behaviour
   changes.
