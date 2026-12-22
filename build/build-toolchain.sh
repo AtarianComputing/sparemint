@@ -32,24 +32,24 @@ for p in "$REPO"/patches/mintlib/*.patch; do
 	fi
 done
 
-mkdir -p "$BLD/binutils" && cd "$BLD/binutils"
+mkdir -p "$BLD/binutils" && cd "$BLD/binutils" || exit 1
 "$SRC/binutils/configure" --target=$T --prefix="$PREFIX" --disable-nls --disable-werror \
   --disable-gdb --disable-gdbserver --disable-sim --disable-gprofng
-make -j$J && make install
+make -j$J && make install || exit 1
 
-mkdir -p "$BLD/mintbin" && cd "$BLD/mintbin"
+mkdir -p "$BLD/mintbin" && cd "$BLD/mintbin" || exit 1
 "$SRC/mintbin/configure" --target=$T --prefix="$PREFIX" --disable-nls
-make && make install
+make && make install || exit 1
 
 # GCC: compiler first, libgcc after the mintlib headers, libstdc++ after mintlib.
 # (The official build, github.com/mikrosk/m68k-atari-mint-build, configures a
 # second, full GCC after mintlib instead; regenerating limits.h below gives the
 # same headers with one GCC build.)
-rm -rf "$BLD/gcc-cxx" && mkdir -p "$BLD/gcc-cxx" && cd "$BLD/gcc-cxx"
+rm -rf "$BLD/gcc-cxx" && mkdir -p "$BLD/gcc-cxx" && cd "$BLD/gcc-cxx" || exit 1
 "$SRC/gcc/configure" --target=$T --prefix="$PREFIX" --with-sysroot="$SYS" --enable-languages=c,c++ \
   --disable-nls --disable-libssp --disable-libgomp --disable-lto --disable-libquadmath \
   --disable-libstdcxx-pch --disable-threads --disable-shared --disable-bootstrap --with-cpu=m68000
-make -j$J all-gcc && make install-gcc
+make -j$J all-gcc && make install-gcc || exit 1
 
 MLARGS="SHELL=/bin/bash CROSS_TOOL=$T WITH_V4E_LIB=yes WITH_DEBUG_LIB=no"
 make -C "$SRC/mintlib" $MLARGS -C include prefix="$SYS/usr" install
@@ -58,13 +58,24 @@ make -C "$SRC/mintlib" $MLARGS -C include prefix="$SYS/usr" install
 GINC=$("$PREFIX/bin/$T-gcc" -print-file-name=include)
 cat "$SRC/gcc/gcc/limitx.h" "$SRC/gcc/gcc/glimits.h" "$SRC/gcc/gcc/limity.h" > "$GINC/limits.h"
 cp "$SRC/gcc/gcc/gsyslimits.h" "$GINC/syslimits.h"
-cd "$BLD/gcc-cxx" && make -j$J all-target-libgcc && make install-target-libgcc
+cd "$BLD/gcc-cxx" && make -j$J all-target-libgcc && make install-target-libgcc || exit 1
 make -C "$SRC/mintlib" clean >/dev/null 2>&1 || true
-make -C "$SRC/mintlib" -j$J $MLARGS && make -C "$SRC/mintlib" $MLARGS prefix="$SYS/usr" install
+make -C "$SRC/mintlib" -j$J $MLARGS && make -C "$SRC/mintlib" $MLARGS prefix="$SYS/usr" install || exit 1
 
-cd "$SRC/fdlibm" && ./configure --host=$T --prefix=/usr && make -j$J && make install DESTDIR="$SYS"
-cd "$BLD/gcc-cxx" && make -j$J all-target-libstdc++-v3 && make install-target-libstdc++-v3
+cd "$SRC/fdlibm" && ./configure --host=$T --prefix=/usr && make -j$J && make install DESTDIR="$SYS" || exit 1
+cd "$BLD/gcc-cxx" && make -j$J all-target-libstdc++-v3 && make install-target-libstdc++-v3 || exit 1
 
 make -C "$SRC/gemlib" -j$J SHELL=/bin/bash CROSS_TOOL=$T
 make -C "$SRC/gemlib" SHELL=/bin/bash CROSS_TOOL=$T PREFIX="$SYS/usr" install
+
+# Self-test: a step that failed in a parallel build must not leave a toolchain
+# that looks finished (a C++ compiler without libstdc++, say)
+TST=$(mktemp -d)
+printf '#include <stdio.h>\nint main(void){puts("c");return 0;}\n' > "$TST/t.c"
+printf '#include <cstdio>\n#include <string>\nint main(){std::string s("c++");std::puts(s.c_str());}\n' > "$TST/t.cc"
+for cpu in -m68000 -m68020-60; do
+	"$PREFIX/bin/$T-gcc" $cpu "$TST/t.c" -o "$TST/t" && "$PREFIX/bin/$T-g++" $cpu "$TST/t.cc" -o "$TST/t" \
+		|| { echo "toolchain self-test failed ($cpu)" >&2; exit 1; }
+done
+rm -rf "$TST"
 echo "Toolchain ready in $PREFIX"
