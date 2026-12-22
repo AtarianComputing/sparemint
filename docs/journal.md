@@ -42,6 +42,10 @@ in Finnish time. Details are in the commit messages and in
   and libexif 0.6.26. `tools/rebuild-bumps.py` finds the packages that contain
   a changed library, so that rpm offers those as updates as well.
 - All install scripts run with dash as `/bin/sh`.
+- The set on `next` went through everything in the evening: all downloads from
+  an empty folder, a clean build, an install of all 177 packages, and for the
+  first time an upgrade from the published set (62 packages, with `rpm -F`;
+  changed files in `/etc` are kept).
 
 **In the clean build of the afternoon:** 161 source packages, 177 packages, no
 failures.

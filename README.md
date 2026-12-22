@@ -121,9 +121,14 @@ More detail: [docs/findings.md](docs/findings.md).
 
 The baseline is the newest version Thorsten Otto or Vincent Rivière
 published for each package: usually the RPMint spec, sometimes a newer build
-from Thorsten's crossmint downloads (coreutils 9.7, libiconv 1.18, zlib
-1.3.1). Updates to current upstream versions come once the base system is
-solid, starting with the network and security libraries.
+from Thorsten's crossmint downloads (coreutils 9.7, libiconv 1.18). Updates
+to current upstream versions have started with the network and security
+libraries (OpenSSL 3.5, curl) and the tools that unpack files.
+
+To update an installed system, download the packages and run
+`rpm -Fvh *.rpm`: it takes only those that are newer than yours, and keeps
+files in `/etc` that you have changed. 62 packages at once worked with 64 MB
+of FastRAM; with less, update a few at a time.
 
 `tools/check-updates.py` lists the packages that have a newer version
 upstream, using [release-monitoring.org](https://release-monitoring.org), and
