@@ -1,5 +1,9 @@
 hexdump: the formats for addresses are for 64 bits (%llx), but off_t has 32
 
+The first change is util-linux commit fd6fcc151 by Tobias Stoeckmann (April
+2026), not in 2.42.4 yet. The second, for the address at the end, is still
+missing there (December 2026).
+
 --- a/text-utils/hexdump-display.c	2026-08-04 13:59:56.579226176 +0300
 +++ b/text-utils/hexdump-display.c	2026-12-23 18:06:49.312064288 +0200
 @@ -277,7 +277,7 @@

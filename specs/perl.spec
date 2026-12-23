@@ -91,6 +91,12 @@ series.
 
 tar --strip-components=1 -xf "%{S:1}"
 
+# Encode's own modules are built but were not linked in: 8 bit character sets
+# (ISO-8859-15, CP1252, KOI8-R...), symbols, UTF-16 and UTF-32. Not the
+# East Asian ones: together they are larger than perl itself.
+grep -q '^static_pmn = .*done)$' Makefile
+sed -i '/^static_pmn = /a static_pmn += Encode::Byte Encode::Symbol Encode::Unicode' Makefile
+
 
 %build
 
@@ -103,6 +109,7 @@ CONFIGURE_FLAGS="
 	--prefix=%{_rpmint_target_prefix}
 	-Dvendorprefix=%{_rpmint_target_prefix}
 	-Dosname=mint
+	-Dbyteorder=4321
 	-Dman1dir=%{_rpmint_target_prefix}/share/man/man1
 	-Dman3dir=%{_rpmint_target_prefix}/lib/perl5/man/man3
 "
@@ -113,7 +120,9 @@ COMMON_CFLAGS="\
 	-DPERL_USE_SAFE_PUTENV \
 	-D_LARGEFILE_SOURCE \
 	-D_FILE_OFFSET_BITS=64"
-OPT_CFLAGS="-O2 -fomit-frame-pointer -fwrapv"
+OPT_CFLAGS="-O2 -fomit-frame-pointer -fwrapv -ffunction-sections -fdata-sections"
+# (cc below is only the compiler with its CPU option: perl looks for libraries
+# with it, and records it for building modules)
 
 
 #
@@ -159,7 +168,7 @@ do
 	LDFLAGS="$CPU_CFLAGS $COMMON_CFLAGS $STACKSIZE" \
 	sh ./configure \
 		${CONFIGURE_FLAGS} \
-		-Dcc="%{_rpmint_target_gcc} $CPU_CFLAGS" \
+		-Dcc="%{_rpmint_target_gcc} ${CPU_CFLAGS%%%% *}" \
 		-Dccflags="$OPT_CFLAGS $COMMON_CFLAGS" \
 		-Dcppflags="$COMMON_CFLAGS" \
 		-Doptimize="$OPT_CFLAGS" \
@@ -246,6 +255,7 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 %changelog
 * Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Smaller programs: unused functions and tables are left out
+- Encode knows the 8 bit character sets, UTF-16 and UTF-32
 
 * Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Larger stack for the programs (256 KB)
