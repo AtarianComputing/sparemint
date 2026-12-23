@@ -1,9 +1,8 @@
 MiNT: processes are in /kern, there is no openat(), and the program file is in
 "fname" instead of the link "exe".
 
-diff -ru a/src/comm.h b/src/comm.h
---- a/src/comm.h	2024-01-13 09:17:11.038237036 +0200
-+++ b/src/comm.h	2026-12-22 11:55:51.836942206 +0200
+--- a/src/comm.h
++++ b/src/comm.h
 @@ -37,6 +37,10 @@
   * Older kernels had only 16 characters, which means we may have to check this
   * too
@@ -15,9 +14,8 @@ diff -ru a/src/comm.h b/src/comm.h
 +#endif
  
  #endif
-diff -ru a/src/killall.c b/src/killall.c
---- a/src/killall.c	2024-01-13 09:14:59.514297473 +0200
-+++ b/src/killall.c	2026-12-22 11:55:51.836942206 +0200
+--- a/src/killall.c
++++ b/src/killall.c
 @@ -38,7 +38,9 @@
  #include <errno.h>
  #include <sys/types.h>
@@ -74,7 +72,40 @@ diff -ru a/src/killall.c b/src/killall.c
  #define MAX_NAMES (int)(sizeof(unsigned long)*8)
  
  #define TSECOND "s"
-@@ -669,9 +709,14 @@
+@@ -531,6 +571,23 @@
+     return 0;
+ }
+ 
++/* 999 is the highest process number on MiNT. After it the kernel's list of
++ * /kern starts again from the beginning, for ever. */
++static struct dirent *kern_readdir(DIR *dir)
++{
++  static int last;
++  struct dirent *de;
++
++  if (last) {
++    last = 0;
++    return NULL;
++  }
++  de = readdir(dir);
++  if (de && strcmp(de->d_name, "999") == 0)
++    last = 1;
++  return de;
++}
++
+ static pid_t *
+ create_pid_table(int *max_pids, int *pids)
+ {
+@@ -553,7 +610,7 @@
+         exit (1);
+     }
+     *pids = 0;
+-    while ( (de = readdir (dir)) != NULL)
++    while ( (de = kern_readdir(dir)) != NULL)
+     {
+         if (!(pid = (pid_t) atoi (de->d_name)) || pid == self)
+             continue;
+@@ -669,9 +726,14 @@
  
          /* Open PID directory */
          if (pidfd > 0)
@@ -90,7 +121,7 @@ diff -ru a/src/killall.c b/src/killall.c
              continue;
          /* match by UID */
          if (pwent && match_process_uid(pidfd, pwent->pw_uid)==0)
-@@ -720,6 +765,12 @@
+@@ -720,6 +782,12 @@
  
                  } else {
                      int ok = 1; 
@@ -103,7 +134,7 @@ diff -ru a/src/killall.c b/src/killall.c
                      if (fstatat(pidfd, "exe", &st, 0) < 0)
                          ok = 0;
                      else if (name_info[j].st.st_dev != st.st_dev ||
-@@ -737,6 +788,7 @@
+@@ -737,6 +805,7 @@
                              ok = 0;
                          free(linkbuf);
                      }
@@ -111,7 +142,7 @@ diff -ru a/src/killall.c b/src/killall.c
                      if (!ok)
                          continue;
                  }
-@@ -789,7 +841,7 @@
+@@ -789,7 +858,7 @@
          free_regexp_list(reglist, name_count);
      free(pgids);
      if (pidfd > 0)
@@ -120,9 +151,8 @@ diff -ru a/src/killall.c b/src/killall.c
      if (!quiet)
          for (i = 0; i < name_count; i++)
              if (!(found & (1UL << i)))
-diff -ru a/src/pstree.c b/src/pstree.c
---- a/src/pstree.c	2024-01-13 09:17:48.507359537 +0200
-+++ b/src/pstree.c	2026-12-22 11:55:51.846942206 +0200
+--- a/src/pstree.c
++++ b/src/pstree.c
 @@ -37,7 +37,11 @@
  #include <curses.h>
  #include <term.h>
@@ -180,7 +210,40 @@ diff -ru a/src/pstree.c b/src/pstree.c
      }
      if (pid != 0) {
        add_child(parent, this);
-@@ -1268,7 +1286,7 @@
+@@ -1107,6 +1125,23 @@
+  * read_proc now uses a similar method as procps for finding the process
+  * name in the /proc filesystem. My thanks to Albert and procps authors.
+  */
++/* 999 is the highest process number on MiNT. After it the kernel's list of
++ * /kern starts again from the beginning, for ever. */
++static struct dirent *kern_readdir(DIR *dir)
++{
++  static int last;
++  struct dirent *de;
++
++  if (last) {
++    last = 0;
++    return NULL;
++  }
++  de = readdir(dir);
++  if (de && strcmp(de->d_name, "999") == 0)
++    last = 1;
++  return de;
++}
++
+ static void read_proc(const pid_t root_pid)
+ {
+   DIR *dir;
+@@ -1140,7 +1175,7 @@
+     exit(1);
+   }
+   empty = 1;
+-  while ((de = readdir(dir)) != NULL) {
++  while ((de = kern_readdir(dir)) != NULL) {
+     pid = (pid_t) strtol(de->d_name, &endptr, 10);
+     if (endptr != de->d_name && endptr[0] == '\0') {
+       if (! (path = malloc(strlen(PROC_BASE) + strlen(de->d_name) + 10)))
+@@ -1268,7 +1303,7 @@
      PROC *root, *walk;
  
      if (!(root = find_proc(root_pid))) {
@@ -189,7 +252,7 @@ diff -ru a/src/pstree.c b/src/pstree.c
      }
      for (walk = list; walk; walk = walk->next) {
          if (walk->pid == 1 || walk->pid == 0)
-@@ -1390,6 +1408,10 @@
+@@ -1390,6 +1425,10 @@
      textdomain(PACKAGE);
  #endif
  

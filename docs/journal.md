@@ -37,6 +37,12 @@ in Finnish time. Details are in the commit messages and in
   structure, which only works where structures are padded to 4 bytes.
 - screen ended as soon as a program inside it changed the terminal mode, so vim
   or nano never started. mintlib's `read()` fails there (see mint-gaps.md).
+- The full install test stopped in `pgrep`: it happened to be process 999, the
+  highest number, and then the kernel's list of processes has no end. ps, top
+  and killall stop there now.
+- The upgrade test found that nobody with gnucobol could have updated: it asked
+  for gcc, a new package, and rpm refuses the whole list then. It only
+  recommends gcc now.
 - Programs started by cron wrote DOS line endings, because cron gives them a
   fresh environment without `UNIXMODE`.
 - For root, `[ -x FILE ]` was true for every file, so `chmod -x` did not switch

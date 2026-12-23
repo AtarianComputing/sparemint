@@ -129,8 +129,9 @@ libraries (OpenSSL 3.5, curl) and the tools that unpack files.
 
 To update an installed system, download the packages and run
 `rpm -Fvh *.rpm`: it takes only those that are newer than yours, and keeps
-files in `/etc` that you have changed. 62 packages at once worked with 64 MB
-of FastRAM; with less, update a few at a time.
+files in `/etc` that you have changed. More than 100 packages at once worked with 64 MB
+of FastRAM; with less, update a few at a time. If rpm says that a package needs
+another one that you don't have yet, install that first (`rpm -ivh`).
 
 `tools/check-updates.py` lists the packages that have a newer version
 upstream, using [release-monitoring.org](https://release-monitoring.org), and

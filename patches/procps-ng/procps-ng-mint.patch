@@ -9,8 +9,8 @@ procps-ng for FreeMiNT (SpareMiNT 2)
 - No mmap, threads, pidfd, sigqueue and locale_t.
 
 diff -urN a/library/devname.c b/library/devname.c
---- a/library/devname.c	2026-12-23 01:56:12.006359093 +0200
-+++ b/library/devname.c	2026-12-23 01:56:18.966359013 +0200
+--- a/library/devname.c	2026-08-20 13:49:50.687179460 +0300
++++ b/library/devname.c	2026-12-23 05:54:01.900630101 +0200
 @@ -67,7 +67,7 @@
    char *p;
    int fd;
@@ -133,8 +133,8 @@ diff -urN a/library/devname.c b/library/devname.c
    if(  link_name(tmp, major(dev), minor(dev), pid, "fd/2"  )) goto abbrev;
    if( guess_name(tmp, major(dev), minor(dev)               )) goto abbrev;
 diff -urN a/library/diskstats.c b/library/diskstats.c
---- a/library/diskstats.c	2026-12-23 01:56:11.876359095 +0200
-+++ b/library/diskstats.c	2026-12-23 01:56:18.526359018 +0200
+--- a/library/diskstats.c	2026-08-31 12:09:30.544600159 +0300
++++ b/library/diskstats.c	2026-12-23 05:54:01.900630101 +0200
 @@ -46,7 +46,7 @@
  
  #define DISKSTATS_LINE_LEN  1024
@@ -145,8 +145,8 @@ diff -urN a/library/diskstats.c b/library/diskstats.c
  
  #define STACKS_INCR         64           // amount reap stack allocations grow
 diff -urN a/library/meminfo.c b/library/meminfo.c
---- a/library/meminfo.c	2026-12-23 01:56:11.986359093 +0200
-+++ b/library/meminfo.c	2026-12-23 01:56:18.946359013 +0200
+--- a/library/meminfo.c	2026-08-31 12:09:30.548600282 +0300
++++ b/library/meminfo.c	2026-12-23 05:54:01.900630101 +0200
 @@ -35,7 +35,7 @@
  #include "meminfo.h"
  
@@ -167,8 +167,8 @@ diff -urN a/library/meminfo.c b/library/meminfo.c
          ENTRY *ep;
  
 diff -urN a/library/namespace.c b/library/namespace.c
---- a/library/namespace.c	2026-12-23 01:56:12.786359084 +0200
-+++ b/library/namespace.c	2026-12-23 01:56:18.596359017 +0200
+--- a/library/namespace.c	2026-08-20 13:49:50.691179568 +0300
++++ b/library/namespace.c	2026-12-23 05:54:01.900630101 +0200
 @@ -106,7 +106,7 @@
          return -EINVAL;
  
@@ -179,8 +179,8 @@ diff -urN a/library/namespace.c b/library/namespace.c
              nsp->ns[i] = (unsigned long)st.st_ino;
          else
 diff -urN a/library/pids.c b/library/pids.c
---- a/library/pids.c	2026-12-23 01:56:11.916359094 +0200
-+++ b/library/pids.c	2026-12-23 01:56:18.476359018 +0200
+--- a/library/pids.c	2026-10-15 13:02:47.270053406 +0300
++++ b/library/pids.c	2026-12-23 05:54:01.910630100 +0200
 @@ -45,6 +45,11 @@
  #ifndef CLOCK_BOOTTIME
  #define CLOCK_BOOTTIME CLOCK_MONOTONIC
@@ -221,8 +221,8 @@ diff -urN a/library/pids.c b/library/pids.c
  
      rc = pids_stacks_fetch(info);
 diff -urN a/library/readproc.c b/library/readproc.c
---- a/library/readproc.c	2026-12-23 01:56:11.946359094 +0200
-+++ b/library/readproc.c	2026-12-23 01:56:18.456359019 +0200
+--- a/library/readproc.c	2026-11-02 11:03:35.060636715 +0200
++++ b/library/readproc.c	2026-12-23 05:54:01.990630099 +0200
 @@ -81,6 +81,14 @@
      int   siz;     // current len of the above
  } utlbuf_s;
@@ -347,7 +347,22 @@ diff -urN a/library/readproc.c b/library/readproc.c
          goto next_task;
  
  //  if ((flags & PROC_UID) && !XinLN(uid_t, sb.st_uid, PT->uids, PT->nuid))
-@@ -1533,8 +1588,13 @@
+@@ -1523,6 +1578,14 @@
+     static __thread struct dirent *ent;   /* dirent handle */
+     char path[PROCPATHLEN];
+ 
++#ifdef __MINT__
++    /* 999 is the highest process number. After it the kernel's list of /kern
++     * starts again from the beginning, for ever. */
++    if (PT->pidfd == 999) {
++        PT->pidfd = -1;
++        return 0;
++    }
++#endif
+     close_dirfd(&(PT->pidfd));
+     close_dirfd(&(PT->taskfd));
+     for (;;) {
+@@ -1533,8 +1596,13 @@
              p->tgid = strtoul(ent->d_name, NULL, 10);
              if (errno == 0) {
                  p->tid = p->tgid;
@@ -362,7 +377,7 @@ diff -urN a/library/readproc.c b/library/readproc.c
                  return 1;
              }
          }
-@@ -1583,8 +1643,12 @@
+@@ -1583,8 +1651,12 @@
  
    close_dirfd(&(PT->pidfd));
    if (pid > 0) {
@@ -376,7 +391,7 @@ diff -urN a/library/readproc.c b/library/readproc.c
      p->tid = p->tgid = pid;        // this tgid may be a huge fib |
  
      /* the 'status' directory is the only place where we find the |
-@@ -1690,7 +1754,7 @@
+@@ -1690,7 +1762,7 @@
      if (hide_kernel < 0)
          hide_kernel = (NULL != getenv("LIBPROC_HIDE_KERNEL"));
      if (!did_stat){
@@ -385,7 +400,7 @@ diff -urN a/library/readproc.c b/library/readproc.c
          did_stat = 1;
      }
      PT->pidfd = -1;
-@@ -1705,7 +1769,7 @@
+@@ -1705,7 +1777,7 @@
          PT->procfs = NULL;
          PT->finder = listed_nextpid;
      }else{
@@ -394,7 +409,7 @@ diff -urN a/library/readproc.c b/library/readproc.c
          if (!PT->procfs) { free(PT); return NULL; }
          PT->finder = simple_nextpid;
      }
-@@ -1755,11 +1819,14 @@
+@@ -1755,11 +1827,14 @@
  
  //////////////////////////////////////////////////////////////////////////////////
  pid_t look_up_our_self (void) {
@@ -410,7 +425,7 @@ diff -urN a/library/readproc.c b/library/readproc.c
      if(fd < 0 || file2str(fd, "stat", &ub) == -1) {
          fprintf(stderr, "Error, do this: mount -t proc proc /proc\n");
          _exit(47);
-@@ -1770,6 +1837,7 @@
+@@ -1770,6 +1845,7 @@
      free(ub.buf);
      close(fd);
      return tid;
@@ -419,8 +434,8 @@ diff -urN a/library/readproc.c b/library/readproc.c
  
  #undef IS_THREAD
 diff -urN a/library/slabinfo.c b/library/slabinfo.c
---- a/library/slabinfo.c	2026-12-23 01:56:11.896359094 +0200
-+++ b/library/slabinfo.c	2026-12-23 01:56:18.446359019 +0200
+--- a/library/slabinfo.c	2026-08-31 12:09:30.548600282 +0300
++++ b/library/slabinfo.c	2026-12-23 05:54:01.920630100 +0200
 @@ -41,7 +41,7 @@
  #include "slabinfo.h"
  
@@ -431,8 +446,8 @@ diff -urN a/library/slabinfo.c b/library/slabinfo.c
  #define SLABINFO_NAME_LEN    128
  
 diff -urN a/library/stat.c b/library/stat.c
---- a/library/stat.c	2026-12-23 01:56:11.926359094 +0200
-+++ b/library/stat.c	2026-12-23 01:56:18.516359018 +0200
+--- a/library/stat.c	2026-08-31 12:09:30.548600282 +0300
++++ b/library/stat.c	2026-12-23 05:54:01.930630100 +0200
 @@ -34,11 +34,12 @@
  #include "sort.h"
  
@@ -513,8 +528,8 @@ diff -urN a/library/stat.c b/library/stat.c
      llnum = 0;
      if ((b = strstr(bp, "processes ")))
 diff -urN a/library/sysinfo.c b/library/sysinfo.c
---- a/library/sysinfo.c	2026-12-23 01:56:12.076359092 +0200
-+++ b/library/sysinfo.c	2026-12-23 01:56:18.406359019 +0200
+--- a/library/sysinfo.c	2026-08-31 12:09:30.548600282 +0300
++++ b/library/sysinfo.c	2026-12-23 05:54:01.930630100 +0200
 @@ -38,7 +38,7 @@
  #include "procps-private.h"
  
@@ -534,8 +549,8 @@ diff -urN a/library/sysinfo.c b/library/sysinfo.c
  
  /*
 diff -urN a/library/uptime.c b/library/uptime.c
---- a/library/uptime.c	2026-12-23 01:56:11.956359094 +0200
-+++ b/library/uptime.c	2026-12-23 01:56:18.496359018 +0200
+--- a/library/uptime.c	2026-10-19 13:17:25.085961586 +0300
++++ b/library/uptime.c	2026-12-23 05:54:01.930630100 +0200
 @@ -48,7 +48,7 @@
  #define CLOCK_BOOTTIME CLOCK_MONOTONIC
  #endif
@@ -557,8 +572,8 @@ diff -urN a/library/uptime.c b/library/uptime.c
      setutxent();
      while ((ut = getutxent())) {
 diff -urN a/library/version.c b/library/version.c
---- a/library/version.c	2026-12-23 01:56:12.466359088 +0200
-+++ b/library/version.c	2026-12-23 01:56:18.396359019 +0200
+--- a/library/version.c	2026-08-31 12:09:30.548600282 +0300
++++ b/library/version.c	2026-12-23 05:54:01.930630100 +0200
 @@ -28,10 +28,10 @@
  #include "procps-private.h"
  
@@ -573,8 +588,8 @@ diff -urN a/library/version.c b/library/version.c
  #endif
  
 diff -urN a/library/vmstat.c b/library/vmstat.c
---- a/library/vmstat.c	2026-12-23 01:56:12.496359088 +0200
-+++ b/library/vmstat.c	2026-12-23 01:56:18.606359017 +0200
+--- a/library/vmstat.c	2026-08-31 12:09:30.552600405 +0300
++++ b/library/vmstat.c	2026-12-23 05:54:01.930630100 +0200
 @@ -38,7 +38,7 @@
  #include "vmstat.h"
  
@@ -585,8 +600,8 @@ diff -urN a/library/vmstat.c b/library/vmstat.c
  
  /* ------------------------------------------------------------- +
 diff -urN a/library/wchan.c b/library/wchan.c
---- a/library/wchan.c	2026-12-23 01:56:12.446359088 +0200
-+++ b/library/wchan.c	2026-12-23 01:56:18.346359020 +0200
+--- a/library/wchan.c	2026-08-20 13:49:50.695179676 +0300
++++ b/library/wchan.c	2026-12-23 05:54:01.930630100 +0200
 @@ -34,7 +34,7 @@
     ssize_t num;
     int fd;
@@ -597,8 +612,8 @@ diff -urN a/library/wchan.c b/library/wchan.c
     if (fd==-1) return "?";
  
 diff -urN a/local/fileutils.c b/local/fileutils.c
---- a/local/fileutils.c	2026-12-23 01:56:10.226359114 +0200
-+++ b/local/fileutils.c	2026-12-23 01:56:19.426359007 +0200
+--- a/local/fileutils.c	2026-08-31 12:09:30.552600405 +0300
++++ b/local/fileutils.c	2026-12-23 05:54:01.940630100 +0200
 @@ -7,7 +7,11 @@
  #else
  /* FIXME: use a more portable definition of __fpending() (from gnulib?) */
@@ -614,7 +629,7 @@ diff -urN a/local/fileutils.c b/local/fileutils.c
  #include <unistd.h>
 diff -urN a/local/mint.h b/local/mint.h
 --- a/local/mint.h	1970-01-01 02:00:00.000000000 +0200
-+++ b/local/mint.h	2026-12-23 01:56:19.246359009 +0200
++++ b/local/mint.h	2026-12-23 05:54:01.940630100 +0200
 @@ -0,0 +1,98 @@
 +/* mint.h: what procps needs and FreeMiNT or mintlib lacks (SpareMiNT 2)
 +
@@ -715,8 +730,8 @@ diff -urN a/local/mint.h b/local/mint.h
 +
 +#endif
 diff -urN a/local/nls.h b/local/nls.h
---- a/local/nls.h	2026-12-23 01:56:10.366359112 +0200
-+++ b/local/nls.h	2026-12-23 01:56:19.406359008 +0200
+--- a/local/nls.h	2025-04-23 10:23:47.960281721 +0300
++++ b/local/nls.h	2026-12-23 05:54:01.940630100 +0200
 @@ -44,9 +44,13 @@
  #else
  
@@ -732,8 +747,8 @@ diff -urN a/local/nls.h b/local/nls.h
  enum {
  	CODESET = 1,
 diff -urN a/local/procio.c b/local/procio.c
---- a/local/procio.c	2026-12-23 01:56:10.236359114 +0200
-+++ b/local/procio.c	2026-12-23 01:56:19.436359007 +0200
+--- a/local/procio.c	2026-08-31 12:09:30.552600405 +0300
++++ b/local/procio.c	2026-12-23 05:54:01.940630100 +0200
 @@ -124,7 +124,7 @@
  	cookie->length = 0;
  	cookie->delim = delim;
@@ -744,8 +759,8 @@ diff -urN a/local/procio.c b/local/procio.c
  		int errsv = errno;
  		free(cookie->buf);
 diff -urN a/src/pgrep.c b/src/pgrep.c
---- a/src/pgrep.c	2026-12-23 01:56:09.766359119 +0200
-+++ b/src/pgrep.c	2026-12-23 01:56:18.126359022 +0200
+--- a/src/pgrep.c	2026-10-29 13:38:21.780704729 +0200
++++ b/src/pgrep.c	2026-12-23 05:54:01.940630100 +0200
 @@ -42,7 +42,9 @@
  #include <stdbool.h>
  #include <time.h>
@@ -799,8 +814,8 @@ diff -urN a/src/pgrep.c b/src/pgrep.c
  }
  
 diff -urN a/src/pidof.c b/src/pidof.c
---- a/src/pidof.c	2026-12-23 01:56:09.356359124 +0200
-+++ b/src/pidof.c	2026-12-23 01:56:17.996359024 +0200
+--- a/src/pidof.c	2026-10-27 12:51:19.453790897 +0200
++++ b/src/pidof.c	2026-12-23 05:54:01.940630100 +0200
 @@ -124,7 +124,7 @@
  	ssize_t path_alloc_size;
  	ssize_t len;
@@ -811,8 +826,8 @@ diff -urN a/src/pidof.c b/src/pidof.c
  	len = path_alloc_size = 0;
  	result = NULL;
 diff -urN a/src/pmap.c b/src/pmap.c
---- a/src/pmap.c	2026-12-23 01:56:09.486359122 +0200
-+++ b/src/pmap.c	2026-12-23 01:56:18.216359021 +0200
+--- a/src/pmap.c	2026-10-19 13:10:37.716996538 +0300
++++ b/src/pmap.c	2026-12-23 05:54:01.950630100 +0200
 @@ -165,7 +165,7 @@
  	char mapbuf_b[256];
      FILE *fp;
@@ -846,8 +861,8 @@ diff -urN a/src/pmap.c b/src/pmap.c
  			/*  user allowed to do: pmap /proc/PID */
  			if (*walk < '0' || *walk > '9')
 diff -urN a/src/ps/output.c b/src/ps/output.c
---- a/src/ps/output.c	2026-12-23 01:56:10.016359116 +0200
-+++ b/src/ps/output.c	2026-12-23 01:56:17.776359026 +0200
+--- a/src/ps/output.c	2026-11-18 09:32:04.003344389 +0200
++++ b/src/ps/output.c	2026-12-23 05:54:01.950630100 +0200
 @@ -51,12 +51,17 @@
  
  #include <ctype.h>
@@ -907,8 +922,8 @@ diff -urN a/src/ps/output.c b/src/ps/output.c
      // available space:  page_size*outbuf_pages-SPACE_AMOUNT
      seconds_since_1970 = time(NULL);
 diff -urN a/src/pwdx.c b/src/pwdx.c
---- a/src/pwdx.c	2026-12-23 01:56:09.746359119 +0200
-+++ b/src/pwdx.c	2026-12-23 01:56:18.146359022 +0200
+--- a/src/pwdx.c	2026-08-31 12:09:30.588601513 +0300
++++ b/src/pwdx.c	2026-12-23 05:54:01.950630100 +0200
 @@ -53,7 +53,7 @@
  	long pid;
  	char *end = NULL;
@@ -937,8 +952,8 @@ diff -urN a/src/pwdx.c b/src/pwdx.c
  			snprintf(buf, buflen, "%s/cwd", argv[i]);
  
 diff -urN a/src/sysctl.c b/src/sysctl.c
---- a/src/sysctl.c	2026-12-23 01:56:09.436359123 +0200
-+++ b/src/sysctl.c	2026-12-23 01:56:18.206359021 +0200
+--- a/src/sysctl.c	2026-11-25 10:04:10.969992920 +0200
++++ b/src/sysctl.c	2026-12-23 05:54:01.950630100 +0200
 @@ -58,7 +58,7 @@
  /*
   *    Globals...
@@ -949,8 +964,8 @@ diff -urN a/src/sysctl.c b/src/sysctl.c
  static const char *DEPRECATED[] = {
  	"base_reachable_time",
 diff -urN a/src/top/top.c b/src/top/top.c
---- a/src/top/top.c	2026-12-23 01:56:09.576359121 +0200
-+++ b/src/top/top.c	2026-12-23 01:56:18.056359023 +0200
+--- a/src/top/top.c	2026-10-15 12:54:03.673983358 +0300
++++ b/src/top/top.c	2026-12-23 05:54:01.960630100 +0200
 @@ -35,6 +35,7 @@
  #undef    raw
  #undef    tab
@@ -990,8 +1005,8 @@ diff -urN a/src/top/top.c b/src/top/top.c
                    else {
                       char buf[TNYBUFSIZ];
 diff -urN a/src/w.c b/src/w.c
---- a/src/w.c	2026-12-23 01:56:09.456359123 +0200
-+++ b/src/w.c	2026-12-23 01:56:18.156359022 +0200
+--- a/src/w.c	2026-08-31 12:09:30.592601637 +0300
++++ b/src/w.c	2026-12-23 05:54:01.960630100 +0200
 @@ -39,7 +39,9 @@
  #include <stdlib.h>
  #include <string.h>
@@ -1035,8 +1050,8 @@ diff -urN a/src/w.c b/src/w.c
  		if (!u)
  			break;
 diff -urN a/src/watch.c b/src/watch.c
---- a/src/watch.c	2026-12-23 01:56:09.426359123 +0200
-+++ b/src/watch.c	2026-12-23 01:56:18.176359022 +0200
+--- a/src/watch.c	2026-11-02 10:33:15.286159407 +0200
++++ b/src/watch.c	2026-12-23 05:54:01.970630100 +0200
 @@ -969,6 +969,12 @@
  			(void)!write(STDERR_FILENO, errmsg, strlen(errmsg));
  			_Exit(0x7f);  // sort of like sh

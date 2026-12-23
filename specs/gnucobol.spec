@@ -29,7 +29,9 @@ BuildRequires:  autoconf
 BuildRequires:  automake
 BuildRequires:  make
 %if "%{buildtype}" != "cross"
-Requires:       gcc gmp db ncurses
+# not Requires: with it "rpm -F" would refuse the whole update where gcc is not
+# installed yet
+Recommends:     gcc gmp db ncurses
 %endif
 
 %rpmint_build_arch

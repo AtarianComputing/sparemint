@@ -257,6 +257,11 @@ sleep 30 & P=$!
 bash -c 'while :; do read x < /etc/profile; done' & P=$!
 top -b -n 2 -d 3 -p $P | grep . | tail -1 | awk '{exit !($9 > 60)}' && echo "top OK"
 kill $P; wait $P 2>/dev/null
+# a process with number 999, the highest: the kernel's list of /kern has no end then
+last() { /bin/true & L=$!; wait $L; }; last
+while [ $L -gt 990 ]; do last; done; while [ $L -lt 985 ]; do /bin/true; last; done; while [ $L -lt 998 ]; do last; done
+sleep 60 & P=$!; [ $P = 999 ] || echo "BAD: number $P, not 999"
+timeout 20 ps -e | grep -q '^ *999 .*sleep' && timeout 20 pgrep -x sleep | grep -q 999 && timeout 20 pstree -p | grep -q 'sleep(999)' && timeout 20 killall sleep && ! wait $P 2>/dev/null && echo "process 999 OK"
 timeout 5 watch -g -n 1 date < /dev/console > /dev/null 2>&1 && echo "watch OK"
 ping -c 1 127.0.0.1 | grep -q '1 packets received\|1 received' && echo "ping OK"
 grep -q '^tester:' /etc/passwd || useradd -m tester
