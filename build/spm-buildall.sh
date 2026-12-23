@@ -34,6 +34,7 @@ nano rsync e2fsprogs sudo psmisc procps-ng git perl
 minicom arj timezone
 which time bc ed units util-linux dialog vim inetutils lynx sysklogd cronie logrotate
 screen ctags indent gnupg figlet lrzsz zsh joe hexedit diffstat gperf dos2unix mutt libtool
+pcre2 lzo cflow cproto netcat sharutils sox lzip
 mintbin mintlib binutils gcc"
 # --list: print the build order (for tools/check-order.py)
 [ "${1:-}" = --list ] && { echo $BASE $NET $BOOT $EXTRA; exit 0; }

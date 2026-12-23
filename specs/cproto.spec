@@ -1,0 +1,111 @@
+%define pkgname cproto
+
+%rpmint_header
+
+Summary:        Makes prototypes from C source files
+Name:           %{crossmint}%{pkgname}
+Version:        4.7y
+Release:        1
+License:        SUSE-Public-Domain
+Group:          Development/Tools
+
+Packager:       %{packager}
+URL:            https://invisible-island.net/cproto/
+
+Prefix:         %{_rpmint_target_prefix}
+Docdir:         %{_isysroot}%{_rpmint_target_prefix}/share/doc/packages
+BuildRoot:      %{_tmppath}/%{name}-root
+
+Source0: https://invisible-island.net/archives/cproto/cproto-%{version}.tgz
+Source1: patches/automake/mintelf-config.sub
+
+%rpmint_essential
+BuildRequires:  make
+
+Requires:       gcc
+
+%rpmint_build_arch
+
+%description
+cproto writes the prototypes of the functions in a C file, and changes old
+K&R function definitions to the ANSI form.
+
+%prep
+[ "%{buildroot}" == "/" -o "%{buildroot}" == "" ] && exit 1
+%setup -q -n %{pkgname}-%{version}
+for f in $(find . -name config.sub); do cp %{S:1} $f; done
+
+%build
+
+%rpmint_cflags
+
+[ "%{buildroot}" != "/" ] && rm -rf %{buildroot}
+
+CONFIGURE_FLAGS="--host=${TARGET} --prefix=%{_rpmint_target_prefix} ${CONFIGURE_FLAGS_AMIGAOS}
+	--sysconfdir=/etc
+"
+STACKSIZE="-Wl,-stack,256k"
+
+#
+# there are no libraries in this package, so we
+# have to build for the target CPU only
+#
+%if "%{buildtype}" == "cross"
+for CPU in 000
+%else
+for CPU in %{buildtype}
+%endif
+do
+	eval CPU_CFLAGS=\${CPU_CFLAGS_$CPU}
+	eval multilibdir=\${CPU_LIBDIR_$CPU}
+	eval multilibexecdir=\${CPU_LIBEXECDIR_$CPU}
+
+	CFLAGS="$CPU_CFLAGS $COMMON_CFLAGS" \
+	LDFLAGS="$CPU_CFLAGS $COMMON_CFLAGS ${STACKSIZE} -s" \
+	"./configure" ${CONFIGURE_FLAGS} \
+	--libdir='${exec_prefix}/lib'$multilibdir
+
+	# the preprocessor it calls on the Atari
+	sed -i "s/${TARGET}-//g" config.h
+	! grep "${TARGET}" config.h || exit 1
+	make %{?_smp_mflags}
+	make DESTDIR=%{buildroot}%{_rpmint_sysroot} install
+
+
+	# compress manpages
+	%rpmint_gzip_docs
+
+	%if "%{buildtype}" != "cross"
+	if test "%{buildtype}" != "$CPU"; then
+		rm -f %{buildroot}%{_rpmint_bindir}/*
+	fi
+	%rpmint_make_bin_archive $CPU
+	%endif
+
+	make clean >/dev/null
+done
+
+
+%install
+
+%if "%{buildtype}" != "cross"
+[ "%{buildroot}" != "/" ] && rm -rf %{buildroot}%{_rpmint_sysroot}
+rmdir %{buildroot}%{_rpmint_installdir} || :
+rmdir %{buildroot}%{_prefix} 2>/dev/null || :
+%endif
+
+%clean
+[ "%{buildroot}" != "/" ] && rm -rf %{buildroot}
+
+
+%files
+%defattr(-,root,root)
+%license README
+%doc CHANGES README
+%{_isysroot}%{_rpmint_target_prefix}/bin/*
+%{_isysroot}%{_rpmint_target_prefix}/share/man/man*/*
+
+
+%changelog
+* Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- New rpm 4 spec, cproto 4.7y (the old SpareMiNT had 4.6)

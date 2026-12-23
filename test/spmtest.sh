@@ -352,6 +352,17 @@ mkdir lt; cd lt; printf 'AC_INIT([t],[1])\nAC_CONFIG_AUX_DIR([.])\nAC_CONFIG_MAC
 printf 'ACLOCAL_AMFLAGS = -I m4\nlib_LTLIBRARIES = libt.la\nlibt_la_SOURCES = l.c\nbin_PROGRAMS = p\np_SOURCES = p.c\np_LDADD = libt.la\n' > Makefile.am; mkdir m4
 echo 'int seven(void){return 7;}' > l.c; echo 'int seven(void); int main(void){return seven();}' > p.c
 autoreconf -fi > log 2>&1 && ./configure >> log 2>&1 && make >> log 2>&1; ./p; [ $? = 7 ] && echo "autoconf, automake and libtool OK"; cd ..
+echo "== pcre2, cflow, cproto, netcat, sharutils, sox, lzip"
+rm -rf /tmp/e5; mkdir -p /tmp/e5/in; cd /tmp/e5
+[ "$(printf 'foo1\nbar\nfoo22\n' | pcre2grep -o '(?<=foo)\d{2}')" = 22 ] && echo "pcre2grep OK"
+printf 'int a(int x){return x;}\nint main(void){return a(1);}\n' > f.c; cflow f.c | grep -q '^    a()' && echo "cflow OK"
+printf 'int k(x, y) int x; char *y; { return x; }\n' > k.c; cproto k.c | grep -q 'int k(int x, char \*y);' && echo "cproto OK"
+printf 'some text\n' > t.txt; lzip -k t.txt && lzip -dc t.txt.lz | cmp - t.txt && lzip -t t.txt.lz && echo "lzip OK"
+uuencode t.txt u.txt > t.uu && rm -f u.txt && uudecode t.uu && cmp t.txt u.txt && echo "uuencode OK"
+shar t.txt f.c > s.sh 2> /dev/null; (cd in; sh ../s.sh > /dev/null 2>&1); cmp f.c in/f.c && echo "shar OK"
+netcat -l -p 4000 > got < /dev/null & sleep 2; (cat t.txt; sleep 2) | timeout 20 netcat 127.0.0.1 4000; sleep 1; cmp got t.txt && echo "netcat OK"
+sox -n -r 22050 -c 1 a.wav synth 1 sine 440 && sox a.wav -r 11025 b.avr && [ "$(soxi -r b.avr)" = 11025 ] && sox a.wav a.flac && sox a.flac c.wav && [ $(soxi -s c.wav) = 22050 ] && echo "sox OK"
+sox a.wav -n stat 2>&1 | grep -q 'Rough.*frequency: *44[01]' && cat a.wav | sox - -n stat 2>&1 | grep -q 'Rough.*44[01]' && echo "sox pipes OK"
 cd /root/rpms; rm -rf /tmp/to
 echo "== timezone"
 [ "$(TZ=Europe/Helsinki date -d @1782993600 '+%H:%M %Z')" = "15:00 EEST" ] && echo "timezone summer OK"
