@@ -70,6 +70,14 @@ for r in "$@"; do
 		cp "$r" "$A/drive_c/rpms/"
 	fi
 done
+# the same for unpacked programs (expiry is one): two or three more zeros at
+# the end change nothing for a program
+find "$A/root" -type f -perm /111 -size +1k | while read -r f; do
+	t=$(($(stat -c %s "$f") % 1024))
+	if [ $t -gt 0 ] && [ $t -lt 3 ] && [ -z "$(tail -c $t "$f" | tr -d '\0')" ]; then
+		truncate -s +$((4 - t)) "$f"; echo "padded: ${f#"$A/root"}"
+	fi
+done
 [ -z "${SPM_KEYS:-}" ] || cp $SPM_KEYS "$A/root/root/rpms/"
 # Top-level folders: MiNT's root (U:\) holds only the sln links from mint.cnf,
 # so the installer creates their targets; the filesystem package owns them.

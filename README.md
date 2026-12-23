@@ -22,7 +22,8 @@ packages here.
 > conversion and file system repair are tested by running them
 > ([findings](docs/findings.md)); every other program has been started once. Installing them one at a time, rpm needs at most
 > about 11 MB of free RAM; the test machine had 44 MB. There is no installer
-> yet, and nothing has been tested on real hardware.
+> yet. On real hardware there has been one first test, by Petr on two Falcons
+> ([results](docs/testing.md#results-so-far)).
 
 **The main packages need a 68020 or better with an FPU** (68881, 68882, or the
 one inside a 68040 or 68060): without one, the programs stop with "This program

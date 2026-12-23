@@ -91,7 +91,7 @@ def main(site, srcurl):
         print('%s/index.html: %d packages' % (folder, len(recs)))
     write(os.path.join(site, 'index.html'), HEAD.format(title='SpareMiNT 2 packages', up='') + '''<p>RPM packages for FreeMiNT. Which processor does your computer have?</p>
 %s<p>Not sure? The 68000 packages run on all of them except ColdFire.</p>
-<p>So far everything has only been tested in emulators.
+<p>Tested in emulators, and with a first test on a Falcon 030 and a Falcon 060.
 <a href="%s">Test it on your Atari</a>: nothing gets installed.</p>
 <p>Built from %s. Each package links to its source rpm: the original source
 code, all patches and the spec file. The programs are linked with the FreeMiNT C

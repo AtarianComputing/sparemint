@@ -1,6 +1,6 @@
 # Testing on real hardware
 
-So far SpareMiNT 2 has only been tested in emulators (ARAnyM and Hatari). A
+SpareMiNT 2 is tested in emulators (ARAnyM and Hatari) before each update. A
 real Atari differs in its processor, FPU, memory and speed, so every test on
 one helps. This test installs nothing and needs no
 knowledge of rpm: the programs run from their own folder, and you delete it
@@ -76,3 +76,12 @@ Please don't install the packages over an existing EasyMiNT system yet: its
 rpm 3 can't read them, and there is no installer that could bring you back.
 EasyMiNT 2 will do that. If you know rpm and have a spare partition or memory
 card, tell us in an issue what you'd like to try.
+
+## Results so far
+
+| Computer | Tested by | Result |
+|---|---|---|
+| Falcon 030, 7.3 MB free | Petr | 153 of 158 programs start. curl, gawk, openssl and sqlite need more memory. 12 checks passed, 9 failed, 2 were skipped |
+| Falcon 060 (CT63) | Petr | All 158 programs start and all 22 checks without a network pass. curl freezes the computer, wget works |
+
+Both with the test of 23 December 2026. Smaller programs are in work.
