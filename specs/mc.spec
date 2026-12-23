@@ -2,6 +2,9 @@
 
 %rpmint_header
 
+# optional: a few of the archive formats use perl or python scripts
+%global __requires_exclude ^/usr/bin/(python3?|perl|env)$|^perl\\(
+
 Summary:        Midnight Commander, a file manager with two panels
 Name:           %{crossmint}%{pkgname}
 Version:        4.8.33

@@ -2,6 +2,9 @@
 
 %rpmint_header
 
+# only for glib-mkenums and glib-genmarshal, which developers use
+%global __requires_exclude ^/usr/bin/(python3?|env)$
+
 Summary:        The library under GTK and Midnight Commander, version 2
 Name:           %{crossmint}%{pkgname}
 Version:        2.56.4
