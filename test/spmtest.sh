@@ -347,7 +347,7 @@ screen -ls | grep -q "No Sockets" && echo "screen ends with its program OK"
 echo "== links and addresses"
 ln -sfn /bin/ls /tmp/lnk1; cp -a /tmp/lnk1 /tmp/lnk2 && [ "$(readlink /tmp/lnk2)" = /bin/ls ] && echo "cp -a link OK"; rm -f /tmp/lnk1 /tmp/lnk2
 [ "$(head -c 40 /bin/ls | hexdump -C | tail -1)" = 00000028 ] && echo "hexdump OK"
-perl -e 'use Encode; exit length(decode("iso-8859-15", "\xa4")) != 1 || ord(decode("iso-8859-15", "\xa4")) != 0x20ac' && echo "perl encodings OK"
+perl -e 'use Encode; exit(length(decode("iso-8859-15", "\xa4")) != 1 || ord(decode("iso-8859-15", "\xa4")) != 0x20ac)' && echo "perl encodings OK"
 echo "== mutt, libtool"
 rm -rf /tmp/e4; mkdir -p /tmp/e4; cd /tmp/e4
 printf 'From joe Wed Dec 23 01:02:03 2026\nFrom: joe@example.org\nTo: root@example.org\nSubject: first\nDate: Wed, 23 Dec 2026 01:02:03 +0200\n\nHello from joe\n\nFrom ann Wed Dec 23 02:02:03 2026\nFrom: ann@example.org\nTo: root@example.org\nSubject: second\nContent-Type: text/enriched\nDate: Wed, 23 Dec 2026 02:02:03 +0200\n\n<bold>Hello</bold> from ann\n\n' > box
