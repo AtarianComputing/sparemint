@@ -323,6 +323,20 @@ cmp send.c in/send.c && echo "sz and rz OK"
 TERM=vt100 screen -d -m -S t1 sh -c 'echo $STY > /tmp/e2/sty; sleep 20'; sleep 4
 screen -ls | grep -q 't1.*Detached' && grep -q t1 sty && echo "screen OK"
 screen -S t1 -X quit; sleep 1; ! screen -ls | grep -q 't1' && echo "screen quit OK"
+echo "== zsh, joe, hexedit, diffstat, gperf, dos2unix"
+rm -rf /tmp/e3; mkdir -p /tmp/e3/sub; cd /tmp/e3; touch sub/x.c y.c
+[ "$(zsh -c 'print -l **/*.c(N) | wc -l; a=(c b a); print ${(o)a}' | tr -d ' ' | tr '\n' ' ')" = "2 abc " ] && grep -qx /usr/bin/zsh /etc/shells && echo "zsh OK"
+printf 'one\r\ntwo\r\n' > d.txt; dos2unix -q d.txt && [ $(wc -c < d.txt) = 8 ] && unix2dos -q d.txt && [ $(wc -c < d.txt) = 10 ] && echo "dos2unix OK"
+printf 'a\nb\nc\n' > o; printf 'a\nx\nc\nd\n' > n; diff -u o n | diffstat | grep -q '1 file changed, 2 insertions(+), 1 deletion(-)' && echo "diffstat OK"
+printf 'one\ntwo\nthree\n' | gperf | grep -q 'in_word_set' && echo "gperf OK"
+# editors, with keys sent through screen
+export TERM=vt100
+key() { screen -S ed -X stuff "$1"; sleep 2; }
+printf 'hello\n' > j.txt; screen -d -m -S ed joe j.txt; sleep 4; key 'Atari '; key $'\013x'; sleep 2; grep -q '^Atari hello$' j.txt && echo "joe OK"
+printf 'ABC' > h.bin; screen -d -m -S ed hexedit h.bin; sleep 4; key 58; key $'\030'; key y; sleep 1; [ "$(cat h.bin)" = XBC ] && echo "hexedit OK"
+printf 'hello\n' > n.txt; screen -d -m -S ed nano n.txt; sleep 4; key 'Falcon '; key $'\017'; key $'\r'; key $'\030'; sleep 2; grep -q '^Falcon hello$' n.txt && echo "nano typing OK"
+printf 'hello\n' > v.txt; screen -d -m -S ed vim v.txt; sleep 8; key 'iMiNT '; key $'\033'; key ':wq'; key $'\r'; sleep 2; grep -q '^MiNT hello$' v.txt && echo "vim typing OK"
+screen -ls | grep -q "No Sockets" && echo "screen ends with its program OK"
 cd /root/rpms; rm -rf /tmp/to
 echo "== timezone"
 [ "$(TZ=Europe/Helsinki date -d @1782993600 '+%H:%M %Z')" = "15:00 EEST" ] && echo "timezone summer OK"

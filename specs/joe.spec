@@ -1,0 +1,114 @@
+%define pkgname joe
+
+%rpmint_header
+
+Summary:        Joe's own editor
+Name:           %{crossmint}%{pkgname}
+Version:        4.8
+Release:        1
+License:        GPL-2.0-or-later
+Group:          Productivity/Text/Editors
+
+Packager:       %{packager}
+URL:            https://joe-editor.sourceforge.io/
+
+Prefix:         %{_rpmint_target_prefix}
+Docdir:         %{_isysroot}%{_rpmint_target_prefix}/share/doc/packages
+BuildRoot:      %{_tmppath}/%{name}-root
+
+Source0: https://downloads.sourceforge.net/project/joe-editor/JOE%20sources/joe-%{version}/joe-%{version}.tar.gz
+Source1: patches/automake/mintelf-config.sub
+
+%rpmint_essential
+BuildRequires:  make
+Requires:       ncurses
+
+%rpmint_build_arch
+
+%description
+joe is an editor with the keys of WordStar and Turbo Pascal; Ctrl-K H shows
+help. It can also behave like Pico (jpico), Emacs (jmacs) or WordStar
+(jstar).
+
+%prep
+[ "%{buildroot}" == "/" -o "%{buildroot}" == "" ] && exit 1
+%setup -q -n %{pkgname}-%{version}
+for f in $(find . -name config.sub); do cp %{S:1} $f; done
+
+%build
+
+%rpmint_cflags
+
+[ "%{buildroot}" != "/" ] && rm -rf %{buildroot}
+
+CONFIGURE_FLAGS="--host=${TARGET} --prefix=%{_rpmint_target_prefix} ${CONFIGURE_FLAGS_AMIGAOS}
+	--sysconfdir=/etc
+	--disable-curses
+	ac_cv_func_setlocale=no
+"
+STACKSIZE="-Wl,-stack,256k"
+COMMON_CFLAGS+=" -DECHOKE=0"
+
+#
+# there are no libraries in this package, so we
+# have to build for the target CPU only
+#
+%if "%{buildtype}" == "cross"
+for CPU in 000
+%else
+for CPU in %{buildtype}
+%endif
+do
+	eval CPU_CFLAGS=\${CPU_CFLAGS_$CPU}
+	eval multilibdir=\${CPU_LIBDIR_$CPU}
+	eval multilibexecdir=\${CPU_LIBEXECDIR_$CPU}
+
+	CFLAGS="$CPU_CFLAGS $COMMON_CFLAGS" \
+	LDFLAGS="$CPU_CFLAGS $COMMON_CFLAGS ${STACKSIZE} -s" \
+	"./configure" ${CONFIGURE_FLAGS} \
+	--libdir='${exec_prefix}/lib'$multilibdir
+
+	make %{?_smp_mflags}
+	make DESTDIR=%{buildroot}%{_rpmint_sysroot} install
+
+	rm -rf %{buildroot}%{_rpmint_sysroot}%{_rpmint_target_prefix}/share/{applications,doc,icons,man/ru}
+
+	# compress manpages
+	%rpmint_gzip_docs
+
+	%if "%{buildtype}" != "cross"
+	if test "%{buildtype}" != "$CPU"; then
+		rm -f %{buildroot}%{_rpmint_bindir}/*
+	fi
+	%rpmint_make_bin_archive $CPU
+	%endif
+
+	make clean >/dev/null
+done
+
+
+%install
+
+%if "%{buildtype}" != "cross"
+[ "%{buildroot}" != "/" ] && rm -rf %{buildroot}%{_rpmint_sysroot}
+rmdir %{buildroot}%{_rpmint_installdir} || :
+rmdir %{buildroot}%{_prefix} 2>/dev/null || :
+%endif
+
+%clean
+[ "%{buildroot}" != "/" ] && rm -rf %{buildroot}
+
+
+%files
+%defattr(-,root,root)
+%license COPYING
+%doc NEWS.md README.md
+%config(noreplace) /etc/joe
+%{_isysroot}%{_rpmint_target_prefix}/bin/*
+%{_isysroot}%{_rpmint_target_prefix}/share/man/man*/*
+%{_isysroot}%{_rpmint_target_prefix}/share/joe
+
+
+%changelog
+* Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- New rpm 4 spec, joe 4.8 (the old SpareMiNT had 2.8)

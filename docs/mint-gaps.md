@@ -26,6 +26,7 @@ paging, and most programs work without it.
 | `ftruncate()` can't make a file longer on ext2 (`EACCES`) | `cp` of a file with a hole at its end: "failed to extend" | None yet: `cp --sparse=never` | |
 | `access(file, X_OK)` says yes to root for every file | `[ -x FILE ]` is always true; `chmod -x` on a script in `/etc/rc.d` had no effect | Toolchain: `patches/mintlib/0006` | not reported yet |
 | `getaddrinfo()` refuses `AI_IDN`, which `netdb.h` defines | telnet: "Invalid value for ai_flags" | inetutils: flag not used (`patches/inetutils`) | not reported yet |
+| `read()` from the master side of a pseudo terminal can fail with `EIO`: mintlib takes the terminal for the program's own and sees another process group in the foreground | screen closed the window as soon as a program in it changed the terminal mode | screen: `Fread()` instead (`patches/screen`) | not reported yet |
 | `setsid()` fails when `/dev/tty` can't be opened | sshd logs "setsid: Bad file descriptor" | None needed, logins work | not reported yet |
 
 ## Missing functions

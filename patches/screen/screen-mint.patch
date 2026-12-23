@@ -12,3 +12,42 @@
  	if (UserStatus()) {
  		Msg(errno, "%s: ioctl TIOCCONS failed", rc_name);
  		close(consredirfd[0]);
+--- a/window.c
++++ b/window.c
+@@ -30,6 +30,9 @@
+  */
+ 
+ #include "config.h"
++#ifdef __MINT__
++#include <mint/mintbind.h>
++#endif
+ 
+ #include "window.h"
+ 
+@@ -1510,7 +1513,25 @@
+ 		return;
+ 	}
+ 
+-	if ((len = read(event->fd, buf, size)) <= 0) {
++#ifdef __MINT__
++	/* Not read(): it fails with EIO when it takes the window's terminal for
++	 * our own and another process group is in the foreground there. */
++	len = Fread(event->fd, size, buf);
++	if (len < 0) {
++		errno = -len;
++		len = -1;
++	}
++	/* 0 only means that there is nothing to read just now, for example
++	 * after a change of the terminal mode */
++	if (len == 0) {
++		if (p->w_pid > 0 && kill(p->w_pid, 0) == 0)
++			return;
++		errno = 0;	/* the program has ended */
++	}
++#else
++	len = read(event->fd, buf, size);
++#endif
++	if (len <= 0) {
+ 		if (errno == EINTR || errno == EAGAIN)
+ 			return;
+ #if defined(EWOULDBLOCK) && (EWOULDBLOCK != EAGAIN)

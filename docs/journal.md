@@ -16,7 +16,10 @@ in Finnish time. Details are in the commit messages and in
   inetutils-servers inetd with an ftp and a tftp server, switched off at first.
   Until now sshd, su and useradd complained about a missing `/pipe/log` each
   time, because there was no log daemon.
-- Also screen, Universal Ctags, indent, gnupg 1.4, figlet and lrzsz (zmodem).
+- Also screen, Universal Ctags, indent, gnupg 1.4, figlet, lrzsz (zmodem), zsh,
+  joe, hexedit, diffstat, gperf and dos2unix.
+- With screen the test script can type into full-screen programs. joe, hexedit,
+  nano and vim are now tested by editing a file with them.
 - `locate` has a daily job that fits MiNT's folders.
 - `ping` works for ordinary users too. The test machine had unpacked its files
   as user 1000, so that its "setuid root" programs were nothing of the kind.
@@ -31,6 +34,8 @@ in Finnish time. Details are in the commit messages and in
 - vim stopped for ever at `:syntax on`: a compiled `while` loop started again
   from the beginning. vim fills in the end of the loop through the wrong
   structure, which only works where structures are padded to 4 bytes.
+- screen ended as soon as a program inside it changed the terminal mode, so vim
+  or nano never started. mintlib's `read()` fails there (see mint-gaps.md).
 - Programs started by cron wrote DOS line endings, because cron gives them a
   fresh environment without `UNIXMODE`.
 - For root, `[ -x FILE ]` was true for every file, so `chmod -x` did not switch
