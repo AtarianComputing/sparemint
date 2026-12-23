@@ -76,6 +76,10 @@ do
 	make DESTDIR=%{buildroot}%{_rpmint_sysroot} install
 
 
+	# its scripts look for zsh in /bin and /usr/local/bin
+	grep -rlE '^#! ?(/bin|/usr/local/bin)/zsh' %{buildroot}%{_rpmint_sysroot}%{_rpmint_target_prefix}/share/zsh |
+		xargs sed -i -E '1s,^#! ?(/bin|/usr/local/bin)/zsh,#!/usr/bin/zsh,'
+
 	# compress manpages
 	%rpmint_gzip_docs
 
