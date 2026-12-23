@@ -2,7 +2,7 @@
 
 So far SpareMiNT 2 has only been tested in emulators (ARAnyM and Hatari). A
 real Atari differs in its processor, FPU, memory and speed, so every test on
-one helps. This test takes a few minutes, installs nothing, and needs no
+one helps. This test installs nothing and needs no
 knowledge of rpm: the programs run from their own folder, and you delete it
 afterwards.
 
@@ -12,6 +12,8 @@ afterwards.
 - An ext2 partition with 90 MB free. The archive contains links and long
   file names, so a FAT partition won't do
 - 14 MB of memory. Tests that need more are left out
+- Some patience: a fast machine needs a few minutes, a 16 MHz Falcon longer (we
+  don't know yet how long)
 
 ## The test
 

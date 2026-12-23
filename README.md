@@ -34,7 +34,7 @@ for the 68000. It runs on every CPU, but slower, so
 use it only without an FPU. Don't mix the two sets.
 
 **Testers are very welcome.** There is a [test for real hardware](docs/testing.md)
-that takes a few minutes and installs nothing. Please also report
+that installs nothing. Please also report
 [what doesn't work, and what does](https://github.com/AtarianComputing/sparemint/issues/new/choose):
 the forms ask for the few things that make a report useful.
 

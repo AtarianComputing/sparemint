@@ -50,7 +50,7 @@ for f in bin/* usr/bin/*; do
 	[ -f "$f" ] && [ ! -L "$f" ] || continue
 	p=${f##*/}
 	case $p in run.sh|yes|c_rehash|*.sh|bashbug|zgrep|egrep|fgrep) continue;; esac
-	echo "now: $p" > "$W/now"
+	echo "now: $p" > "$W/now"; sync
 	timeout 60 "$f" --version > "$W/out" 2>&1 < /dev/null; rc=$?
 	# 124: too slow; from 128: ended by a crash
 	if [ $rc -ge 124 ] || grep -qi 'requires a 68\|requires a cold' "$W/out"; then
