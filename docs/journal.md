@@ -22,6 +22,9 @@ in Finnish time. Details are in the commit messages and in
 - With screen the test script can type into full-screen programs. joe, hexedit,
   nano and vim are now tested by editing a file with them.
 - `locate` has a daily job that fits MiNT's folders.
+- Shells timed in Hatari (Eero Tamminen's advice): on a 16 MHz Falcon dash
+  starts in 10 ms, our bash as `/bin/sh` in 122 ms (findings.md). The same test
+  showed that every program needs an FPU, which the README did not say.
 - `ping` works for ordinary users too. The test machine had unpacked its files
   as user 1000, so that its "setuid root" programs were nothing of the kind.
 - The build stops if a package contains a program for the PC. ed did: its

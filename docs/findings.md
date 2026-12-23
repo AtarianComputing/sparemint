@@ -307,6 +307,25 @@ have, suggested by users:
   | gawk | 2.4 MB | 18.5 ms |
   | `/bin/true`, for comparison | | 4.9 ms |
 
+  Eero Tamminen pointed out that Hatari is better for timing. 23 December
+  2026, Hatari 2.5.0 with exact cycles and an FPU, plain EmuTOS without MiNT,
+  files loaded from the PC (so without the time a real disk needs). Start is
+  the average of 20; the loop counts to 1000 in the shell, or for awk joins
+  3000 strings:
+
+  | | Falcon, 16 MHz: start | loop | TT, 32 MHz: start | loop |
+  | --- | ---: | ---: | ---: | ---: |
+  | dash without line editing, -Os | 10.5 ms | 5.5 s | 3.5 ms | 1.7 s |
+  | BusyBox, shell only | 16.5 ms | 6.1 s | 5.7 ms | 1.9 s |
+  | dash (our package, with libedit) | 10.5 ms | 7.1 s | 3.7 ms | 2.1 s |
+  | mksh (our package) | 122 ms | 11.8 s | 37 ms | 3.6 s |
+  | `/bin/sh` (our minimal bash) | 122 ms | 13.1 s | 40 ms | 4.0 s |
+  | BusyBox, awk only | 13.5 ms | 17.8 s | 4.7 ms | 5.0 s |
+  | gawk | 135 ms | 3.5 s | 41 ms | 1.1 s |
+
+  - Bash and mksh need more than ten times as long to start as dash, which
+    ARAnyM did not show. gawk starts slowly, but calculates five times faster
+    than BusyBox's awk.
   - As `/bin/sh`, a plain dash is smaller and as fast, and needs no patches.
     All 53 install scripts pass a syntax check with both; they have not been
     run with either yet.

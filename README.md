@@ -24,6 +24,10 @@ packages here.
 > about 11 MB of free RAM; the test machine had 44 MB. There is no installer
 > yet, and nothing has been tested on real hardware.
 
+**You need a 68020 or better with an FPU** (68881, 68882, or the one inside a
+68040 or 68060). A Falcon without the optional 68882 cannot run these packages:
+the programs stop with "This program requires a 68881 or higher". A TT has one.
+
 **Testers are very welcome.** Please report
 [what doesn't work, and what does](https://github.com/AtarianComputing/sparemint/issues/new/choose):
 the forms ask for the few things that make a report useful.
