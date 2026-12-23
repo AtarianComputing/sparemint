@@ -5,7 +5,7 @@
 Summary:        Encryption and signatures
 Name:           %{crossmint}%{pkgname}
 Version:        1.4.23
-Release:        1
+Release:        2
 License:        GPL-3.0-or-later
 Group:          Productivity/Security
 
@@ -110,10 +110,10 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %post
-%rpmint_install_info %{pkgname}
+%rpmint_install_info gnupg1
 
 %preun
-%rpmint_uninstall_info %{pkgname}
+%rpmint_uninstall_info gnupg1
 
 
 %files
@@ -127,5 +127,8 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Register the manual under its right name, gnupg1
+
 * Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - New rpm 4 spec, gnupg 1.4.23 (the old SpareMiNT had 1.0.7)
