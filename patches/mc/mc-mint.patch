@@ -1,20 +1,53 @@
---- a/src/subshell/common.c	2026-12-23 11:00:00.302360458 +0200
-+++ b/src/subshell/common.c	2026-12-23 11:00:00.322360457 +0200
-@@ -1865,6 +1865,17 @@
+diff -ur a/src/main.c b/src/main.c
+--- a/src/main.c	2026-12-23 11:11:26.522352522 +0200
++++ b/src/main.c	2026-12-23 11:11:26.532352521 +0200
+@@ -468,6 +468,10 @@
+     else
+         exit_code = do_nc ()? EXIT_SUCCESS : EXIT_FAILURE;
  
-     if (subshell_quit)
-     {
-+#ifdef __MINT__
-+        /* On MiNT closing the terminal doesn't end the shell, and bash
-+           doesn't notice SIGHUP while it waits for a key */
-+        if (subshell_alive)
-+        {
-+            kill (subshell_pid, SIGHUP);
-+            kill (subshell_pid, SIGCONT);
-+            g_usleep (G_USEC_PER_SEC / 4);
-+            kill (subshell_pid, SIGKILL);
-+        }
++#ifdef ENABLE_SUBSHELL
++    kill_subshell ();
 +#endif
-         if (mc_global.shell->type == SHELL_TCSH)
-         {
-             if (unlink (tcsh_fifo) == -1)
++
+     disable_bracketed_paste ();
+ 
+     disable_mouse ();
+diff -ur a/src/subshell/common.c b/src/subshell/common.c
+--- a/src/subshell/common.c	2026-12-23 11:11:26.522352522 +0200
++++ b/src/subshell/common.c	2026-12-23 11:11:26.532352521 +0200
+@@ -1892,6 +1892,24 @@
+ 
+ /* --------------------------------------------------------------------------------------------- */
+ 
++/* On MiNT closing the terminal doesn't end the shell, and bash doesn't
++   notice SIGHUP while it waits for a key.  Called when mc or mcedit ends.  */
++void
++kill_subshell (void)
++{
++#ifdef __MINT__
++    if (mc_global.tty.use_subshell && subshell_alive && subshell_pid > 1)
++    {
++        kill (subshell_pid, SIGHUP);
++        kill (subshell_pid, SIGCONT);
++        g_usleep (G_USEC_PER_SEC / 4);
++        kill (subshell_pid, SIGKILL);
++    }
++#endif
++}
++
++/* --------------------------------------------------------------------------------------------- */
++
+ void
+ subshell_chdir (const vfs_path_t *vpath)
+ {
+diff -ur a/src/subshell/subshell.h b/src/subshell/subshell.h
+--- a/src/subshell/subshell.h	2026-12-23 11:11:26.522352522 +0200
++++ b/src/subshell/subshell.h	2026-12-23 11:11:26.532352521 +0200
+@@ -46,6 +46,7 @@
+ gboolean read_subshell_prompt (void);
+ void do_update_prompt (void);
+ gboolean exit_subshell (void);
++void kill_subshell (void);
+ void subshell_chdir (const vfs_path_t * vpath);
+ void subshell_get_console_attributes (void);
+ void sigchld_handler (int sig);
