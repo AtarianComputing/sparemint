@@ -30,6 +30,7 @@ paging, and most programs work without it.
 | `read()` from the master side of a pseudo terminal can fail with `EIO`: mintlib takes the terminal for the program's own and sees another process group in the foreground | screen closed the window as soon as a program in it changed the terminal mode | screen: `Fread()` instead (`patches/screen`) | not reported yet |
 | `MB_LEN_MAX` in `limits.h` is 1, but `wcrtomb()` writes up to 4 bytes (UTF-8) | A program that makes room for `MB_LEN_MAX` bytes writes past the end; mutt showed bold text as garbage | mutt: 6 instead (`patches/mutt`). Toolchain: `patches/mintlib/0007` | not reported yet |
 | `setsid()` fails when `/dev/tty` can't be opened | sshd logs "setsid: Bad file descriptor" | None needed, logins work | not reported yet |
+| When the master side of a pseudo terminal is closed, the programs on it get no `SIGHUP`. bash also doesn't react to `SIGHUP` or `SIGTERM` while it waits for a key | A shell without a terminal stays in memory | mc: `SIGHUP`, then `SIGKILL` (`patches/mc`) | not reported yet |
 
 ## Missing functions
 

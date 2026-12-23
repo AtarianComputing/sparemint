@@ -1,0 +1,20 @@
+--- a/src/subshell/common.c	2026-12-23 11:00:00.302360458 +0200
++++ b/src/subshell/common.c	2026-12-23 11:00:00.322360457 +0200
+@@ -1865,6 +1865,17 @@
+ 
+     if (subshell_quit)
+     {
++#ifdef __MINT__
++        /* On MiNT closing the terminal doesn't end the shell, and bash
++           doesn't notice SIGHUP while it waits for a key */
++        if (subshell_alive)
++        {
++            kill (subshell_pid, SIGHUP);
++            kill (subshell_pid, SIGCONT);
++            g_usleep (G_USEC_PER_SEC / 4);
++            kill (subshell_pid, SIGKILL);
++        }
++#endif
+         if (mc_global.shell->type == SHELL_TCSH)
+         {
+             if (unlink (tcsh_fifo) == -1)

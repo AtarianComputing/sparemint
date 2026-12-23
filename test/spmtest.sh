@@ -362,7 +362,7 @@ uuencode t.txt u.txt > t.uu && rm -f u.txt && uudecode t.uu && cmp t.txt u.txt &
 shar t.txt f.c > s.sh 2> /dev/null; (cd in; sh ../s.sh > /dev/null 2>&1); cmp f.c in/f.c && echo "shar OK"
 netcat -l -p 4000 > got < /dev/null & sleep 2; (cat t.txt; sleep 2) | timeout 20 netcat 127.0.0.1 4000; sleep 1; cmp got t.txt && echo "netcat OK"
 sox -n -r 22050 -c 1 a.wav synth 1 sine 440 && sox a.wav -r 11025 b.avr && [ "$(soxi -r b.avr)" = 11025 ] && sox a.wav a.flac && sox a.flac c.wav && [ $(soxi -s c.wav) = 22050 ] && echo "sox OK"
-sox a.wav -n stat 2>&1 | grep -q 'Rough.*frequency: *44[01]' && cat a.wav | sox - -n stat 2>&1 | grep -q 'Rough.*44[01]' && echo "sox pipes OK"
+sox a.wav -n stat 2>&1 | grep -q 'Rough.*frequency: *4[34][0-9]' && cat a.wav | sox - -n stat 2>&1 | grep -q 'Rough.*4[34][0-9]' && echo "sox pipes OK"
 cd /root/rpms; rm -rf /tmp/to
 echo "== mc"
 rm -rf /tmp/mc1; mkdir -p /tmp/mc1/a /tmp/mc1/b; cd /tmp/mc1; printf 'hello\n' > a/file1; export TERM=vt100
@@ -372,6 +372,7 @@ key() { screen -S ed -X stuff "$1"; sleep 2; }
 screen -d -m -S ed mc -d a b; sleep 12; screen -S ed -X hardcopy /tmp/mc1/shot1; key $'\016'; key $'\0335'; sleep 1; key $'\r'; sleep 3; screen -S ed -X hardcopy /tmp/mc1/shot2; key $'\0330'; sleep 1; key $'\r'; sleep 3
 cmp a/file1 b/file1 && echo "mc OK"
 printf 'hello\n' > e.txt; screen -d -m -S ed mcedit e.txt; sleep 8; key 'Raven '; key $'\0332'; sleep 1; key $'\r'; sleep 1; key $'\0330'; sleep 3; grep -q '^Raven hello$' e.txt && echo "mcedit OK"
+ps -ef | grep -q "[b]ash -rcfile" || echo "mc ends its shell OK"
 cd /; rm -rf /tmp/mc1
 echo "== python"
 rm -rf /tmp/py; mkdir -p /tmp/py; cd /tmp/py

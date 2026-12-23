@@ -19,6 +19,7 @@ BuildRoot:      %{_tmppath}/%{name}-root
 Source0: http://ftp.midnight-commander.org/mc-%{version}.tar.xz
 Source1: patches/automake/mintelf-config.sub
 Source2: patches/mc/langinfo.h
+Patch0: patches/mc/mc-mint.patch
 
 %rpmint_essential
 BuildRequires:  make
@@ -36,6 +37,7 @@ has an editor of its own, mcedit.
 %prep
 [ "%{buildroot}" == "/" -o "%{buildroot}" == "" ] && exit 1
 %setup -q -n %{pkgname}-%{version}
+%patch0 -p1
 for f in $(find . -name config.sub); do cp %{S:1} $f; done
 
 %build
