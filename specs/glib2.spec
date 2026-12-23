@@ -83,7 +83,7 @@ for CPU in ${ALL_CPUS}; do
 
 	CFLAGS="$CPU_CFLAGS $COMMON_CFLAGS" \
 	LDFLAGS="$CPU_CFLAGS $COMMON_CFLAGS ${STACKSIZE}" \
-	CC="${TARGET}-gcc $CPU_CFLAGS" \
+	CC="${TARGET}-gcc $CPU_CFLAGS" LIBS="-liconv" \
 	"./configure" ${CONFIGURE_FLAGS} \
 	--libdir='${exec_prefix}/lib'$multilibdir
 

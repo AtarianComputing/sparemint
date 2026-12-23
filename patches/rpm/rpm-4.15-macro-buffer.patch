@@ -1,0 +1,13 @@
+Macros longer than 2 KB were cut off: BUFSIZ is 1 KB in mintlib, 8 KB on Linux
+
+--- a/rpmio/macro.c	2020-05-06 15:37:06.998258725 +0300
++++ b/rpmio/macro.c	2026-12-23 18:58:32.592028398 +0200
+@@ -23,7 +23,7 @@
+ 
+ #define	STREQ(_t, _f, _fn)	((_fn) == (sizeof(_t)-1) && rstreqn((_t), (_f), (_fn)))
+ 
+-#define MACROBUFSIZ (BUFSIZ * 2)
++#define MACROBUFSIZ 16384
+ 
+ #include <rpm/rpmio.h>
+ #include <rpm/rpmstring.h>
