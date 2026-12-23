@@ -141,6 +141,8 @@ for f in $(srclines | awk '{print $2}' | grep -v '://'); do
 	else src=$(find "$REPO/patches" "$RPMINT/patches" -name "$base" | head -1); fi
 	[ -n "$src" ] && ln -sfn "$src" "$B/SOURCES/$base"
 done
+# larger stacks for some programs, as "PROGRAM:SIZE ..."
+stacks=$(awk -v n="$name" '$1 == n { printf "%s:%s ", $2, $3 }' "$REPO/build/stack-sizes.txt")
 # reuse: skip (this part changes nothing in the packages: not in the checksum)
 # (the 68000 build of a package is stored as NAME@68000)
 as=$name; [ "$cpus" = 000 ] && as=$name@68000
@@ -148,7 +150,7 @@ if [ -n "$SPM_REUSE" ] && [ -z "$SPM_FETCH_ONLY" ]; then
 	# a checksum of all that is the package's own
 	inputs=$({
 		# (the path, because the library packages contain it)
-		echo "$cpus $CROSS"; cat "$spec"
+		echo "$cpus $CROSS $stacks"; cat "$spec"
 		for f in $(srclines | awk '{ print $2 }' | sed 's,.*/,,' | sort -u); do
 			echo "== $f"
 			if [ -L "$B/SOURCES/$f" ]; then cat "$B/SOURCES/$f"
@@ -221,6 +223,7 @@ for cpu in $cpus; do
 			--define "_topdir $B" \
 			--define "_rpmint_installdir $CROSS/m68k-atari-mintelf" \
 			--define "_spm_cmake_toolchain $B/cmake/Platform/mintelf.cmake" \
+		--define "spm_stacks ${stacks:-%{nil}}" \
 			--define "buildtype cross" \
 			"$spec" > "$B/logs/$name-cross.log" 2>&1 || { tail -25 "$B/logs/$name-cross.log"; exit 1; }
 		for r in $(sed -n 's|^Wrote: \(.*/RPMS/noarch/.*\.rpm\)$|\1|p' "$B/logs/$name-cross.log"); do
@@ -235,6 +238,7 @@ for cpu in $cpus; do
 		--define "_topdir $B" \
 		--define "_rpmint_installdir $CROSS/m68k-atari-mintelf" \
 		--define "_spm_cmake_toolchain $B/cmake/Platform/mintelf.cmake" \
+		--define "spm_stacks ${stacks:-%{nil}}" \
 		--define "buildtype $cpu" --define "_arch $arch" \
 		--target "$arch-atari-mint" \
 		"$spec" > "$B/logs/$name-$cpu.log" 2>&1 || { tail -25 "$B/logs/$name-$cpu.log"; exit 1; }

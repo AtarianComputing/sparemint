@@ -40,7 +40,7 @@ Vendor:         SpareMiNT \
 # needs more it overwrites other memory (pkg-config crashed that way). The
 # linker's default is 64 KB; programs written for Linux expect megabytes. Those
 # with the default get 256 KB, like most that set it with -Wl,-stack.
-# A few have single functions that need more (tools/check-stack.py finds them).
+# A few need more: build/stack-sizes.txt (spm-rpmbuild.sh passes on its lines).
 # And stop if a program was built with the PC's compiler (ed's configure ignores
 # --host).
 %__arch_install_post \
@@ -51,15 +51,12 @@ find "%{buildroot}" -type f -size +1k -perm /111 | while read -r f; do \
 		%{_rpmint_target}-stack -S 256k "$f" || exit 1; chmod "$mode" "$f" \
 		echo "stack 256 KB: ${f##*/}";; \
 	esac \
-	case "${f##*/}" in \
-	asapconv) size=512k;; \
-	cproto|flac|fribidi|ninja|png-fix-itxt) size=1024k;; \
-	sndfile-cmp) size=1536k;; \
-	*) continue;; \
-	esac \
-	mode=$(stat -c %a "$f"); chmod u+w "$f" \
-	%{_rpmint_target}-stack -S $size "$f" || exit 1; chmod "$mode" "$f" \
-	echo "stack $size: ${f##*/}" \
+	for s in %{?spm_stacks}; do \
+		[ "${s%%%%:*}" = "${f##*/}" ] || continue \
+		mode=$(stat -c %a "$f"); chmod u+w "$f" \
+		%{_rpmint_target}-stack -S "${s#*:}" "$f" || exit 1; chmod "$mode" "$f" \
+		echo "stack ${s#*:}: ${f##*/}" \
+	done \
 done; \
 find "%{buildroot}" -type f -size +0 -perm /111 | while read -r f; do \
 	[ "$(head -c 6 "$f" | od -An -tx1 | tr -d ' ')" != 7f454c460201 ] || \
