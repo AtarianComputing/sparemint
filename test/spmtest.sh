@@ -203,7 +203,7 @@ echo "== sh, df, find, pkg-config"
 sh -c 'if (exit 5); then :; fi; (true && echo "sh status OK") || echo "sh status WRONG"'
 df / > /tmp/df1 && df > /tmp/df2 && grep -q '/d$' /tmp/df2 && df /dev /tmp > /dev/null && echo "df OK"
 [ "$(find /dev -maxdepth 1 -name null)" = /dev/null ] && [ "$(find /kern -maxdepth 1 -name version)" = /kern/version ] && echo "find in /dev and /kern OK"
-[ "$(find /etc -maxdepth 0 -printf %F)" = ext2 ] && echo "find knows filesystems OK"
+[ "$(find /etc/ -maxdepth 0 -printf %F)" = ext2 ] && echo "find knows filesystems OK"
 [ "$(pkg-config --libs zlib | tr -d ' ')" = -lz ] && echo "pkg-config OK"
 echo "== images and sound"
 mkdir /tmp/im; cd /tmp/im; PATH=$PATH:/usr/X11R6/bin
