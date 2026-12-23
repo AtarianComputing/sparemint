@@ -12,7 +12,7 @@ Name:           cross-mint-%{pkgname}
 Name:           %{pkgname}
 %endif
 Version       : 4.15.1.1
-Release       : 5
+Release       : 6
 License       : GPL-2.0-or-later
 Group         : System/Packages
 
@@ -350,6 +350,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Smaller programs: unused functions and tables are left out
+
 * Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Rebuild with elfutils, file, gettext, libiconv, lua53, popt, xz, zstd
 

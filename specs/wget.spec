@@ -5,7 +5,7 @@
 Summary:        Retrieve files from the World Wide Web using HTTP and FTP
 Name:           %{crossmint}%{pkgname}
 Version:        1.25.0
-Release:        2
+Release:        3
 License:        GPL-3.0-or-later
 Group:          Applications/Networking
 
@@ -177,6 +177,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Smaller programs: unused functions and tables are left out
+
 * Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Rebuild with c-ares, libiconv, libidn2, libpsl
 

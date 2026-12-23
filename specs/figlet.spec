@@ -5,7 +5,7 @@
 Summary:        Writes text in large letters
 Name:           %{crossmint}%{pkgname}
 Version:        2.2.5
-Release:        1
+Release:        2
 License:        BSD-3-Clause
 Group:          Amusements/Toys
 
@@ -101,5 +101,8 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Smaller programs: unused functions and tables are left out
+
 * Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - New rpm 4 spec, figlet 2.2.5 (the old SpareMiNT had 2.2)

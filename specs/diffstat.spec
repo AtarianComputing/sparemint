@@ -5,7 +5,7 @@
 Summary:        Counts the changed lines in a patch
 Name:           %{crossmint}%{pkgname}
 Version:        1.69
-Release:        1
+Release:        2
 License:        MIT
 Group:          Development/Tools
 
@@ -102,5 +102,8 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Smaller programs: unused functions and tables are left out
+
 * Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - New rpm 4 spec, diffstat 1.69 (the old SpareMiNT had 1.27)

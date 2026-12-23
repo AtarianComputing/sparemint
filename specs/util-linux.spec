@@ -5,7 +5,7 @@
 Summary:        Small standard programs: cal, column, getopt, hexdump, logger...
 Name:           %{crossmint}%{pkgname}
 Version:        2.42.4
-Release:        1
+Release:        2
 License:        GPL-2.0-or-later and BSD-4-Clause-UC and LGPL-2.1-or-later
 Group:          System/Base
 
@@ -131,5 +131,8 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Smaller programs: unused functions and tables are left out
+
 * Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - New package, util-linux 2.42.4

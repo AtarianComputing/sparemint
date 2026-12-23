@@ -1,0 +1,405 @@
+diff -ur a/lib/encodings.def b/lib/encodings.def
+--- a/lib/encodings.def	2026-12-23 17:14:55.432100300 +0200
++++ b/lib/encodings.def	2026-12-23 17:14:55.532100299 +0200
+@@ -752,7 +752,7 @@
+               "JIS0201",                /* JDK 1.1 */
+             ),
+             jisx0201,
+-            { jisx0201_mbtowc, NULL },    { jisx0201_wctomb, NULL })
++            { NULL, NULL }, { NULL, NULL })
+ 
+ DEFENCODING(( "JIS_X0208",
+               "JIS_X0208-1983",         /* IANA */
+@@ -766,7 +766,7 @@
+               "JIS0208",                /* JDK 1.1 */
+             ),
+             jisx0208,
+-            { jisx0208_mbtowc, NULL },    { jisx0208_wctomb, NULL })
++            { NULL, NULL }, { NULL, NULL })
+ 
+ DEFENCODING(( "JIS_X0212",
+               "JIS_X0212.1990-0",
+@@ -778,7 +778,7 @@
+               "JIS0212",                /* JDK 1.1 */
+             ),
+             jisx0212,
+-            { jisx0212_mbtowc, NULL },    { jisx0212_wctomb, NULL })
++            { NULL, NULL }, { NULL, NULL })
+ 
+ DEFENCODING(( "GB_1988-80",             /* IANA */
+               "ISO646-CN",              /* IANA */
+@@ -796,13 +796,13 @@
+               "GB2312.1980-0",          /* X11R6.4 */
+             ),
+             gb2312,
+-            { gb2312_mbtowc, NULL },      { gb2312_wctomb, NULL })
++            { NULL, NULL }, { NULL, NULL })
+ 
+ DEFENCODING(( "ISO-IR-165",
+               "CN-GB-ISOIR165",         /* RFC 1922 */
+             ),
+             isoir165,
+-            { isoir165_mbtowc, NULL },    { isoir165_wctomb, NULL })
++            { NULL, NULL }, { NULL, NULL })
+ 
+ DEFENCODING(( "KSC_5601",               /* IANA */
+               "KS_C_5601-1987",         /* IANA */
+@@ -814,7 +814,7 @@
+               "KSX1001:1992",           /* Ken Lunde */
+             ),
+             ksc5601,
+-            { ksc5601_mbtowc, NULL },     { ksc5601_wctomb, NULL })
++            { NULL, NULL }, { NULL, NULL })
+ 
+ /* CJK encodings */
+ 
+@@ -826,7 +826,7 @@
+               "CP51932",                /* Windows */
+             ),
+             euc_jp,
+-            { euc_jp_mbtowc, NULL },      { euc_jp_wctomb, NULL })
++            { NULL, NULL }, { NULL, NULL })
+ #ifdef USE_AIX_ALIASES
+ DEFALIAS(     "IBM-EUCJP",              /* AIX */
+             euc_jp)
+@@ -843,7 +843,7 @@
+               "csShiftJIS",             /* IANA */
+             ),
+             sjis,
+-            { sjis_mbtowc, NULL },        { sjis_wctomb, NULL })
++            { NULL, NULL }, { NULL, NULL })
+ #ifdef USE_SOLARIS_ALIASES
+ DEFALIAS(     "PCK",                    /* Solaris */
+             sjis)
+@@ -853,7 +853,7 @@
+               "WINDOWS-31J",            /* IANA */
+             ),
+             cp932,
+-            { cp932_mbtowc, NULL },       { cp932_wctomb, NULL })
++            { NULL, NULL }, { NULL, NULL })
+ #ifdef USE_AIX_ALIASES
+ DEFALIAS(     "IBM-932",                /* AIX */
+             cp932)
+@@ -864,25 +864,25 @@
+               "ISO2022JP",              /* JDK 1.1 */
+             ),
+             iso2022_jp,
+-            { iso2022_jp_mbtowc, NULL },  { iso2022_jp_wctomb, iso2022_jp_reset })
++            { NULL, NULL }, { NULL, NULL })
+ 
+ DEFENCODING(( "ISO-2022-JP-1",          /* RFC 2237 */
+             ),
+             iso2022_jp1,
+-            { iso2022_jp1_mbtowc, NULL }, { iso2022_jp1_wctomb, iso2022_jp1_reset })
++            { NULL, NULL }, { NULL, NULL })
+ 
+ DEFENCODING(( "ISO-2022-JP-2",          /* IANA, RFC 1554 */
+               "csISO2022JP2",           /* IANA */
+             ),
+             iso2022_jp2,
+-            { iso2022_jp2_mbtowc, NULL }, { iso2022_jp2_wctomb, iso2022_jp2_reset })
++            { NULL, NULL }, { NULL, NULL })
+ 
+ DEFENCODING(( "ISO-2022-JP-MS",
+               "CP50221",
+               "ISO-2022-JP-ESC",        /* Windows */
+             ),
+             iso2022_jpms,
+-            { iso2022_jpms_mbtowc, NULL }, { iso2022_jpms_wctomb, iso2022_jpms_reset })
++            { NULL, NULL }, { NULL, NULL })
+ 
+ DEFENCODING(( "EUC-CN",                 /* glibc */
+               "EUCCN",                  /* glibc, IRIX */
+@@ -893,7 +893,7 @@
+               "CP51936",                /* Windows */
+             ),
+             euc_cn,
+-            { euc_cn_mbtowc, NULL },      { euc_cn_wctomb, NULL })
++            { NULL, NULL }, { NULL, NULL })
+ #ifdef USE_AIX_ALIASES
+ DEFALIAS(     "IBM-EUCCN",              /* AIX */
+             euc_cn)
+@@ -910,45 +910,45 @@
+ DEFENCODING(( "GBK",                    /* IANA, JDK 1.1 */
+             ),
+             ces_gbk,
+-            { ces_gbk_mbtowc, NULL },     { ces_gbk_wctomb, NULL })
++            { NULL, NULL }, { NULL, NULL })
+ 
+ DEFENCODING(( "CP936",                  /* IANA */
+               "MS936",                  /* IANA */
+               "WINDOWS-936",            /* IANA */
+             ),
+             cp936,
+-            { cp936_mbtowc, NULL },       { cp936_wctomb, NULL })
++            { NULL, NULL }, { NULL, NULL })
+ 
+ DEFENCODING(( "GB18030",                /* IANA, glibc */
+               "CP54936",                /* Windows */
+               "GB18030:2005",
+             ),
+             gb18030_2005,
+-            { gb18030_2005_mbtowc, NULL },{ gb18030_2005_wctomb, NULL })
++            { NULL, NULL }, { NULL, NULL })
+ 
+ DEFENCODING(( "GB18030:2022",
+             ),
+             gb18030_2022,
+-            { gb18030_2022_mbtowc, NULL },{ gb18030_2022_wctomb, NULL })
++            { NULL, NULL }, { NULL, NULL })
+ 
+ DEFENCODING(( "ISO-2022-CN",            /* IANA, RFC 1922 */
+               "csISO2022CN",
+               "ISO2022CN",              /* JDK 1.1 */
+             ),
+             iso2022_cn,
+-            { iso2022_cn_mbtowc, NULL },  { iso2022_cn_wctomb, iso2022_cn_reset })
++            { NULL, NULL }, { NULL, NULL })
+ 
+ DEFENCODING(( "ISO-2022-CN-EXT",        /* IANA, RFC 1922 */
+             ),
+             iso2022_cn_ext,
+-            { iso2022_cn_ext_mbtowc, NULL }, { iso2022_cn_ext_wctomb, iso2022_cn_ext_reset })
++            { NULL, NULL }, { NULL, NULL })
+ 
+ DEFENCODING(( "HZ",                     /* RFC 1843 */
+               "HZ-GB-2312",             /* IANA, RFC 1842 */
+               "CP52936",                /* Windows */
+             ),
+             hz,
+-            { hz_mbtowc, NULL },          { hz_wctomb, hz_reset })
++            { NULL, NULL }, { NULL, NULL })
+ 
+ DEFENCODING(( "EUC-TW",                 /* glibc */
+               "EUCTW",                  /* glibc, HP-UX, IRIX, OSF/1 */
+@@ -957,7 +957,7 @@
+               "CP51950",                /* Windows */
+             ),
+             euc_tw,
+-            { euc_tw_mbtowc, NULL },      { euc_tw_wctomb, NULL })
++            { NULL, NULL }, { NULL, NULL })
+ #ifdef USE_AIX_ALIASES
+ DEFALIAS(     "IBM-EUCTW",              /* AIX */
+             euc_tw)
+@@ -975,34 +975,34 @@
+               "csBig5",                 /* IANA */
+             ),
+             ces_big5,
+-            { ces_big5_mbtowc, NULL },    { ces_big5_wctomb, NULL })
++            { NULL, NULL }, { NULL, NULL })
+ 
+ DEFENCODING(( "CP950",                  /* JDK 1.1 */
+             ),
+             cp950,
+-            { cp950_mbtowc, NULL },       { cp950_wctomb, NULL })
++            { NULL, NULL }, { NULL, NULL })
+ 
+ DEFENCODING(( "BIG5-HKSCS:1999",
+             ),
+             big5hkscs1999,
+-            { big5hkscs1999_mbtowc, big5hkscs1999_flushwc }, { big5hkscs1999_wctomb, big5hkscs1999_reset })
++            { NULL, NULL }, { NULL, NULL })
+ 
+ DEFENCODING(( "BIG5-HKSCS:2001",
+             ),
+             big5hkscs2001,
+-            { big5hkscs2001_mbtowc, big5hkscs2001_flushwc }, { big5hkscs2001_wctomb, big5hkscs2001_reset })
++            { NULL, NULL }, { NULL, NULL })
+ 
+ DEFENCODING(( "BIG5-HKSCS:2004",
+             ),
+             big5hkscs2004,
+-            { big5hkscs2004_mbtowc, big5hkscs2004_flushwc }, { big5hkscs2004_wctomb, big5hkscs2004_reset })
++            { NULL, NULL }, { NULL, NULL })
+ 
+ DEFENCODING(( "BIG5-HKSCS",             /* IANA */
+               "BIG5HKSCS",              /* glibc */
+               "BIG5-HKSCS:2008",
+             ),
+             big5hkscs2008,
+-            { big5hkscs2008_mbtowc, big5hkscs2008_flushwc }, { big5hkscs2008_wctomb, big5hkscs2008_reset })
++            { NULL, NULL }, { NULL, NULL })
+ 
+ DEFENCODING(( "EUC-KR",                 /* IANA, RFC 1557 */
+               "EUCKR",                  /* glibc, HP-UX, IRIX, OSF/1 */
+@@ -1011,7 +1011,7 @@
+               "CP51949",                /* Windows */
+             ),
+             euc_kr,
+-            { euc_kr_mbtowc, NULL },      { euc_kr_wctomb, NULL })
++            { NULL, NULL }, { NULL, NULL })
+ #ifdef USE_AIX_ALIASES
+ DEFALIAS(     "IBM-EUCKR",              /* AIX */
+             euc_kr)
+@@ -1029,7 +1029,7 @@
+               "UHC",                    /* glibc */
+             ),
+             cp949,
+-            { cp949_mbtowc, NULL },       { cp949_wctomb, NULL })
++            { NULL, NULL }, { NULL, NULL })
+ #ifdef USE_OSF1_ALIASES
+ DEFALIAS(     "KSC5601",                /* OSF/1 */
+             cp949)
+@@ -1039,7 +1039,7 @@
+               "CP1361",                 /* glibc */
+             ),
+             johab,
+-            { johab_mbtowc, NULL },       { johab_wctomb, NULL })
++            { NULL, NULL }, { NULL, NULL })
+ #ifdef USE_SOLARIS_ALIASES
+ DEFALIAS(     "KO_KR.JOHAP92",          /* Solaris */
+             johab)
+@@ -1051,5 +1051,5 @@
+               "CP50225",                /* Windows */
+             ),
+             iso2022_kr,
+-            { iso2022_kr_mbtowc, NULL },  { iso2022_kr_wctomb, iso2022_kr_reset })
++            { NULL, NULL }, { NULL, NULL })
+ 
+diff -ur a/lib/encodings_aix.def b/lib/encodings_aix.def
+--- a/lib/encodings_aix.def	2021-06-06 12:50:48.000000000 +0300
++++ b/lib/encodings_aix.def	2026-12-23 17:14:55.532100299 +0200
+@@ -38,7 +38,7 @@
+ DEFENCODING(( "CP943",
+             ),
+             cp943,
+-            { cp943_mbtowc, NULL },       { cp943_wctomb, NULL })
++            { NULL, NULL }, { NULL, NULL })
+ #ifdef USE_AIX_ALIASES
+ DEFALIAS(     "IBM-943",                /* AIX */
+             cp943)
+diff -ur a/lib/encodings_extra.def b/lib/encodings_extra.def
+--- a/lib/encodings_extra.def	2021-06-06 12:50:48.000000000 +0300
++++ b/lib/encodings_extra.def	2026-12-23 17:14:55.532100299 +0200
+@@ -19,24 +19,24 @@
+               "EUC-JIS-2004",           /* x0213.org */
+             ),
+             euc_jisx0213,
+-            { euc_jisx0213_mbtowc, euc_jisx0213_flushwc }, { euc_jisx0213_wctomb, euc_jisx0213_reset })
++            { NULL, NULL }, { NULL, NULL })
+ 
+ DEFENCODING(( "SHIFT_JISX0213",
+               "SHIFT_JIS-2004",         /* x0213.org */
+             ),
+             shift_jisx0213,
+-            { shift_jisx0213_mbtowc, shift_jisx0213_flushwc }, { shift_jisx0213_wctomb, shift_jisx0213_reset })
++            { NULL, NULL }, { NULL, NULL })
+ 
+ DEFENCODING(( "ISO-2022-JP-3",
+               "ISO-2022-JP-2004",       /* x0213.org */
+             ),
+             iso2022_jp3,
+-            { iso2022_jp3_mbtowc, iso2022_jp3_flushwc }, { iso2022_jp3_wctomb, iso2022_jp3_reset })
++            { NULL, NULL }, { NULL, NULL })
+ 
+ DEFENCODING(( "BIG5-2003",
+             ),
+             big5_2003,
+-            { big5_2003_mbtowc, NULL },   { big5_2003_wctomb, NULL })
++            { NULL, NULL }, { NULL, NULL })
+ 
+ DEFENCODING(( "TDS565",
+               "ISO-IR-230",
+diff -ur a/lib/encodings_osf1.def b/lib/encodings_osf1.def
+--- a/lib/encodings_osf1.def	2021-06-06 12:50:48.000000000 +0300
++++ b/lib/encodings_osf1.def	2026-12-23 17:14:55.532100299 +0200
+@@ -20,7 +20,7 @@
+ DEFENCODING(( "DEC-KANJI",
+             ),
+             dec_kanji,
+-            { dec_kanji_mbtowc, NULL },   { dec_kanji_wctomb, NULL })
++            { NULL, NULL }, { NULL, NULL })
+ #ifdef USE_OSF1_ALIASES
+ DEFALIAS(     "DECKANJI",               /* OSF/1 */
+             dec_kanji)
+@@ -29,7 +29,7 @@
+ DEFENCODING(( "DEC-HANYU",
+             ),
+             dec_hanyu,
+-            { dec_hanyu_mbtowc, NULL },   { dec_hanyu_wctomb, NULL })
++            { NULL, NULL }, { NULL, NULL })
+ #ifdef USE_OSF1_ALIASES
+ DEFALIAS(     "DECHANYU",               /* OSF/1 */
+             dec_hanyu)
+diff -ur a/lib/iconv.c b/lib/iconv.c
+--- a/lib/iconv.c	2024-12-15 13:53:15.000000000 +0200
++++ b/lib/iconv.c	2026-12-23 17:14:55.532100299 +0200
+@@ -79,7 +79,6 @@
+ /*
+  * Transliteration tables.
+  */
+-#include "cjk_variants.h"
+ #include "translit.h"
+ 
+ /*
+diff -ur a/lib/iconv_open1.h b/lib/iconv_open1.h
+--- a/lib/iconv_open1.h	2024-12-15 13:53:15.000000000 +0200
++++ b/lib/iconv_open1.h	2026-12-23 17:14:55.532100299 +0200
+@@ -274,3 +274,9 @@
+     break;
+   }
+ }
++
++  /* A character set that was left out of this library (SpareMiNT 2: the
++     East Asian ones, see the spec).  */
++  if (all_encodings[to_index].ofuncs.xxx_wctomb == NULL
++      || all_encodings[from_index].ifuncs.xxx_mbtowc == NULL)
++    goto invalid;
+diff -ur a/lib/loop_unicode.h b/lib/loop_unicode.h
+--- a/lib/loop_unicode.h	2024-12-15 13:53:15.000000000 +0200
++++ b/lib/loop_unicode.h	2026-12-23 17:14:55.532100299 +0200
+@@ -55,54 +55,6 @@
+         return RET_TOOSMALL;
+     }
+   }
+-  {
+-    /* Try to use a variant, but postfix it with
+-       U+303E IDEOGRAPHIC VARIATION INDICATOR
+-       (cf. Ken Lunde's "CJKV information processing", p. 188). */
+-    int indx = -1;
+-    if (wc == 0x3006)
+-      indx = 0;
+-    else if (wc == 0x30f6)
+-      indx = 1;
+-    else if (wc >= 0x4e00 && wc < 0xa000)
+-      indx = cjk_variants_indx[wc-0x4e00];
+-    if (indx >= 0) {
+-      for (;; indx++) {
+-        ucs4_t buf[2];
+-        unsigned short variant = cjk_variants[indx];
+-        unsigned short last = variant & 0x8000;
+-        variant &= 0x7fff;
+-        variant += 0x3000;
+-        buf[0] = variant; buf[1] = 0x303e;
+-        {
+-          state_t backup_state = cd->ostate;
+-          unsigned char* backup_outptr = outptr;
+-          size_t backup_outleft = outleft;
+-          int i, sub_outcount;
+-          for (i = 0; i < 2; i++) {
+-            if (outleft == 0) {
+-              sub_outcount = RET_TOOSMALL;
+-              goto variant_failed;
+-            }
+-            sub_outcount = cd->ofuncs.xxx_wctomb(cd,outptr,buf[i],outleft);
+-            if (sub_outcount <= RET_ILUNI)
+-              goto variant_failed;
+-            if (!(sub_outcount <= outleft)) abort();
+-            outptr += sub_outcount; outleft -= sub_outcount;
+-          }
+-          return outptr-backup_outptr;
+-        variant_failed:
+-          cd->ostate = backup_state;
+-          outptr = backup_outptr;
+-          outleft = backup_outleft;
+-          if (sub_outcount != RET_ILUNI)
+-            return RET_TOOSMALL;
+-        }
+-        if (last)
+-          break;
+-      }
+-    }
+-  }
+   if (wc >= 0x2018 && wc <= 0x201a) {
+     /* Special case for quotation marks 0x2018, 0x2019, 0x201a */
+     ucs4_t substitute =

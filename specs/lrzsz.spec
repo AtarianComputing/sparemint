@@ -5,7 +5,7 @@
 Summary:        File transfer over a serial line: zmodem, ymodem, xmodem
 Name:           %{crossmint}%{pkgname}
 Version:        0.12.21
-Release:        1
+Release:        2
 License:        GPL-2.0-or-later
 Group:          Productivity/Networking/Other
 
@@ -109,5 +109,8 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Smaller programs: unused functions and tables are left out
+
 * Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - New rpm 4 spec, lrzsz 0.12.21 (the old SpareMiNT had 0.12.20)

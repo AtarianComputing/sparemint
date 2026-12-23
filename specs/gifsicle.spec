@@ -5,7 +5,7 @@
 Summary:        Changes GIF images and animations
 Name:           %{crossmint}%{pkgname}
 Version:        1.100
-Release:        1
+Release:        2
 License:        GPL-2.0-only
 Group:          Productivity/Graphics/Other
 
@@ -103,5 +103,8 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Smaller programs: unused functions and tables are left out
+
 * Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - New package, gifsicle 1.100 (the old SpareMiNT had giftrans)

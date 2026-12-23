@@ -7,7 +7,7 @@
 Summary:        Tools for MiNT executables: stack, flags and others
 Name:           %{pkgname}
 Version:        0.4
-Release:        1
+Release:        2
 License:        GPL-2.0-or-later
 Group:          Development/Tools/Building
 URL:            https://github.com/freemint/mintbin
@@ -57,5 +57,8 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 %{_rpmint_target_prefix}/share
 
 %changelog
+* Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Smaller programs: unused functions and tables are left out
+
 * Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - First version, from the sources of our cross toolchain

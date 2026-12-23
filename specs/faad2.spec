@@ -5,7 +5,7 @@
 Summary:        Freeware Advanced Audio (AAC) Decoder including SBR decoding
 Name:           %{crossmint}%{pkgname}
 Version:        2.11.4
-Release:        1
+Release:        2
 License:        GPL-2.0-or-later
 Group:          Development/Libraries/C and C++
 
@@ -117,6 +117,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Smaller programs: unused functions and tables are left out
+
 * Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Update to 2.11.4 (was 2.10.1)
 

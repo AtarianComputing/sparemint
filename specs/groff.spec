@@ -1,4 +1,6 @@
 %define pkgname groff
+# converts between all character sets, East Asian ones included
+%define full_iconv 1
 # SpareMiNT: no X11 yet, so no gxditview/xtotroff (set to 1 with XFree86)
 %define with_x11 0
 # SpareMiNT: subs.pl, man.pl etc. are groff's own private files, not Perl
@@ -20,7 +22,7 @@ Name:           %{pkgname}
 %define perl %{pkgname}-perl
 %endif
 Version:        1.22.4
-Release:        6
+Release:        7
 License:        GPL-3.0-or-later
 Group:          Applications/Publishing
 Requires:       perl
@@ -321,6 +323,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Smaller programs: unused functions and tables are left out
+
 * Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Rebuild with libiconv
 

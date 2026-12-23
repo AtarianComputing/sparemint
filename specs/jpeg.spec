@@ -9,7 +9,7 @@ Name:           cross-mint-%{pkgname}
 Name:           %{pkgname}
 %endif
 Version:        8d
-Release:        5
+Release:        6
 License:        BSD-3-Clause
 Group:          Development/Libraries/C and C++
 
@@ -142,6 +142,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Smaller programs: unused functions and tables are left out
+
 * Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - libjpeg.pc for the cross build too, so that tiff is found with pkg-config
 

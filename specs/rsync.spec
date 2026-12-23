@@ -5,7 +5,7 @@
 Summary:        Fast file copying and synchronizing, locally or over a network
 Name:           %{crossmint}%{pkgname}
 Version:        3.5.2
-Release:        2
+Release:        3
 License:        GPL-3.0-or-later
 Group:          Productivity/Networking/Other
 
@@ -113,6 +113,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Smaller programs: unused functions and tables are left out
+
 * Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Larger stack for the programs (256 KB)
 

@@ -5,7 +5,7 @@
 Summary:        Secure Shell client and server (remote login program)
 Name:           %{pkgname}
 Version:        10.6p2
-Release:        4
+Release:        5
 License:        BSD-2-Clause AND MIT
 Group:          Productivity/Networking/SSH
 
@@ -155,6 +155,9 @@ fi
 %ghost %attr(0644,root,root) %config(noreplace) /etc/ssh/ssh_host_ed25519_key.pub
 
 %changelog
+* Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Smaller programs: unused functions and tables are left out
+
 * Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Rebuild with OpenSSL 3.5
 

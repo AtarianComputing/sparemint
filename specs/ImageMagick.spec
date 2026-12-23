@@ -5,7 +5,7 @@
 Summary       : An X application for displaying and manipulating images
 Name          : %{crossmint}%{pkgname}
 Version       : 5.3.6
-Release       : 4
+Release       : 5
 License       : ImageMagick
 Group         : Applications/Multimedia
 
@@ -204,6 +204,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Smaller programs: unused functions and tables are left out
+
 * Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Write PNG files again; delegates.mgk and fonts.mgk where the programs look for them
 

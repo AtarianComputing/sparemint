@@ -18,26 +18,32 @@ gmp                1    Mon Dec 21 2026   Rebuild: register the info pages (inst
 # 22 Dec 2026: rebuilt with changed libraries (tools/rebuild-bumps.py)
 #
 # 22 Dec 2026: programs with 64 KB of stack get 256 KB (build/macros.sparemint)
-lua53              1    Tue Dec 22 2026   Larger stack for the programs (256 KB)
-opkg               2    Tue Dec 22 2026   Larger stack for the programs (256 KB)
-windom             1    Tue Dec 22 2026   Larger stack for the programs (256 KB)
-freetype           1    Tue Dec 22 2026   Larger stack for the programs (256 KB)
-mtm                1    Tue Dec 22 2026   Larger stack for the programs (256 KB)
-ping               1    Tue Dec 22 2026   Larger stack for the programs (256 KB)
-traceroute         1    Tue Dec 22 2026   Larger stack for the programs (256 KB)
-a52dec             1    Tue Dec 22 2026   Larger stack for the programs (256 KB)
-asap               2    Wed Dec 23 2026   Larger stack for the programs (512 KB)
-ninja              1    Wed Dec 23 2026   Larger stack (896 KB)
-SDL_sound          1    Tue Dec 22 2026   Larger stack for the programs (256 KB)
-smpeg              1    Tue Dec 22 2026   Larger stack for the programs (256 KB)
-libaacplus         1    Tue Dec 22 2026   Larger stack for the programs (256 KB)
 #
 # 23 Dec 2026: rebuilt with changed libraries (tools/rebuild-bumps.py)
-flex               2    Wed Dec 23 2026   Rebuild with gettext, libiconv
-libmetalink        2    Wed Dec 23 2026   Rebuild with libiconv, xz
-libwmf             2    Wed Dec 23 2026   Rebuild with freetype, freetype2, libiconv, libpng
-libxml             2    Wed Dec 23 2026   Rebuild with libiconv, readline
-povray             2    Wed Dec 23 2026   Rebuild with libpng, tiff
 SDL_image          2    Wed Dec 23 2026   Rebuild with libpng, libwebp, tiff, xz, zstd
 SDL_mixer          1    Wed Dec 23 2026   Rebuild with flac, libmikmod, libogg, libvorbis, mpg123
 SDL_ttf            2    Wed Dec 23 2026   Rebuild with freetype2, libpng
+#
+# 23 Dec 2026: rebuilt with changed libraries (tools/rebuild-bumps.py)
+a52dec             2    Wed Dec 23 2026   Smaller programs: unused functions and tables are left out
+asap               3    Wed Dec 23 2026   Smaller programs: unused functions and tables are left out
+db                 1    Wed Dec 23 2026   Smaller programs: unused functions and tables are left out
+flex               3    Wed Dec 23 2026   Smaller programs: unused functions and tables are left out
+freetype           2    Wed Dec 23 2026   Smaller programs: unused functions and tables are left out
+lha                1    Wed Dec 23 2026   Smaller programs: unused functions and tables are left out
+libaacplus         2    Wed Dec 23 2026   Smaller programs: unused functions and tables are left out
+libmetalink        3    Wed Dec 23 2026   Rebuild with libiconv
+libwmf             3    Wed Dec 23 2026   Smaller programs: unused functions and tables are left out
+libxml             3    Wed Dec 23 2026   Rebuild with libiconv
+lua53              2    Wed Dec 23 2026   Smaller programs: unused functions and tables are left out
+mtm                2    Wed Dec 23 2026   Smaller programs: unused functions and tables are left out
+ninja              2    Wed Dec 23 2026   Smaller programs: unused functions and tables are left out
+opkg               3    Wed Dec 23 2026   Smaller programs: unused functions and tables are left out
+ping               2    Wed Dec 23 2026   Smaller programs: unused functions and tables are left out
+povray             3    Wed Dec 23 2026   Smaller programs: unused functions and tables are left out
+SDL_sound          2    Wed Dec 23 2026   Smaller programs: unused functions and tables are left out
+smpeg              2    Wed Dec 23 2026   Smaller programs: unused functions and tables are left out
+traceroute         2    Wed Dec 23 2026   Smaller programs: unused functions and tables are left out
+unzip              1    Wed Dec 23 2026   Smaller programs: unused functions and tables are left out
+windom             2    Wed Dec 23 2026   Smaller programs: unused functions and tables are left out
+zip                1    Wed Dec 23 2026   Smaller programs: unused functions and tables are left out

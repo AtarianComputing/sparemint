@@ -5,7 +5,7 @@
 Summary:        The standard line editor
 Name:           %{crossmint}%{pkgname}
 Version:        1.22.6
-Release:        1
+Release:        2
 License:        GPL-2.0-or-later
 Group:          Productivity/Text/Editors
 
@@ -115,5 +115,8 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Smaller programs: unused functions and tables are left out
+
 * Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - New rpm 4 spec, ed 1.22.6 (the old SpareMiNT had 0.2)

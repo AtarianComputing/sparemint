@@ -9,7 +9,7 @@
 Summary:        The Perl interpreter
 Name:           %{crossmint}%{pkgname}
 Version:        5.26.1
-Release:        4
+Release:        5
 License:        Artistic-1.0 or GPL-2.0-or-later
 Group:          Development/Languages/Perl
 
@@ -244,6 +244,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Smaller programs: unused functions and tables are left out
+
 * Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Larger stack for the programs (256 KB)
 

@@ -7,7 +7,7 @@
 Summary:        Python Interpreter
 Name:           %{crossmint}%{pkgname}
 Version:        3.11.8
-Release:        2
+Release:        3
 License:        Python-2.0
 Group:          Development/Languages/Python
 
@@ -300,7 +300,11 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 %defattr(-,root,root)
 %{_isysroot}/etc/rpm/macros.python3
 %{_isysroot}%{_rpmint_target_prefix}/include/python%{python_version}
+%if "%{buildtype}" == "000"
+%{_isysroot}%{_rpmint_target_prefix}/lib/*.a
+%else
 %{_isysroot}%{_rpmint_target_prefix}/lib/*/*.a
+%endif
 %{_isysroot}%{_rpmint_target_prefix}/lib/pkgconfig/*.pc
 %if "%{buildtype}" == "cross"
 %{_rpmint_cross_pkgconfigdir}
@@ -308,6 +312,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Smaller programs: unused functions and tables are left out
+
 * Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Fix a crash at the start: the garbage collector needs addresses that are a
   multiple of 4

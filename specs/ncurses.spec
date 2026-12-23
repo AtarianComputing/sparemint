@@ -5,7 +5,7 @@
 Summary:        Terminal control library
 Name:           %{crossmint}%{pkgname}
 Version:        6.4
-Release:        3
+Release:        4
 License:        MIT
 Group:          System/Base
 
@@ -578,6 +578,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Smaller programs: unused functions and tables are left out
+
 * Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - With the libraries for wide characters (libncursesw and others)
 

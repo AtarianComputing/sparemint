@@ -6,7 +6,7 @@
 Summary       : Zstandard compression tools
 Name          : %{crossmint}%{pkgname}
 Version       : 1.6.0
-Release       : 1
+Release       : 2
 License       : BSD-3-Clause and GPL-2.0
 Group         : Productivity/Archiving/Compression
 
@@ -144,6 +144,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Smaller programs: unused functions and tables are left out
+
 * Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Update to 1.6.0 (was 1.5.5)
 

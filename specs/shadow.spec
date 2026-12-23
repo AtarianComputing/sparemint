@@ -5,7 +5,7 @@
 Summary:        login, su, passwd and user account tools
 Name:           %{pkgname}
 Version:        4.1.4.3
-Release:        3
+Release:        4
 License:        BSD-3-Clause
 Group:          System/Base
 
@@ -107,6 +107,9 @@ gzip -9nf %{buildroot}%{_rpmint_target_prefix}/share/man/man*/*
 %{_rpmint_target_prefix}/share/man/man*/*
 
 %changelog
+* Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Smaller programs: unused functions and tables are left out
+
 * Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Larger stack for the programs (256 KB)
 - useradd without warnings about a missing group and mailbox

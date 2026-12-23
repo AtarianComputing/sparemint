@@ -5,7 +5,7 @@
 Summary:        Archiving tool for arc achives
 Name:           %{crossmint}%{pkgname}
 Version:        5.21p
-Release:        3
+Release:        4
 License:        GPL-2.0
 Group:          Productivity/Archiving/Compression
 
@@ -100,6 +100,9 @@ done
 
 
 %changelog
+* Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Smaller programs: unused functions and tables are left out
+
 * Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Larger stack for the programs (256 KB)
 

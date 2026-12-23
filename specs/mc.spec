@@ -8,7 +8,7 @@
 Summary:        Midnight Commander, a file manager with two panels
 Name:           %{crossmint}%{pkgname}
 Version:        4.8.33
-Release:        1
+Release:        2
 License:        GPL-3.0-or-later
 Group:          System/Base
 
@@ -131,5 +131,8 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Smaller programs: unused functions and tables are left out
+
 * Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - New package, mc 4.8.33 (the old SpareMiNT had 4.5)

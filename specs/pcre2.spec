@@ -5,7 +5,7 @@
 Summary:        Perl-compatible regular expressions
 Name:           %{crossmint}%{pkgname}
 Version:        10.50
-Release:        1
+Release:        2
 License:        BSD-3-Clause
 Group:          Development/Libraries/C and C++
 
@@ -121,5 +121,8 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Smaller programs: unused functions and tables are left out
+
 * Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - New package, pcre2 10.50 (the old SpareMiNT had pcre 3.4)

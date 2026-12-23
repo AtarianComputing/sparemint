@@ -5,7 +5,7 @@
 Summary:        Time zones of the world, and the programs to set yours
 Name:           %{crossmint}%{pkgname}
 Version:        2026f
-Release:        1
+Release:        2
 License:        BSD-3-Clause AND LicenseRef-Public-Domain AND LGPL-2.1-or-later
 Group:          System/Base
 
@@ -121,6 +121,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Smaller programs: unused functions and tables are left out
+
 * Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - New spec: time zone data 2026f from IANA (was 2022g, built with mintlib);
   tzinit still comes from mintlib

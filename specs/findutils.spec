@@ -5,7 +5,7 @@
 Summary:        The GNU versions of find utilities (find and xargs)
 Name:           %{crossmint}%{pkgname}
 Version:        4.11.0
-Release:        2
+Release:        3
 License:        GPL-3.0-or-later
 Group:          Productivity/File utilities
 
@@ -161,6 +161,9 @@ install -m 755 %{S:2} %{buildroot}%{_isysroot}/etc/cron.daily/updatedb.cron
 %rpmint_uninstall_info find
 
 %changelog
+* Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Smaller programs: unused functions and tables are left out
+
 * Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - The daily list of files for locate: executable, for MiNT's folders
 

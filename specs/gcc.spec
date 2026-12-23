@@ -7,7 +7,7 @@
 Summary:        GNU C compiler
 Name:           %{pkgname}
 Version:        13.5.0
-Release:        1
+Release:        2
 License:        GPL-3.0-or-later
 Group:          Development/Languages/C and C++
 URL:            https://github.com/freemint/m68k-atari-mint-gcc
@@ -147,5 +147,8 @@ for i in cpp gcc cppinternals gccinstall gccint; do
 done
 
 %changelog
+* Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Smaller programs: unused functions and tables are left out
+
 * Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - First version: GCC 13.5, from the sources of our cross toolchain

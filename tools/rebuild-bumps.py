@@ -15,6 +15,12 @@ Packages that are new themselves already get offered and are left alone.
 Without --apply it only lists them. With it, specs in specs/ get a higher
 Release and a changelog entry, the others a line in build/release-bumps.txt.
 Run it when the updates are done, before the last build.
+
+  ... SPMINDEX --programs RPMDIR "NOTE" [--apply]
+
+After a change that goes into every program (the C library, linker options):
+raises every package that has a program in RPMDIR (the packages of the last build)
+and has no higher release yet. NOTE is the text for the changelog.
 """
 import datetime
 import glob
@@ -22,6 +28,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 import urllib.request
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -89,8 +96,34 @@ def current(n, bump):
     return '-'.join(val)
 
 
+def with_programs(folder):
+    """source packages under folder that contain a GEMDOS program"""
+    out = set()
+    for f in sorted(glob.glob(os.path.join(folder, '**', '*.rpm'), recursive=True)):
+        h, _ = rpmtool.parse(f)
+        m = re.match(r'(.+)-[^-]+-[^-]+\.src\.rpm$', h.get('SOURCERPM', ''))
+        if not m or m.group(1) in out or h.get('ARCH') == 'noarch':
+            continue
+        with tempfile.TemporaryDirectory() as t:
+            subprocess.run([sys.executable, os.path.join(REPO, 'tools', 'rpmtool.py'), 'x', f, t],
+                           check=True, stdout=subprocess.DEVNULL)
+            for d, _, names in os.walk(t):
+                for n in names:
+                    x = os.path.join(d, n)
+                    if os.path.isfile(x) and not os.path.islink(x) and open(x, 'rb').read(2) == b'\x60\x1a':
+                        out.add(m.group(1))
+    return out
+
+
 def main(argv):
     args = [a for a in argv[1:] if a != '--apply']
+    programs = None
+    if '--programs' in args:
+        i = args.index('--programs')
+        if len(args) < i + 3:
+            sys.exit(__doc__)
+        programs, why = args[i + 1:i + 3]
+        del args[i:i + 3]
     if len(args) != 1:
         sys.exit(__doc__)
     order = list(dict.fromkeys(subprocess.run(
@@ -102,6 +135,7 @@ def main(argv):
     odd = [n for n in order if '%' in now[n]]
     changed -= set(odd)
 
+    everything = with_programs(programs) if programs else set()
     libs = {}                                     # library name -> package
     for f in glob.glob(os.path.join(B, 'RPMS', 'noarch', 'cross-*.rpm')):
         h, _ = rpmtool.parse(f)
@@ -131,11 +165,17 @@ def main(argv):
         if hit:
             need[n] = hit
 
+    note = {n: 'Rebuild with ' + ', '.join(need[n]) for n in need}
+    for n in order:
+        if n in everything and n in old and n not in changed:
+            need.setdefault(n, ['(has programs)'])
+            note[n] = why
+
     print('changed since the published set: ' + (' '.join(sorted(changed)) or 'nothing'))
     print('new: ' + (' '.join(n for n in order if n not in old) or 'nothing'))
     if odd:
         print('version not understood: ' + ' '.join(odd))
-    print('need a higher release, because they contain a changed library: %d' % len(need))
+    print('need a higher release, because their contents change: %d' % len(need))
     for n in sorted(need, key=str.lower):
         print('  %-16s %s' % (n, ' '.join(need[n])))
     if '--apply' not in argv or not need:
@@ -147,18 +187,17 @@ def main(argv):
     lines += ['#', '# %d %s %d: rebuilt with changed libraries (tools/rebuild-bumps.py)'
               % (day.day, day.strftime('%b'), day.year)]
     for n in sorted(need, key=str.lower):
-        note = 'Rebuild with ' + ', '.join(need[n])
         path, own = spec_of(n)
         if own:
             s = read(path)
             m = re.search(r'^(Release\s*:\s*)(\d+)', s, re.M)
             s = s[:m.start(2)] + str(int(m.group(2)) + 1) + s[m.end(2):]
             s = s.replace('%changelog\n', '%%changelog\n* %s SpareMiNT <https://github.com/'
-                          'AtarianComputing/sparemint>\n- %s\n\n' % (date, note), 1)
+                          'AtarianComputing/sparemint>\n- %s\n\n' % (date, note[n]), 1)
             open(path, 'w', encoding='utf-8', newline='\n').write(s)
         else:
             lines = [l for l in lines if l.startswith('#') or l.split()[:1] != [n]]
-            lines.append('%-18s %d    %s   %s' % (n, bump.get(n, 0) + 1, date, note))
+            lines.append('%-18s %d    %s   %s' % (n, bump.get(n, 0) + 1, date, note[n]))
     open(BUMPS, 'w', encoding='utf-8', newline='\n').write('\n'.join(lines) + '\n')
     print('applied')
 

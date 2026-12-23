@@ -5,7 +5,7 @@
 Summary:        A small, friendly text editor
 Name:           %{crossmint}%{pkgname}
 Version:        9.4
-Release:        2
+Release:        3
 License:        GPL-3.0-or-later
 Group:          Productivity/Text/Editors
 
@@ -130,6 +130,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Smaller programs: unused functions and tables are left out
+
 * Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Rebuild with ncurses
 

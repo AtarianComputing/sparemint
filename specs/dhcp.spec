@@ -5,7 +5,7 @@
 Summary:        A DHCP (Dynamic Host Configuration Protocol) server and relay agent
 Name:           %{crossmint}%{pkgname}
 Version:        3.1.ESV
-Release:        3
+Release:        4
 License:        BSD-3-Clause
 Group:          Productivity/Networking/Boot/Servers
 
@@ -275,6 +275,9 @@ fi
 
 
 %changelog
+* Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Smaller programs: unused functions and tables are left out
+
 * Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Larger stack for the programs (256 KB)
 

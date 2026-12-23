@@ -8,7 +8,7 @@ Name:           cross-mint-%{pkgname}
 Name:           %{pkgname}
 %endif
 Version:        59c
-Release:        1
+Release:        2
 Summary:        MirBSD Korn Shell
 License:        MirOS AND ISC
 Group:          System/Shells
@@ -152,6 +152,9 @@ END {
 %endif
 
 %changelog
+* Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Smaller programs: unused functions and tables are left out
+
 * Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Update to 59c (was 57)
 

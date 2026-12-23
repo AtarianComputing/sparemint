@@ -5,7 +5,7 @@
 Summary:        Shows Microsoft Word documents as text
 Name:           %{crossmint}%{pkgname}
 Version:        0.37
-Release:        1
+Release:        2
 License:        GPL-2.0-or-later
 Group:          Productivity/Text/Convertors
 
@@ -101,5 +101,8 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Smaller programs: unused functions and tables are left out
+
 * Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - New package, antiword 0.37

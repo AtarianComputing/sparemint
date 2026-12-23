@@ -5,7 +5,7 @@
 Summary:        Little CMS Engine - A color management library and tools
 Name:           %{crossmint}%{pkgname}
 Version:        2.20
-Release:        1
+Release:        2
 License:        MIT
 Group:          Productivity/Graphics/Other
 
@@ -130,6 +130,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Smaller programs: unused functions and tables are left out
+
 * Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Update to 2.20 (was 2.15)
 

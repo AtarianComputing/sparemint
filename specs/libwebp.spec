@@ -5,7 +5,7 @@
 Summary:        Library and tools for the WebP graphics format
 Name:           %{crossmint}%{pkgname}
 Version:        1.6.0
-Release:        1
+Release:        2
 License:        BSD-3-Clause
 Group:          Development/Libraries/C and C++
 
@@ -140,6 +140,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Smaller programs: unused functions and tables are left out
+
 * Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Update to 1.6.0 (was 1.3.2)
 

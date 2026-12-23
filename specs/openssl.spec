@@ -8,7 +8,7 @@
 Summary:        Secure Sockets and Transport Layer Security
 Name:           %{crossmint}%{pkgname}
 Version:        3.5.10
-Release:        1
+Release:        2
 License:        Apache-2.0
 Group:          Productivity/Networking/Security
 
@@ -130,6 +130,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Smaller programs: unused functions and tables are left out
+
 * Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Update to 3.5.10, a long-term version; 1.1.1 gets no public security
   fixes any more. No source patches needed, only MiNT's build settings

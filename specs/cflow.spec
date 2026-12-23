@@ -5,7 +5,7 @@
 Summary:        Shows which C function calls which
 Name:           %{crossmint}%{pkgname}
 Version:        1.7
-Release:        1
+Release:        2
 License:        GPL-3.0-or-later
 Group:          Development/Tools
 
@@ -113,5 +113,8 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Smaller programs: unused functions and tables are left out
+
 * Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - New rpm 4 spec, cflow 1.7 (the old SpareMiNT had 2.0 of another cflow)

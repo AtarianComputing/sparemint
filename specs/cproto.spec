@@ -5,7 +5,7 @@
 Summary:        Makes prototypes from C source files
 Name:           %{crossmint}%{pkgname}
 Version:        4.7y
-Release:        1
+Release:        2
 License:        SUSE-Public-Domain
 Group:          Development/Tools
 
@@ -107,5 +107,8 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Smaller programs: unused functions and tables are left out
+
 * Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - New rpm 4 spec, cproto 4.7y (the old SpareMiNT had 4.6)

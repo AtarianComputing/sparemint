@@ -5,7 +5,7 @@
 Summary:        Archiver for .arj files
 Name:           %{crossmint}%{pkgname}
 Version:        3.10.22
-Release:        3
+Release:        4
 License:        GPL-2.0-or-later
 Group:          Productivity/Archiving/Compression
 
@@ -170,6 +170,9 @@ done
 
 
 %changelog
+* Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Smaller programs: unused functions and tables are left out
+
 * Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Larger stack for the programs (256 KB)
 

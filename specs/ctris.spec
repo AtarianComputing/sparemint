@@ -5,7 +5,7 @@
 Summary:        ctris is a curses based Tetris game
 Name:           %{crossmint}%{pkgname}
 Version:        0.43
-Release:        1
+Release:        2
 License:        GPL-2.0-or-later
 Group:          Amusements/Games/Action/Arcade
 
@@ -102,6 +102,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Smaller programs: unused functions and tables are left out
+
 * Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Update to 0.43 (was 0.42)
 

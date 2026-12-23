@@ -5,7 +5,7 @@
 Summary:        Berkeley yacc, a parser generator
 Name:           %{crossmint}%{pkgname}
 Version:        20260126
-Release:        1
+Release:        2
 License:        SUSE-Public-Domain
 Group:          Development/Languages/C and C++
 
@@ -103,5 +103,8 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Smaller programs: unused functions and tables are left out
+
 * Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - New rpm 4 spec, byacc 20260126 (the old SpareMiNT had 1.9)

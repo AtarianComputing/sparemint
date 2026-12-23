@@ -5,7 +5,7 @@
 Summary:        A development library for text mode user interfaces.
 Name:           %{crossmint}%{pkgname}
 Version:        0.50
-Release:        7
+Release:        8
 License:        LGPL-2.0-or-later
 Group:          Applications/System
 
@@ -147,6 +147,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Smaller programs: unused functions and tables are left out
+
 * Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Larger stack for the programs (256 KB)
 

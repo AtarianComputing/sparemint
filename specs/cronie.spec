@@ -5,7 +5,7 @@
 Summary:        Runs programs at set times
 Name:           %{crossmint}%{pkgname}
 Version:        1.8.0
-Release:        2
+Release:        3
 License:        ISC and BSD-3-Clause and GPL-2.0-or-later
 Group:          System/Daemons
 
@@ -170,6 +170,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Smaller programs: unused functions and tables are left out
+
 * Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Buffers for lines in a crontab of 16 KB instead of 128: together they were
   larger than the stack

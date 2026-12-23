@@ -5,7 +5,7 @@
 Summary:        A file compression utility
 Name:           %{crossmint}%{pkgname}
 Version:        1.0.8
-Release:        1
+Release:        2
 License:        BSD-3-Clause
 Group:          Productivity/Archiving/Compression
 
@@ -187,6 +187,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Smaller programs: unused functions and tables are left out
+
 * Sat Dec 19 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Let xmlproc.sh use the XML catalogs from the environment
 

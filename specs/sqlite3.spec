@@ -5,7 +5,7 @@
 Summary:        Embeddable SQL Database Engine
 Name:           %{crossmint}%{pkgname}
 Version:        3.55.0
-Release:        2
+Release:        3
 License:        Public-Domain
 Group:          Productivity/Databases/Servers
 
@@ -143,6 +143,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Smaller programs: unused functions and tables are left out
+
 * Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Larger stack for the programs (256 KB)
 

@@ -9,7 +9,7 @@ Name:           cross-mint-%{pkgname}
 Name:           %{pkgname}
 %endif
 Version: 	1.4.0
-Release: 	4
+Release: 	5
 Group: 		System Environment/Libraries
 License: 	LGPL-2.0-or-later
 
@@ -161,6 +161,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 %{_isysroot}%{_rpmint_target_prefix}/share/man/man3/*
 
 %changelog
+* Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Smaller programs: unused functions and tables are left out
+
 * Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Larger stack for the programs (256 KB)
 

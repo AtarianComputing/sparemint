@@ -5,7 +5,7 @@
 Summary:        GNU awk
 Name:           %{crossmint}%{pkgname}
 Version:        5.4.2
-Release:        1
+Release:        2
 License:        GPL-3.0-or-later
 Group:          Productivity/Text/Utilities
 
@@ -160,6 +160,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Smaller programs: unused functions and tables are left out
+
 * Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Update to 5.4.2 (was 4.1.4)
 

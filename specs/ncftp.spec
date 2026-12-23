@@ -5,7 +5,7 @@
 Summary:        An easy FTP client
 Name:           %{crossmint}%{pkgname}
 Version:        3.2.7
-Release:        1
+Release:        2
 License:        ClArtistic
 Group:          Productivity/Networking/Ftp/Clients
 
@@ -105,5 +105,8 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Smaller programs: unused functions and tables are left out
+
 * Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - New rpm 4 spec, ncftp 3.2.7 (the old SpareMiNT had 3.0)

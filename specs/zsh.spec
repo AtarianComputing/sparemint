@@ -5,7 +5,7 @@
 Summary:        A powerful shell
 Name:           %{crossmint}%{pkgname}
 Version:        5.9.3
-Release:        1
+Release:        2
 License:        MIT
 Group:          System/Shells
 
@@ -122,5 +122,8 @@ grep -qx /usr/bin/zsh /etc/shells 2>/dev/null || echo /usr/bin/zsh >> /etc/shell
 
 
 %changelog
+* Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Smaller programs: unused functions and tables are left out
+
 * Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - New package, zsh 5.9.3

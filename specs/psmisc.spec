@@ -5,7 +5,7 @@
 Summary:        Show the process tree and stop programs by name
 Name:           %{crossmint}%{pkgname}
 Version:        23.7
-Release:        2
+Release:        3
 License:        GPL-2.0-or-later
 Group:          System/Monitoring
 
@@ -117,6 +117,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Smaller programs: unused functions and tables are left out
+
 * Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Larger stack for the programs (256 KB)
 

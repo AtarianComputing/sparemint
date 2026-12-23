@@ -5,7 +5,7 @@
 Summary:        Pack Program
 Name:           %{crossmint}%{pkgname}
 Version:        2.10.1
-Release:        3
+Release:        4
 License:        Public Domain
 Group:          Productivity/Archiving/Compression
 
@@ -124,6 +124,9 @@ done
 
 
 %changelog
+* Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Smaller programs: unused functions and tables are left out
+
 * Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Larger stack for the programs (256 KB)
 

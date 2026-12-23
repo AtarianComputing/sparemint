@@ -5,7 +5,7 @@
 Summary:        A web browser for the text screen
 Name:           %{crossmint}%{pkgname}
 Version:        2.29
-Release:        1
+Release:        2
 License:        GPL-2.0-or-later
 Group:          Productivity/Networking/Web/Browsers
 
@@ -110,5 +110,8 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Smaller programs: unused functions and tables are left out
+
 * Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - New rpm 4 spec, links 2.29 (the old SpareMiNT had 0.96)

@@ -5,7 +5,7 @@
 Summary:        A text file browser similar to more, but better
 Name:           %{crossmint}%{pkgname}
 Version:        710
-Release:        3
+Release:        4
 License:        GPL-3.0-or-later OR BSD-2-Clause
 Group:          Productivity/Text/Utilities
 
@@ -121,6 +121,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Smaller programs: unused functions and tables are left out
+
 * Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Larger stack for the programs (256 KB)
 - more: less under that name works like more

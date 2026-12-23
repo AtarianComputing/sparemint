@@ -1,4 +1,6 @@
 %define pkgname libiconv
+# the iconv program converts between all character sets
+%define full_iconv 1
 
 %rpmint_header
 
@@ -9,7 +11,7 @@ Name:           cross-mint-%{pkgname}
 Name:           %{pkgname}
 %endif
 Version:        1.18
-Release:        2
+Release:        3
 License:        LGPL-2.1-or-later AND GPL-3.0-or-later
 Group:          System/Libraries
 
@@ -23,6 +25,7 @@ BuildRoot:      %{_tmppath}/%{name}-root
 Source0: http://ftp.gnu.org/pub/gnu/%{pkgname}/%{pkgname}-%{version}.tar.gz
 Source1: patches/automake/mintelf-config.sub
 Patch1: libiconv-1.18-aliases.patch
+Source2: patches/libiconv/libiconv-no-east-asian.patch
 
 %rpmint_essential
 BuildRequires:  autoconf
@@ -69,6 +72,24 @@ for CPU in ${ALL_CPUS}; do
 
 	make %{?_smp_mflags}
 	make DESTDIR=%{buildroot}%{_rpmint_sysroot} install
+
+	%if "%{buildtype}" == "cross"
+	# Only for building our own programs: they are linked statically, and the
+	# tables for the old Chinese, Japanese and Korean character sets would add
+	# 850 KB to each. So the toolchain's libiconv.a has no converters for these;
+	# iconv_open() fails for them as for any unknown name. UTF-8 and all others
+	# stay. Programs that need them (mail, news, gettext...) are linked with
+	# the complete library: -L.../lib/MULTILIB/full. The package for the Atari has
+	# only the complete one, as before.
+	L=%{buildroot}%{_rpmint_libdir}$multilibdir
+	mkdir -p $L/full
+	mv $L/libiconv.a $L/full/
+	patch -p1 < %{S:2}
+	make -C lib clean > /dev/null
+	make %{?_smp_mflags} -C lib
+	cp lib/.libs/libiconv.a $L/
+	patch -R -p1 < %{S:2}
+	%endif
 
 	# compress manpages
 	%rpmint_gzip_docs
@@ -126,6 +147,10 @@ mkdir -p %{buildroot}%{_isysroot}%{_rpmint_target_prefix}/share/locale
 
 
 %changelog
+* Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- For building our own programs: a second library without the East Asian
+  character sets. This package is still complete
+
 * Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Larger stack for the programs (256 KB)
 

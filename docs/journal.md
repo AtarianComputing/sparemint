@@ -76,6 +76,30 @@ in Finnish time. Details are in the commit messages and in
   all libraries.
 - For root, `[ -x FILE ]` was true for every file, so `chmod -x` did not switch
   off a service. A fault in mintlib's `access()`, fixed in our toolchain.
+- Petr ran the hardware test on a Falcon 030 and a Falcon 060. On the 030, with
+  7.3 MB free, 153 of 158 programs start; curl, gawk, openssl and sqlite are
+  too large for its memory. On the 060 all start, but curl freezes the machine.
+  That does not happen in ARAnyM, and the cause is not known yet.
+- tin could not be installed next to mutt: both contained two of the same
+  manual pages. The upgrade test found it, and `tools/check-conflicts.py` now
+  looks for such files in the whole set.
+- The first run of the new comparison test stopped the emulator, in `expiry`.
+  Not the package's fault: our test disk had left out the file's last block,
+  a single zero byte, and the kernel's `_mint_bzero()` fails there.
+
+**Smaller programs (in work)**
+- Two reasons for the size: functions that a program never calls, and libiconv's
+  tables for the old Chinese, Japanese and Korean character sets, 850 KB in each
+  of 48 programs.
+- The linker option `--gc-sections` leaves out the unused functions. Markus
+  Fröschle recommended it on the FreeMiNT list in 2024; since mikro's fix to the
+  linker in September 2026 it has an effect.
+- Our own programs get a libiconv without those tables, except where they are
+  needed (mail, news, web, manuals, archives, translations, vim). The package
+  for the Atari stays complete. `test/iconv/compare.c` found no difference in
+  the other 159 character sets.
+- On piku's advice: `test/compare.sh` runs the same commands with the old and
+  the new programs and compares what they write.
 
 ## 22 December 2026
 

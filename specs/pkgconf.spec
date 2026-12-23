@@ -5,7 +5,7 @@
 Summary:        Package compiler and linker metadata toolkit (pkg-config)
 Name:           %{crossmint}%{pkgname}
 Version:        2.3.0
-Release:        2
+Release:        3
 License:        ISC
 Group:          Development/Tools/Building
 
@@ -98,6 +98,9 @@ done
 %{_isysroot}%{_rpmint_target_prefix}/share/man
 
 %changelog
+* Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Smaller programs: unused functions and tables are left out
+
 * Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Larger stack: --libs and --cflags crashed
 

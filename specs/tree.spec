@@ -5,7 +5,7 @@
 Summary:        File listing as a tree
 Name:           %{crossmint}%{pkgname}
 Version:        2.3.2
-Release:        1
+Release:        2
 License:        GPL-2.0-or-later
 Group:          Productivity/File utilities
 
@@ -98,6 +98,9 @@ done
 
 
 %changelog
+* Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Smaller programs: unused functions and tables are left out
+
 * Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Update to 2.3.2 (was 1.8.0)
 

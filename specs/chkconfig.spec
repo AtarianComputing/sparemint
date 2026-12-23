@@ -8,7 +8,7 @@ Name:           cross-mint-%{pkgname}
 Name:           %{pkgname}
 %endif
 Version:        1.0.7
-Release:        6
+Release:        7
 Summary:        A system tool for maintaining the /etc/rc.d hierarchy.
 License:        GPL-2.0-or-later
 Group:          System/Base
@@ -107,6 +107,9 @@ gzip -9nf %{buildroot}%{_isysroot}/usr/share/man/man8/*.8
 
 
 %changelog
+* Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Smaller programs: unused functions and tables are left out
+
 * Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Larger stack for the programs (256 KB)
 

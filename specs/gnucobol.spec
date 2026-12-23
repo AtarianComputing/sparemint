@@ -5,7 +5,7 @@
 Summary:        COBOL compiler
 Name:           %{crossmint}%{pkgname}
 Version:        3.0rc1
-Release:        2
+Release:        3
 License:        GPL-3.0-or-later AND LGPL-3.0-or-later
 Group:          Development/Languages/Other
 
@@ -139,6 +139,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Smaller programs: unused functions and tables are left out
+
 * Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - cobc needs the C compiler and libraries: they are packages now
 

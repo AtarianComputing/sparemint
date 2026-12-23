@@ -5,7 +5,7 @@
 Summary:        Changes the line endings of text files
 Name:           %{crossmint}%{pkgname}
 Version:        7.5.2
-Release:        1
+Release:        2
 License:        BSD-2-Clause
 Group:          Productivity/Text/Convertors
 
@@ -102,5 +102,8 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Smaller programs: unused functions and tables are left out
+
 * Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - New rpm 4 spec, dos2unix 7.5.2 (the old SpareMiNT had 3.1)

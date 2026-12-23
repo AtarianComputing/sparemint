@@ -5,7 +5,7 @@
 Summary:        Makes a list of the functions in source files, for editors
 Name:           %{crossmint}%{pkgname}
 Version:        6.2.1
-Release:        1
+Release:        2
 License:        GPL-2.0-or-later
 Group:          Development/Tools
 
@@ -118,5 +118,8 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Smaller programs: unused functions and tables are left out
+
 * Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - New rpm 4 spec, Universal Ctags 6.2.1 (the old SpareMiNT had Exuberant Ctags)

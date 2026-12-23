@@ -7,7 +7,7 @@
 Summary:        GNU assembler, linker and other binary tools
 Name:           %{pkgname}
 Version:        2.42
-Release:        1
+Release:        2
 License:        GPL-3.0-or-later
 Group:          Development/Tools/Building
 URL:            https://github.com/freemint/m68k-atari-mint-binutils-gdb
@@ -80,5 +80,8 @@ for i in as bfd binutils ctf-spec gprof ld sframe-spec; do
 done
 
 %changelog
+* Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Smaller programs: unused functions and tables are left out
+
 * Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - First version: 2.42, from the sources of our cross toolchain

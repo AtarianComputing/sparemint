@@ -5,7 +5,7 @@
 Summary:        Enhanced FTP Client
 Name:           %{crossmint}%{pkgname}
 Version:        20260211
-Release:        1.5
+Release:        2.5
 License:        BSD-3-Clause
 Group:          Productivity/Networking/Ftp/Clients
 
@@ -126,6 +126,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Smaller programs: unused functions and tables are left out
+
 * Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Update to 20260211 (was 20230507)
 

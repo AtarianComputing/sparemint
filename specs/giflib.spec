@@ -5,7 +5,7 @@
 Summary:        A Library for Working with GIF Images
 Name:           %{crossmint}%{pkgname}
 Version:        5.2.2
-Release:        1
+Release:        2
 License:        MIT
 Group:          Development/Libraries/C and C++
 
@@ -120,6 +120,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Smaller programs: unused functions and tables are left out
+
 * Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Update to 5.2.2 (was 5.1.4)
 

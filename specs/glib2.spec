@@ -8,7 +8,7 @@
 Summary:        The library under GTK and Midnight Commander, version 2
 Name:           %{crossmint}%{pkgname}
 Version:        2.56.4
-Release:        1
+Release:        2
 License:        LGPL-2.1-or-later
 Group:          Development/Libraries/C and C++
 
@@ -151,5 +151,8 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Smaller programs: unused functions and tables are left out
+
 * Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - New package, glib 2.56.4: the last version with a configure script

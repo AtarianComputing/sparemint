@@ -5,7 +5,7 @@
 Summary:        Sends and receives data over the network
 Name:           %{crossmint}%{pkgname}
 Version:        0.7.1
-Release:        1
+Release:        2
 License:        GPL-2.0-or-later
 Group:          Productivity/Networking/Diagnostic
 
@@ -115,5 +115,8 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Smaller programs: unused functions and tables are left out
+
 * Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - New rpm 4 spec, GNU netcat 0.7.1 (the old SpareMiNT had nc 1.10)

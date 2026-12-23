@@ -1,11 +1,13 @@
 %define pkgname lynx
+# converts between all character sets, East Asian ones included
+%define full_iconv 1
 
 %rpmint_header
 
 Summary:        A web browser for the text screen
 Name:           %{crossmint}%{pkgname}
 Version:        2.9.3
-Release:        1
+Release:        2
 License:        GPL-2.0-only
 Group:          Productivity/Networking/Web/Browsers
 
@@ -123,5 +125,8 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Smaller programs: unused functions and tables are left out
+
 * Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - New rpm 4 spec, lynx 2.9.3 (the old SpareMiNT had 2.8.4)

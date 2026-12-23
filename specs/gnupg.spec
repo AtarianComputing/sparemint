@@ -1,11 +1,13 @@
 %define pkgname gnupg
+# converts between all character sets, East Asian ones included
+%define full_iconv 1
 
 %rpmint_header
 
 Summary:        Encryption and signatures
 Name:           %{crossmint}%{pkgname}
 Version:        1.4.23
-Release:        2
+Release:        3
 License:        GPL-3.0-or-later
 Group:          Productivity/Security
 
@@ -127,6 +129,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Smaller programs: unused functions and tables are left out
+
 * Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Register the manual under its right name, gnupg1
 

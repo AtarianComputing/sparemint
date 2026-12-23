@@ -5,7 +5,7 @@
 Summary:        A Program for Compressing Files with the Lempel–Ziv–Markov algorithm
 Name:           %{crossmint}%{pkgname}
 Version:        5.8.5
-Release:        2
+Release:        3
 License:        LGPL-2.1+ AND GPL-2.0+
 Group:          Productivity/Archiving/Compression
 
@@ -130,6 +130,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Smaller programs: unused functions and tables are left out
+
 * Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Use at most half of the memory for compressing: failed on most Ataris
 

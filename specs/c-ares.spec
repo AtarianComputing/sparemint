@@ -5,7 +5,7 @@
 Summary:        Library for asynchronous name resolves
 Name:           %{crossmint}%{pkgname}
 Version:        1.34.9
-Release:        1
+Release:        2
 License:        MIT
 Group:          Development/Libraries/C and C++
 
@@ -123,6 +123,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Smaller programs: unused functions and tables are left out
+
 * Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Update to 1.34.9 (was 1.7.5)
 

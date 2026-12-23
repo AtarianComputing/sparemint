@@ -5,7 +5,7 @@
 Summary:        A standalone library of the Fraunhofer FDK AAC code
 Name:           %{crossmint}%{pkgname}
 Version:        2.0.2
-Release:        3
+Release:        4
 License:        FDK-AAC
 Group:          Development/Libraries/C and C++
 
@@ -120,6 +120,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Smaller programs: unused functions and tables are left out
+
 * Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Larger stack for the programs (256 KB)
 

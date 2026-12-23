@@ -5,7 +5,7 @@
 Summary:        Measure the time and memory a program uses
 Name:           %{crossmint}%{pkgname}
 Version:        1.10
-Release:        1
+Release:        2
 License:        GPL-3.0-or-later
 Group:          System/Base
 
@@ -113,5 +113,8 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Smaller programs: unused functions and tables are left out
+
 * Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - New rpm 4 spec, time 1.10 (the old SpareMiNT had 1.7)

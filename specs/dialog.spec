@@ -5,7 +5,7 @@
 Summary:        Dialog boxes for shell scripts
 Name:           %{crossmint}%{pkgname}
 Version:        1.3_20260721
-Release:        1
+Release:        2
 License:        LGPL-2.1-only
 Group:          System/Base
 
@@ -109,5 +109,8 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Smaller programs: unused functions and tables are left out
+
 * Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - New rpm 4 spec, dialog 1.3-20260721 (the old SpareMiNT had 0.6)

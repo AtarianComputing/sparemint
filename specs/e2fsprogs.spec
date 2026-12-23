@@ -9,7 +9,7 @@
 Summary:        Tools to create, check and repair ext2 file systems
 Name:           %{crossmint}%{pkgname}
 Version:        1.47.4
-Release:        2
+Release:        3
 License:        GPL-2.0-only AND LGPL-2.0-only AND BSD-3-Clause AND MIT
 Group:          System/Filesystems
 
@@ -145,6 +145,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Smaller programs: unused functions and tables are left out
+
 * Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Larger stack for the programs (256 KB)
 

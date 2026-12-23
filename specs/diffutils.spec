@@ -5,7 +5,7 @@
 Summary:        GNU diff Utilities
 Name:           %{crossmint}%{pkgname}
 Version:        3.12
-Release:        1
+Release:        2
 License:        GFDL-1.2 and GPL-3.0-or-later
 Group:          Productivity/Text/Utilities
 
@@ -155,6 +155,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 %rpmint_uninstall_info %{pkgname}
 
 %changelog
+* Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Smaller programs: unused functions and tables are left out
+
 * Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Update to 3.12 (was 3.6)
 

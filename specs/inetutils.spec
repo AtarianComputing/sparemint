@@ -5,7 +5,7 @@
 Summary:        Network programs: telnet, tftp, whois, hostname
 Name:           %{crossmint}%{pkgname}
 Version:        2.8
-Release:        1
+Release:        2
 License:        GPL-3.0-or-later
 Group:          Productivity/Networking/System
 
@@ -189,5 +189,8 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Smaller programs: unused functions and tables are left out
+
 * Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - New package, inetutils 2.8 (the old SpareMiNT had netkit 0.17)

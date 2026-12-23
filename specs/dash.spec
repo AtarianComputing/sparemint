@@ -5,7 +5,7 @@
 Summary:        POSIX-compliant Implementation of /bin/sh
 Name:           %{crossmint}%{pkgname}
 Version:        0.5.13.6
-Release:        2
+Release:        3
 License:        BSD-3-Clause
 Group:          System/Shells
 
@@ -134,6 +134,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Smaller programs: unused functions and tables are left out
+
 * Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - [ -x FILE ] is no longer true for every file when you are root (mintlib)
 

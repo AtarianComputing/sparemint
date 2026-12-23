@@ -1,11 +1,13 @@
 %define pkgname vim
+# converts between all character sets, East Asian ones included
+%define full_iconv 1
 
 %rpmint_header
 
 Summary:        The vi editor, improved
 Name:           %{crossmint}%{pkgname}
 Version:        9.2.1571
-Release:        1
+Release:        2
 License:        Vim
 Group:          Productivity/Text/Editors
 
@@ -169,5 +171,8 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Smaller programs: unused functions and tables are left out
+
 * Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - New rpm 4 spec, vim 9.2.1571 (the old SpareMiNT had 5.5 and 6.0)

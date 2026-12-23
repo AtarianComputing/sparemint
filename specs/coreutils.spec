@@ -5,7 +5,7 @@
 Summary:        GNU Core Utilities
 Name:           %{crossmint}%{pkgname}
 Version:        9.7
-Release:        5
+Release:        6
 License:        GPL-3.0-or-later
 Group:          System/Base
 
@@ -255,6 +255,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Smaller programs: unused functions and tables are left out
+
 * Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - wc crashed with files larger than 256 KB, or smaller ones: its buffer was as
   large as its stack. All programs read 64 KB at once now, which also saves

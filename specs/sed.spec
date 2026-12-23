@@ -5,7 +5,7 @@
 Summary:        A Stream-Oriented Non-Interactive Text Editor
 Name:           %{crossmint}%{pkgname}
 Version:        4.10
-Release:        1
+Release:        2
 License:        GPL-3.0-or-later
 Group:          System/Base
 
@@ -158,6 +158,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Smaller programs: unused functions and tables are left out
+
 * Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Update to 4.10 (was 4.9)
 

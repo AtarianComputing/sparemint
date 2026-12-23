@@ -1,0 +1,18 @@
+strndup(): do not read past n characters
+
+strndup() called strlen() on the source, but the source needs no terminating
+NUL when it has at least n characters. GNU make crashed on large makefiles.
+
+--- a/string/strndup.c	2026-12-23 14:45:38.782203884 +0200
++++ b/string/strndup.c	2026-12-23 14:45:38.782203884 +0200
+@@ -21,9 +21,7 @@
+ __strndup (const char* src, size_t n)
+ {
+   char* result;
+-  size_t length = strlen (src);
+-  if (length > n)
+-    length = n;
++  size_t length = strnlen (src, n);
+   
+   result = malloc (length + 1);
+   if (result == NULL)

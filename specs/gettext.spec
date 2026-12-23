@@ -1,4 +1,6 @@
 %define pkgname gettext
+# converts between all character sets, East Asian ones included
+%define full_iconv 1
 
 %rpmint_header
 
@@ -9,7 +11,7 @@ Name:           cross-mint-%{pkgname}
 Name:           %{pkgname}
 %endif
 Version:        0.19.8.1
-Release:        2
+Release:        3
 License:        GPL-3.0-or-later and LGPL-2.0-or-later
 Group:          Development/Tools/Other
 
@@ -160,6 +162,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Smaller programs: unused functions and tables are left out
+
 * Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Larger stack for the programs (256 KB)
 

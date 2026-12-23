@@ -5,7 +5,7 @@
 Summary:        install-info: maintain the Info directory (from GNU Texinfo)
 Name:           %{crossmint}%{pkgname}
 Version:        7.3
-Release:        2
+Release:        3
 License:        GPL-3.0-or-later
 Group:          Productivity/Publishing/Texinfo
 
@@ -115,6 +115,9 @@ fi
 %{_isysroot}%{_rpmint_target_prefix}/share/texinfo
 
 %changelog
+* Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Smaller programs: unused functions and tables are left out
+
 * Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - With the info reader, not only install-info
 

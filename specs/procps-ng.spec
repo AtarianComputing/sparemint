@@ -5,7 +5,7 @@
 Summary:        Show running programs, memory and load: ps, top, free, w
 Name:           %{crossmint}%{pkgname}
 Version:        4.0.8
-Release:        1
+Release:        2
 License:        GPL-2.0-or-later AND LGPL-2.1-or-later
 Group:          System/Monitoring
 
@@ -133,6 +133,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Smaller programs: unused functions and tables are left out
+
 * Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - First package: procps-ng 4.0.8 with a new MiNT patch. Mark Duckworth's
   package of version 3.3.2 (2015) showed that /kern has what ps and top need

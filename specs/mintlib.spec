@@ -7,7 +7,7 @@
 Summary:        C library and headers for FreeMiNT programs
 Name:           %{pkgname}
 Version:        0.60.1.20261220
-Release:        1
+Release:        2
 License:        LGPL-2.1-or-later AND GPL-2.0-or-later
 Group:          System/Libraries
 URL:            https://github.com/freemint/mintlib
@@ -18,6 +18,9 @@ BuildRoot:      %{_tmppath}/%{name}-root
 
 Source0: https://github.com/freemint/mintlib/archive/%{commit}.tar.gz#/mintlib-%{commit}.tar.gz
 Patch0: patches/mintlib/0005-Fix-heap-overflow-in-getaddrinfo-with-AI_CANONNAME.patch
+Patch1: patches/mintlib/0006-access-root-needs-an-x-bit.patch
+Patch2: patches/mintlib/0007-MB_LEN_MAX-6.patch
+Patch3: patches/mintlib/0008-strndup-reads-past-n.patch
 
 Requires:       fdlibm
 Provides:       libc-devel mintlib-devel
@@ -32,6 +35,9 @@ mathematical functions are in fdlibm.
 %prep
 %setup -q -n mintlib-%{commit}
 %patch0 -p1
+%patch1 -p1
+%patch2 -p1
+%patch3 -p1
 # the libraries come from the toolchain: it must be the same source
 grep -q "%{commit}" %{_rpmint_installdir}/../SOURCES.txt || {
 	echo "the toolchain was not built from commit %{commit}" >&2; exit 1; }
@@ -67,5 +73,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 %{_rpmint_target_prefix}/share/man/*/*
 
 %changelog
+* Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- The same fixes as in the C library our own programs are linked with: access()
+  for root, MB_LEN_MAX, strndup()
+
 * Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - First version, from the sources of our cross toolchain

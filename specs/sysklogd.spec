@@ -5,7 +5,7 @@
 Summary:        System log daemon
 Name:           %{crossmint}%{pkgname}
 Version:        1.5.1
-Release:        1
+Release:        2
 License:        BSD-4-Clause-UC and GPL-2.0-or-later
 Group:          System/Daemons
 
@@ -124,6 +124,9 @@ for f in messages secure maillog; do : > %{buildroot}/var/log/$f; done
 %attr(0600,root,root) %config(noreplace) %verify(not md5 size mtime) /var/log/maillog
 
 %changelog
+* Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Smaller programs: unused functions and tables are left out
+
 * Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - New rpm 4 spec, sysklogd 1.5.1 (the old SpareMiNT had 1.3). Reads the
   messages from /pipe/log, as Guido Flohr's port of 1.3 did

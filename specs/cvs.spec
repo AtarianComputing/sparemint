@@ -5,7 +5,7 @@
 Summary:        An older version control system for whole folders
 Name:           %{crossmint}%{pkgname}
 Version:        1.12.13
-Release:        1
+Release:        2
 License:        GPL-1.0-or-later
 Group:          Development/Tools/Version Control
 
@@ -118,5 +118,8 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Smaller programs: unused functions and tables are left out
+
 * Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - New rpm 4 spec, cvs 1.12.13 (the old SpareMiNT had 1.11)
