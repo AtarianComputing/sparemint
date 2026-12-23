@@ -1,0 +1,14 @@
+--- a/tty.c
++++ b/tty.c
+@@ -873,7 +873,11 @@
+ 	SetMode(&new1, &new2, 0, 0);
+ 	SetTTY(consredirfd[1], &new2);
+ 	if (UserContext() == 1)
++#ifdef TIOCCONS
+ 		UserReturn(ioctl(consredirfd[1], TIOCCONS, (char *)&on));
++#else
++		UserReturn(-1);
++#endif
+ 	if (UserStatus()) {
+ 		Msg(errno, "%s: ioctl TIOCCONS failed", rc_name);
+ 		close(consredirfd[0]);

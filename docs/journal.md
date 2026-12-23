@@ -16,6 +16,7 @@ in Finnish time. Details are in the commit messages and in
   inetutils-servers inetd with an ftp and a tftp server, switched off at first.
   Until now sshd, su and useradd complained about a missing `/pipe/log` each
   time, because there was no log daemon.
+- Also screen, Universal Ctags, indent, gnupg 1.4, figlet and lrzsz (zmodem).
 - `locate` has a daily job that fits MiNT's folders.
 - `ping` works for ordinary users too. The test machine had unpacked its files
   as user 1000, so that its "setuid root" programs were nothing of the kind.

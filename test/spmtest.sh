@@ -305,6 +305,24 @@ printf 'machine 127.0.0.1 login logger1 password secret1\n' > ~/.netrc; chmod 60
 echo "get f1 got1" | ftp 127.0.0.1 > f.log 2>&1; [ "$(cat got1)" = contents ] && echo "ftp and ftpd OK"; rm -f ~/.netrc
 (sleep 2; echo quit; sleep 2) | timeout 30 telnet 127.0.0.1 21 > to 2>&1; grep -q '^220' to && echo "telnet OK"
 /etc/rc.d/inetd stop; sed -i 's/^ftp/#ftp/' /etc/inetd.conf; /etc/rc.d/syslogd stop
+echo "== screen, ctags, indent, gnupg, figlet, lrzsz"
+rm -rf /tmp/e2; mkdir -p /tmp/e2; cd /tmp/e2
+figlet Atari | grep -q '|_|' && [ $(figlet Atari | wc -l) -ge 5 ] && echo "figlet OK"
+printf 'int add(int a,int b){return a+b;}\nint main(void){return add(1,2);}\n' > a.c
+ctags a.c && grep -q '^add	a.c	' tags && echo "ctags OK"
+indent -kr -o b.c a.c && grep -q '^int add(int a, int b)$' b.c && echo "indent OK"
+mkdir -m 700 gh; export GNUPGHOME=/tmp/e2/gh
+printf 'Key-Type: RSA\nKey-Length: 1024\nName-Real: Test\nName-Email: test@example.org\nExpire-Date: 0\n%%commit\n' > k
+gpg --batch --quick-random --gen-key k > g.log 2>&1
+gpg --batch --detach-sign a.c >> g.log 2>&1 && gpg --batch --verify a.c.sig a.c >> g.log 2>&1 && echo x >> a.c && ! gpg --batch --verify a.c.sig a.c >> g.log 2>&1 && echo "gpg sign and verify OK"
+echo secret | gpg --batch --passphrase pw -c > s.gpg 2>> g.log && [ "$(gpg --batch --passphrase pw -d s.gpg 2>> g.log)" = secret ] && echo "gpg encrypt OK"
+unset GNUPGHOME; mkdir in; cp b.c send.c
+coproc RZ { cd in; exec timeout 60 rz -b -y 2> ../rz.log; }
+timeout 60 sz -b send.c <&${RZ[0]} >&${RZ[1]} 2> sz.log; sleep 2
+cmp send.c in/send.c && echo "sz and rz OK"
+TERM=vt100 screen -d -m -S t1 sh -c 'echo $STY > /tmp/e2/sty; sleep 20'; sleep 4
+screen -ls | grep -q 't1.*Detached' && grep -q t1 sty && echo "screen OK"
+screen -S t1 -X quit; sleep 1; ! screen -ls | grep -q 't1' && echo "screen quit OK"
 cd /root/rpms; rm -rf /tmp/to
 echo "== timezone"
 [ "$(TZ=Europe/Helsinki date -d @1782993600 '+%H:%M %Z')" = "15:00 EEST" ] && echo "timezone summer OK"
