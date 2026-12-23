@@ -36,6 +36,7 @@ Patch12: patches/coreutils/coreutils-mint-procfile.patch
 Patch13: patches/coreutils/coreutils-mint-thread.patch
 Patch14: patches/coreutils/coreutils-9.7-sort-CVE-2025-5278.patch
 Patch15: patches/coreutils/coreutils-mint-df.patch
+Patch16: patches/coreutils/coreutils-mint-symlink-times.patch
 
 
 %rpmint_essential
@@ -92,6 +93,7 @@ provide any useful information beyond what is available by just running
 %patch -P 13 -p1
 %patch -P 14 -p1
 %patch -P 15 -p1
+%patch -P 16 -p1
 
 # wc has a buffer of this size on the stack
 sed -i 's/IO_BUFSIZE = 256 \* 1024/IO_BUFSIZE = 64 * 1024/' src/ioblksize.h
@@ -257,6 +259,7 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 %changelog
 * Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Smaller programs: unused functions and tables are left out
+- cp -a no longer reports an error for each symbolic link
 
 * Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - wc crashed with files larger than 256 KB, or smaller ones: its buffer was as

@@ -1,0 +1,16 @@
+cp -a, mv: do not fail because the times of a symbolic link cannot be set
+
+--- a/src/copy.c	2025-02-20 14:56:20.000000000 +0200
++++ b/src/copy.c	2026-12-23 21:01:35.181943018 +0200
+@@ -3224,7 +3224,10 @@
+       timespec[1] = get_stat_mtime (&src_sb);
+ 
+       int utimensat_flags = dest_is_symlink ? AT_SYMLINK_NOFOLLOW : 0;
+-      if (utimensat (dst_dirfd, drelname, timespec, utimensat_flags) != 0)
++      /* MiNT cannot set the times of a symbolic link itself.  That is no reason
++         to fail; coreutils ignored it as well before utimensat was used here.  */
++      if (utimensat (dst_dirfd, drelname, timespec, utimensat_flags) != 0
++          && ! (dest_is_symlink && errno == ENOSYS))
+         {
+           error (0, errno, _("preserving times for %s"), quoteaf (dst_name));
+           if (x->require_preserve)
