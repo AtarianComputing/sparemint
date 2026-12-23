@@ -9,7 +9,7 @@ Name:           cross-mint-%{pkgname}
 Name:           %{pkgname}
 %endif
 Version:        1.5
-Release:        1
+Release:        2
 License:        LGPL-3.0-or-later OR GPL-2.0-only
 Group:          Development/Libraries/C and C++
 
@@ -132,6 +132,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Rebuild with libiconv
+
 * Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Update to 1.5 (was 0.9.7)
 

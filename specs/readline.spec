@@ -77,6 +77,12 @@ for CPU in ${ALL_CPUS}; do
 
 	make %{?_smp_mflags}
 	make DESTDIR=%{buildroot}%{_rpmint_sysroot} install
+	# the terminal functions are in ncurses, which has no tinfo.pc
+	sed -i 's/^Requires.private: tinfo/Requires.private: ncurses/' \
+		%{buildroot}%{_rpmint_libdir}$multilibdir/pkgconfig/readline.pc
+
+	# remove obsolete pkg config files for multilibs
+	%rpmint_remove_pkg_configs
 
 	# compress manpages
 	%rpmint_gzip_docs

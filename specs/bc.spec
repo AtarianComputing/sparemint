@@ -22,7 +22,7 @@ Source1: patches/automake/mintelf-config.sub
 
 %rpmint_essential
 BuildRequires:  make
-BuildRequires:  %{crossmint}readline-devel
+BuildRequires:  %{crossmint}readline
 BuildRequires:  %{crossmint}ncurses
 Requires:       ncurses
 

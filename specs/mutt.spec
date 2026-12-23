@@ -24,7 +24,7 @@ Patch0: patches/mutt/mutt-mint.patch
 %rpmint_essential
 BuildRequires:  make
 BuildRequires:  %{crossmint}ncurses
-BuildRequires:  %{crossmint}openssl-devel
+BuildRequires:  %{crossmint}openssl
 BuildRequires:  %{crossmint}zlib-devel
 Requires:       ncurses
 Requires:       ca-certificates

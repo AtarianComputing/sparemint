@@ -5,7 +5,7 @@
 Summary:        Print lines matching a pattern
 Name:           %{crossmint}%{pkgname}
 Version:        3.12
-Release:        1
+Release:        2
 License:        GPL-3.0-or-later
 Group:          Productivity/Text/Utilities
 
@@ -146,6 +146,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Rebuild with gettext, libiconv
+
 * Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Update to 3.12 (was 3.1)
 

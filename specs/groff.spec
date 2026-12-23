@@ -20,7 +20,7 @@ Name:           %{pkgname}
 %define perl %{pkgname}-perl
 %endif
 Version:        1.22.4
-Release:        5
+Release:        6
 License:        GPL-3.0-or-later
 Group:          Applications/Publishing
 Requires:       perl
@@ -321,6 +321,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Rebuild with libiconv
+
 * Sun Dec 20 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Build without X11 (no gxditview package) until XFree86 is packaged
 - gdiffmk: /bin/bash, not the build host's /usr/bin/bash

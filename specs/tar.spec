@@ -5,7 +5,7 @@
 Summary:        GNU implementation of ((t)ape (ar)chiver)
 Name:           %{crossmint}%{pkgname}
 Version:        1.35
-Release:        1
+Release:        2
 License:        GPL-3.0-or-later
 Group:          Productivity/Archiving/Backup
 
@@ -190,6 +190,9 @@ done
 
 
 %changelog
+* Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Rebuild with libiconv
+
 * Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Update to 1.35 (was 1.34)
 
