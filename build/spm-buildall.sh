@@ -36,17 +36,28 @@ which time bc ed units util-linux dialog vim inetutils lynx sysklogd cronie logr
 screen ctags indent gnupg figlet lrzsz zsh joe hexedit diffstat gperf dos2unix mutt libtool
 pcre2 lzo cflow cproto netcat sharutils sox lzip
 mintbin mintlib binutils gcc"
+# the base system once more for the 68000, without an FPU. These use the
+# libraries built above, so they come last
+SET68000="zlib bzip2 xz zstd ncurses readline expat popt gettext libiconv lua53
+sqlite3 db elfutils openssl c-ares nghttp2 libssh2 libidn2 libpsl libxml2
+bash dash coreutils sed grep gawk findutils diffutils gzip tar cpio patch file
+unzip zip pkgconf info tree which time bc less nano vim perl rpm
+curl wget openssh tnftp inetutils shadow sudo mintos mingetty
+e2fsprogs util-linux procps-ng psmisc sysklogd cronie logrotate"
 # --list: print the build order (for tools/check-order.py)
 [ "${1:-}" = --list ] && { echo $BASE $NET $BOOT $EXTRA; exit 0; }
-list=${*:-$BASE $NET $BOOT $EXTRA}
+# NAME@68000 is NAME built for the 68000
+list=${*:-$BASE $NET $BOOT $EXTRA $(printf '%s@68000 ' $SET68000)}
 ok=""; bad=""
 rm -f "$WORK/spm-build/reuse-state.json"      # for SPM_REUSE (tools/reuse.py)
-for n in $list; do
+for p in $list; do
+	n=${p%@68000}
 	spec=$RPMINT/www/rpm/SPECS/$n.spec
 	[ -f "$REPO/specs/$n.spec" ] && spec=$REPO/specs/$n.spec
 	if grep -q 'CPU in \${ALL_CPUS}' "$spec"; then cpus="cross 020"; else cpus="020"; fi
+	[ "$n" = "$p" ] || cpus=000
 	echo "=== $n ($cpus) $(date +%T)"
-	if bash "$HERE/spm-rpmbuild.sh" "$n" $cpus; then ok="$ok $n"; else bad="$bad $n"; fi
+	if bash "$HERE/spm-rpmbuild.sh" "$n" $cpus; then ok="$ok $p"; else bad="$bad $p"; fi
 done
 echo "=== built:$ok"
 echo "=== FAILED:$bad"

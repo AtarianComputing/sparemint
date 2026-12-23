@@ -6,7 +6,7 @@
   check-updates.py SPMINDEX NAME...  only these packages
 
 SPMINDEX is a file or an address, for example
-https://atariancomputing.github.io/sparemint/SPMINDEX. Prints a Markdown
+https://atariancomputing.github.io/sparemint/68020/SPMINDEX. Prints a Markdown
 table: package, our version, newest stable version, and a note from
 build/update-notes.txt (why a package stays where it is). Nothing is changed.
 """

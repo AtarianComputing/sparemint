@@ -24,7 +24,8 @@ are the same as when it was built. A full build without SPM_REUSE still makes
 sense from time to time: a package can't notice a library that is new.
 
 SPM_REUSE/NAME/ holds the packages, logs and info.json (NAME.2 for a package
-that is in the build order twice). WORK/spm-build/reuse-state.json says what
+that is in the build order twice, NAME@68000 for its 68000 build).
+WORK/spm-build/reuse-state.json says what
 this run has used or built so far; build/spm-buildall.sh starts it afresh.
 """
 import hashlib
@@ -119,12 +120,13 @@ def check(name, inputs):
 
 def used(name, state, logs):
     """{package: key} of the packages this one was built with"""
+    spec = name.split('@')[0]
     libs, headers, names = {}, {}, {}
     for pkg, s in state.items():
         for kind, x in s['dev']:
             {'lib': libs, 'header': headers, 'name': names}[kind][x] = pkg
     found = set()
-    deps = os.path.join(B, 'logs', name + '.headers')
+    deps = os.path.join(B, 'logs', spec + '.headers')
     for m in re.finditer(r'/sys-root/usr/include/(\S+)', read(deps)):
         found.add(headers.get(os.path.normpath(m.group(1))))
     for log in logs:
@@ -134,9 +136,9 @@ def used(name, state, logs):
             found.add(libs.get(x))
         for m in re.finditer(r'checking for (\S+\.h)\.\.\. (?:\(cached\) )?yes', text):
             found.add(headers.get(m.group(1)))
-    for path in (os.path.join(REPO, 'specs', name + '.spec'),
+    for path in (os.path.join(REPO, 'specs', spec + '.spec'),
                  os.path.join(os.environ.get('RPMINT') or os.path.join(WORK, 'src', 'rpmint'),
-                              'www', 'rpm', 'SPECS', name + '.spec')):
+                              'www', 'rpm', 'SPECS', spec + '.spec')):
         if os.path.exists(path):
             for line in re.findall(r'^BuildRequires\s*:(.*)', read(path), re.M | re.I):
                 for x in re.findall(r'(?:%\{crossmint\}|cross-mint(?:elf)?-)([\w+.-]+)', line):
@@ -150,7 +152,7 @@ def store(name, inputs):
     folder, count = slot(state, name)
     logs, files = [], []
     for cpu in ('cross', '000', '020', 'v4e'):
-        log = os.path.join(B, 'logs', '%s-%s.log' % (name, cpu))
+        log = os.path.join(B, 'logs', '%s-%s.log' % (name.split('@')[0], cpu))
         # a log from an earlier run is not this build's
         if os.path.exists(log) and os.path.getmtime(log) >= float(os.environ['SPM_STARTED']):
             logs.append(log)

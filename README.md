@@ -24,9 +24,14 @@ packages here.
 > about 11 MB of free RAM; the test machine had 44 MB. There is no installer
 > yet, and nothing has been tested on real hardware.
 
-**You need a 68020 or better with an FPU** (68881, 68882, or the one inside a
-68040 or 68060). A Falcon without the optional 68882 cannot run these packages:
-the programs stop with "This program requires a 68881 or higher". A TT has one.
+**The main packages need a 68020 or better with an FPU** (68881, 68882, or the
+one inside a 68040 or 68060): without one, the programs stop with "This program
+requires a 68881 or higher". A TT has one, a Falcon only with the optional 68882.
+
+**For machines without an FPU there is a second set** at
+<https://atariancomputing.github.io/sparemint/68000/>: so far the base system, built
+for the 68000. It runs on every CPU, but slower, so
+use it only without an FPU. Don't mix the two sets.
 
 **Testers are very welcome.** Please report
 [what doesn't work, and what does](https://github.com/AtarianComputing/sparemint/issues/new/choose):
@@ -176,15 +181,16 @@ specs or build scripts change, and publishes it with GitHub Pages:
 
 | Path | Contents |
 | --- | --- |
-| `m68020/`, `noarch/` | the RPM packages |
-| `SPMINDEX` | the package index, for EasyMiNT and scripts |
+| `index.html` | asks which processor the computer has |
+| `68020/` | the packages for a 68020 to 68060 with an FPU: `m68020/`, `noarch/`, `SPMINDEX` and a web page |
+| `68000/` | the base system for computers without an FPU: the same with `m68k/` |
 | `toolchain-sources.txt` | the commits of mintlib, GCC etc. the programs are linked with |
-| `index.html` | the same as a web page |
 
-`SPMINDEX` is plain text in the style of Debian's `Packages` file: one
+`SPMINDEX` is the package index, for EasyMiNT and scripts: plain text in the
+style of Debian's `Packages` file, one
 record per package, one `Field: value` per line, records separated by an
 empty line. Fields: `Package`, `Version`, `Arch`, `File` (path in the
-repository), `Size`, `Installed-Size`, `SHA256`, `Summary`, `License`,
+set), `Size`, `Installed-Size`, `SHA256`, `Summary`, `License`,
 `Vendor`, `Source` (the source rpm), `Depends` (the packages in the repository that provide what this
 one requires, space-separated), and one line per `Provides` and `Requires`.
 The build fails if a requirement is not provided within the repository.
@@ -218,7 +224,9 @@ You need:
 ```
 WORK=~/atari-work build/spm-rpmbuild.sh tree          # one package, 68020
 WORK=~/atari-work build/spm-rpmbuild.sh zlib cross 020 # a library: cross + native
-WORK=~/atari-work build/spm-buildall.sh               # the whole base set
+WORK=~/atari-work build/spm-rpmbuild.sh tree 000      # the same for the 68000
+WORK=~/atari-work build/spm-buildall.sh               # everything
+WORK=~/atari-work build/spm-buildall.sh tree@68000    # some of it (@68000: for the 68000)
 ```
 
 Results go to `$WORK/spm-build/RPMS/` and `$WORK/spm-build/SRPMS/`. `build/macros.sparemint` holds the

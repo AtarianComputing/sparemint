@@ -353,6 +353,17 @@ instructions and checks for one at the start. The libraries in our packages are
 also there for the 68000, so a set of programs for the 68000 is possible: about
 20 % slower here, but it runs on every Atari.
 
+**The 68000 set** is the base system built that way, from the same specs:
+
+- Every program in it was started once in Hatari as a Mega STE (68000, no FPU,
+  14 MB, plain TOS): none asks for an FPU or uses an instruction of a later CPU.
+  rpm and curl do not start with 4 MB.
+- rpm needs no configuration there: by itself it takes every Atari for `m68k`.
+  It then refuses the `m68020` packages, which would not run without an FPU. The
+  other way round it can't help: with `rpm-config/` it accepts both.
+- Package names and versions are the same in both sets, so each has its own
+  index.
+
 ## Building rpm
 
 SpareMiNT 2 builds rpm 4.15.1.1 itself (`specs/rpm.spec`, from Thorsten's

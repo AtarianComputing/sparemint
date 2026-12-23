@@ -27,6 +27,8 @@ in Finnish time. Details are in the commit messages and in
 - Shells timed in Hatari (Eero Tamminen's advice): on a 16 MHz Falcon dash
   starts in 10 ms, our bash as `/bin/sh` in 122 ms (findings.md). The same test
   showed that every program needs an FPU, which the README did not say.
+- A second set for machines without an FPU: the base system built for the
+  68000. All its programs start on an emulated Mega STE.
 - `ping` works for ordinary users too. The test machine had unpacked its files
   as user 1000, so that its "setuid root" programs were nothing of the kind.
 - The build stops if a package contains a program for the PC. ed did: its

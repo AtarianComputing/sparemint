@@ -142,6 +142,8 @@ for f in $(srclines | awk '{print $2}' | grep -v '://'); do
 	[ -n "$src" ] && ln -sfn "$src" "$B/SOURCES/$base"
 done
 # reuse: skip (this part changes nothing in the packages: not in the checksum)
+# (the 68000 build of a package is stored as NAME@68000)
+as=$name; [ "$cpus" = 000 ] && as=$name@68000
 if [ -n "$SPM_REUSE" ] && [ -z "$SPM_FETCH_ONLY" ]; then
 	# a checksum of all that is the package's own
 	inputs=$({
@@ -158,8 +160,8 @@ if [ -n "$SPM_REUSE" ] && [ -z "$SPM_FETCH_ONLY" ]; then
 			"$RPMINT/patches/cmake/cmake-mintelf-cross.cmake" "$CROSS/SOURCES.txt"
 		cat "$REPO/build/build-toolchain.sh" "$REPO"/patches/mintlib/*
 	} | sha256sum | cut -d' ' -f1)
-	if python3 "$REPO/tools/reuse.py" check "$name" "$inputs"; then
-		echo "reused: $name"; exit 0; fi
+	if python3 "$REPO/tools/reuse.py" check "$as" "$inputs"; then
+		echo "reused: $as"; exit 0; fi
 	export SPM_STARTED=$(date +%s) SUNPRO_DEPENDENCIES=$B/logs/$name.headers
 	rm -f "$SUNPRO_DEPENDENCIES"
 fi
@@ -240,6 +242,6 @@ for cpu in $cpus; do
 done
 if [ -n "$SPM_REUSE" ]; then
 	unset SUNPRO_DEPENDENCIES
-	python3 "$REPO/tools/reuse.py" store "$name" "$inputs"
+	python3 "$REPO/tools/reuse.py" store "$as" "$inputs"
 	rm -f "$B/logs/$name.headers"
 fi
