@@ -47,6 +47,8 @@ autoreconf -fiv
 rm -rf autom4te.cache config.h.in.orig
 
 cp %{S:1} config.sub
+sed -i 's/define BUFLEN 65536/define BUFLEN 8192/' programs/sndfile-cmp.c
+grep -q 'BUFLEN 8192' programs/sndfile-cmp.c
 
 %build
 
@@ -122,7 +124,7 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 %changelog
 * Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
-- Larger stack for sndfile-cmp, which needs more than it had
+- Smaller buffers in sndfile-cmp: they were larger than the stack
 
 * Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Update to 1.2.2 (was 1.1.0)

@@ -1,10 +1,11 @@
 # Programs that need more stack than the usual 256 KB, because a single
 # function takes that much (tools/check-stack.py finds them).
+# Not more than 896k: MiNT gives a program 1 MB at the start (INITIALMEM in
+# mint.cnf), and it ends with "insufficient memory" if the stack does not fit.
 # SPEC PROGRAM SIZE; only the packages of that spec are rebuilt for a change
 asap        asapconv      512k
-cproto      cproto        1024k
-flac        flac          1024k
-fribidi     fribidi       1024k
-ninja       ninja         1024k
-libpng      png-fix-itxt  1024k
-libsndfile  sndfile-cmp   1536k
+cproto      cproto        896k
+flac        flac          896k
+fribidi     fribidi       896k
+ninja       ninja         896k
+libpng      png-fix-itxt  896k

@@ -8,7 +8,9 @@ Programs from Linux, where it is 8 MB, sometimes keep large buffers there:
 wc had one of 256 KB and crashed with every file larger than that. This
 disassembles the programs and lists functions that take more than half of
 the program's stack at once (with --all: more than 32 KB). Exit status 1 if
-one takes more than there is.
+one takes more than there is, or if the stack itself is too large: MiNT gives
+a program 1 MB at the start by default, and it doesn't run if that is not
+enough.
 """
 import os
 import re
@@ -43,6 +45,9 @@ for rpm in [a for a in args if a != '--all']:
                 m = re.search(r'(\d+) bytes', out)
                 stack = int(m.group(1)) if m else 0
                 count += 1
+                if stack > 960 << 10:
+                    bad = 1
+                    print('%-40s stack %4d KB  TOO LARGE FOR MINT' % (os.path.relpath(path, tmp), stack // 1024))
                 dis = subprocess.run([TOOL + 'objdump', '-d', path], capture_output=True, text=True).stdout
                 top = 0
                 for m in FRAME.finditer(dis):
