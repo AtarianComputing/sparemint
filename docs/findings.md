@@ -338,6 +338,21 @@ have, suggested by users:
     package's headers). It then hung on mintlib's `waitpid()`, like rsync. With
     both fixed, its output equals rpm's for tree, zlib and perl.
 
+## Machines without an FPU
+
+23 December 2026, plain dash in Hatari (Falcon, 16 MHz, exact cycles):
+
+| Built for | Size | Without FPU | Counting to 1000 |
+| --- | ---: | --- | ---: |
+| 68000 | 200 KB | runs | 6.7 s |
+| 68020, no FPU instructions (`-msoft-float`) | 188 KB | refuses to start | 5.6 s |
+| 68020-60 (our packages) | 184 KB | refuses to start | 5.6 s |
+
+The refusal comes from mintlib: its 68020-60 version is built with FPU
+instructions and checks for one at the start. The libraries in our packages are
+also there for the 68000, so a set of programs for the 68000 is possible: about
+20 % slower here, but it runs on every Atari.
+
 ## Building rpm
 
 SpareMiNT 2 builds rpm 4.15.1.1 itself (`specs/rpm.spec`, from Thorsten's
