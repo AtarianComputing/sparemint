@@ -79,7 +79,10 @@ in Finnish time. Details are in the commit messages and in
 - Petr ran the hardware test on a Falcon 030 and a Falcon 060. On the 030, with
   7.3 MB free, 153 of 158 programs start; curl, gawk, openssl and sqlite are
   too large for its memory. On the 060 all start, but curl freezes the machine.
-  That does not happen in ARAnyM, and the cause is not known yet.
+  Hatari showed why, set up as a Falcon with a 68060: curl uses a `cas`
+  instruction on an address that is not a multiple of 4, which a 68060 leaves to
+  software. ARAnyM is a 68040 and can do it. curl, OpenSSL and GLib don't use it
+  any more; `tools/check-060.py` looks for it in all programs.
 - tin could not be installed next to mutt: both contained two of the same
   manual pages. The upgrade test found it, and `tools/check-conflicts.py` now
   looks for such files in the whole set.

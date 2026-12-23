@@ -113,10 +113,13 @@ for CPU in ${ALL_CPUS}; do
 	eval multilibdir=\${CPU_LIBDIR_$CPU}
 	eval multilibexecdir=\${CPU_LIBEXECDIR_$CPU}
 
+	# no stdatomic.h: its lock would be a cas instruction, which a 68060 has
+	# only for aligned addresses (it froze a Falcon 060). MiNT has no threads.
 	# static libpsl needs libidn2 and its dependencies
 	LIBS="-lidn2 -lunistring -liconv -lz" \
 	CFLAGS="$CPU_CFLAGS $COMMON_CFLAGS" \
 	LDFLAGS="$CPU_CFLAGS $COMMON_CFLAGS ${STACKSIZE}" \
+	ac_cv_header_stdatomic_h=no \
 	"./configure" ${CONFIGURE_FLAGS} \
 	--libdir='${exec_prefix}/lib'$multilibdir
 
@@ -179,6 +182,8 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 %changelog
 * Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Smaller programs: unused functions and tables are left out
+- No cas instruction, which a 68060 has only for aligned addresses
+  (it froze a Falcon 060, issue 3)
 
 * Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Larger stack for the programs (256 KB)

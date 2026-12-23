@@ -1,0 +1,16 @@
+Without threads no atomic operations are needed. GCC writes them as cas, which a
+68060 has only for aligned addresses
+
+--- a/include/internal/tsan_assist.h	2026-12-23 20:23:24.541969509 +0200
++++ b/include/internal/tsan_assist.h	2026-12-23 20:23:25.021969504 +0200
+@@ -51,7 +51,9 @@
+ #define OSSL_INTERNAL_TSAN_ASSIST_H
+ #pragma once
+ 
+-#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L \
++#if !defined(OPENSSL_THREADS)
++/* nothing special needed: see the end */
++#elif defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L \
+     && !defined(__STDC_NO_ATOMICS__)
+ #include <stdatomic.h>
+ 

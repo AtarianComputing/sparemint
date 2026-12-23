@@ -21,6 +21,7 @@ BuildRoot:      %{_tmppath}/%{name}-root
 
 Source0: https://github.com/openssl/openssl/releases/download/openssl-%{version}/%{pkgname}-%{version}.tar.gz
 Source1: patches/openssl/50-mint.conf
+Patch0: patches/openssl/openssl-no-threads-no-atomics.patch
 
 %rpmint_essential
 BuildRequires:  pkgconfig
@@ -43,6 +44,7 @@ timestamps, certificate transparency and binary-field curves.
 
 %prep
 %setup -q -n %{pkgname}-%{version}
+%patch0 -p1
 cp %{S:1} Configurations/50-mint.conf
 
 
@@ -132,6 +134,7 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 %changelog
 * Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Smaller programs: unused functions and tables are left out
+- No cas instruction, which a 68060 has only for aligned addresses
 
 * Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Update to 3.5.10, a long-term version; 1.1.1 gets no public security

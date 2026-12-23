@@ -1,0 +1,142 @@
+No cas instruction: a 68060 has it only for aligned addresses
+
+--- a/glib/gatomic.h	2026-12-23 20:23:24.431969511 +0200
++++ b/glib/gatomic.h	2026-12-23 20:23:25.021969504 +0200
+@@ -82,6 +82,46 @@
+ 
+ G_END_DECLS
+ 
++#ifdef __MINT__
++/* A 68060 has the cas instruction only for addresses that are a multiple of 4,
++ * and variables are only aligned to 2. MiNT has no threads that could
++ * interrupt a program here (GNU pth switches only in its own functions), so
++ * plain operations do.
++ */
++typedef unsigned long __attribute__ ((__may_alias__)) _GMintLong;
++static __inline__ unsigned long
++_g_mint_op (volatile void *p, int op, unsigned long v)
++{
++  volatile _GMintLong *q = (volatile _GMintLong *) p;
++  unsigned long o = *q;
++  *q = op == '+' ? o + v : op == '&' ? (o & v) : op == '|' ? (o | v) : (o ^ v);
++  return o;
++}
++static __inline__ int
++_g_mint_cas (volatile void *p, unsigned long o, unsigned long n)
++{
++  volatile _GMintLong *q = (volatile _GMintLong *) p;
++  if (*q != o)
++    return 0;
++  *q = n;
++  return 1;
++}
++#define _g_sync_fetch_and_add(p, v) _g_mint_op ((p), '+', (unsigned long) (v))
++#define _g_sync_fetch_and_sub(p, v) _g_mint_op ((p), '+', - (unsigned long) (v))
++#define _g_sync_fetch_and_and(p, v) _g_mint_op ((p), '&', (unsigned long) (v))
++#define _g_sync_fetch_and_or(p, v)  _g_mint_op ((p), '|', (unsigned long) (v))
++#define _g_sync_fetch_and_xor(p, v) _g_mint_op ((p), '^', (unsigned long) (v))
++#define _g_sync_bool_compare_and_swap(p, o, n) \
++  _g_mint_cas ((p), (unsigned long) (o), (unsigned long) (n))
++#else
++#define _g_sync_fetch_and_add __sync_fetch_and_add
++#define _g_sync_fetch_and_sub __sync_fetch_and_sub
++#define _g_sync_fetch_and_and __sync_fetch_and_and
++#define _g_sync_fetch_and_or  __sync_fetch_and_or
++#define _g_sync_fetch_and_xor __sync_fetch_and_xor
++#define _g_sync_bool_compare_and_swap __sync_bool_compare_and_swap
++#endif
++
+ #if defined(G_ATOMIC_LOCK_FREE) && defined(__GCC_HAVE_SYNC_COMPARE_AND_SWAP_4)
+ 
+ /* We prefer the new C11-style atomic extension of GCC if available */
+@@ -174,78 +214,78 @@
+   (G_GNUC_EXTENSION ({                                                       \
+     G_STATIC_ASSERT (sizeof *(atomic) == sizeof (gint));                     \
+     (void) (0 ? *(atomic) ^ *(atomic) : 1);                                  \
+-    (void) __sync_fetch_and_add ((atomic), 1);                               \
++    (void) _g_sync_fetch_and_add ((atomic), 1);                               \
+   }))
+ #define g_atomic_int_dec_and_test(atomic) \
+   (G_GNUC_EXTENSION ({                                                       \
+     G_STATIC_ASSERT (sizeof *(atomic) == sizeof (gint));                     \
+     (void) (0 ? *(atomic) ^ *(atomic) : 1);                                  \
+-    __sync_fetch_and_sub ((atomic), 1) == 1;                                 \
++    _g_sync_fetch_and_sub ((atomic), 1) == 1;                                 \
+   }))
+ #define g_atomic_int_compare_and_exchange(atomic, oldval, newval) \
+   (G_GNUC_EXTENSION ({                                                       \
+     G_STATIC_ASSERT (sizeof *(atomic) == sizeof (gint));                     \
+     (void) (0 ? *(atomic) ^ (newval) ^ (oldval) : 1);                        \
+-    (gboolean) __sync_bool_compare_and_swap ((atomic), (oldval), (newval));  \
++    (gboolean) _g_sync_bool_compare_and_swap ((atomic), (oldval), (newval));  \
+   }))
+ #define g_atomic_int_add(atomic, val) \
+   (G_GNUC_EXTENSION ({                                                       \
+     G_STATIC_ASSERT (sizeof *(atomic) == sizeof (gint));                     \
+     (void) (0 ? *(atomic) ^ (val) : 1);                                      \
+-    (gint) __sync_fetch_and_add ((atomic), (val));                           \
++    (gint) _g_sync_fetch_and_add ((atomic), (val));                           \
+   }))
+ #define g_atomic_int_and(atomic, val) \
+   (G_GNUC_EXTENSION ({                                                       \
+     G_STATIC_ASSERT (sizeof *(atomic) == sizeof (gint));                     \
+     (void) (0 ? *(atomic) ^ (val) : 1);                                      \
+-    (guint) __sync_fetch_and_and ((atomic), (val));                          \
++    (guint) _g_sync_fetch_and_and ((atomic), (val));                          \
+   }))
+ #define g_atomic_int_or(atomic, val) \
+   (G_GNUC_EXTENSION ({                                                       \
+     G_STATIC_ASSERT (sizeof *(atomic) == sizeof (gint));                     \
+     (void) (0 ? *(atomic) ^ (val) : 1);                                      \
+-    (guint) __sync_fetch_and_or ((atomic), (val));                           \
++    (guint) _g_sync_fetch_and_or ((atomic), (val));                           \
+   }))
+ #define g_atomic_int_xor(atomic, val) \
+   (G_GNUC_EXTENSION ({                                                       \
+     G_STATIC_ASSERT (sizeof *(atomic) == sizeof (gint));                     \
+     (void) (0 ? *(atomic) ^ (val) : 1);                                      \
+-    (guint) __sync_fetch_and_xor ((atomic), (val));                          \
++    (guint) _g_sync_fetch_and_xor ((atomic), (val));                          \
+   }))
+ 
+ #define g_atomic_pointer_compare_and_exchange(atomic, oldval, newval) \
+   (G_GNUC_EXTENSION ({                                                       \
+     G_STATIC_ASSERT (sizeof *(atomic) == sizeof (gpointer));                 \
+     (void) (0 ? (gpointer) *(atomic) : NULL);                                \
+-    (gboolean) __sync_bool_compare_and_swap ((atomic), (oldval), (newval));  \
++    (gboolean) _g_sync_bool_compare_and_swap ((atomic), (oldval), (newval));  \
+   }))
+ #define g_atomic_pointer_add(atomic, val) \
+   (G_GNUC_EXTENSION ({                                                       \
+     G_STATIC_ASSERT (sizeof *(atomic) == sizeof (gpointer));                 \
+     (void) (0 ? (gpointer) *(atomic) : NULL);                                \
+     (void) (0 ? (val) ^ (val) : 1);                                          \
+-    (gssize) __sync_fetch_and_add ((atomic), (val));                         \
++    (gssize) _g_sync_fetch_and_add ((atomic), (val));                         \
+   }))
+ #define g_atomic_pointer_and(atomic, val) \
+   (G_GNUC_EXTENSION ({                                                       \
+     G_STATIC_ASSERT (sizeof *(atomic) == sizeof (gpointer));                 \
+     (void) (0 ? (gpointer) *(atomic) : NULL);                                \
+     (void) (0 ? (val) ^ (val) : 1);                                          \
+-    (gsize) __sync_fetch_and_and ((atomic), (val));                          \
++    (gsize) _g_sync_fetch_and_and ((atomic), (val));                          \
+   }))
+ #define g_atomic_pointer_or(atomic, val) \
+   (G_GNUC_EXTENSION ({                                                       \
+     G_STATIC_ASSERT (sizeof *(atomic) == sizeof (gpointer));                 \
+     (void) (0 ? (gpointer) *(atomic) : NULL);                                \
+     (void) (0 ? (val) ^ (val) : 1);                                          \
+-    (gsize) __sync_fetch_and_or ((atomic), (val));                           \
++    (gsize) _g_sync_fetch_and_or ((atomic), (val));                           \
+   }))
+ #define g_atomic_pointer_xor(atomic, val) \
+   (G_GNUC_EXTENSION ({                                                       \
+     G_STATIC_ASSERT (sizeof *(atomic) == sizeof (gpointer));                 \
+     (void) (0 ? (gpointer) *(atomic) : NULL);                                \
+     (void) (0 ? (val) ^ (val) : 1);                                          \
+-    (gsize) __sync_fetch_and_xor ((atomic), (val));                          \
++    (gsize) _g_sync_fetch_and_xor ((atomic), (val));                          \
+   }))
+ 
+ #else /* defined(G_ATOMIC_LOCK_FREE) && defined(__GCC_HAVE_SYNC_COMPARE_AND_SWAP_4) */

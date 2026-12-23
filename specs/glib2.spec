@@ -22,6 +22,7 @@ BuildRoot:      %{_tmppath}/%{name}-root
 Source0: https://download.gnome.org/sources/glib/2.56/glib-%{version}.tar.xz
 Source1: patches/automake/mintelf-config.sub
 Patch0: patches/glib2/glib2-mint.patch
+Patch1: patches/glib2/glib2-no-cas.patch
 
 
 %rpmint_essential
@@ -46,6 +47,7 @@ Threads work through GNU pth.
 [ "%{buildroot}" == "/" -o "%{buildroot}" == "" ] && exit 1
 %setup -q -n glib-%{version}
 %patch0 -p1
+%patch1 -p1
 
 
 for f in $(find . -name config.sub); do cp %{S:1} $f; done
@@ -153,6 +155,7 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 %changelog
 * Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Smaller programs: unused functions and tables are left out
+- No cas instruction, which a 68060 has only for aligned addresses
 
 * Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - New package, glib 2.56.4: the last version with a configure script
