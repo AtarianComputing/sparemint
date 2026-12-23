@@ -60,9 +60,13 @@ in Finnish time. Details are in the commit messages and in
   collector keeps flags in the lowest two bits of addresses, so they must be
   multiples of 4; a 68k compiler only makes them even. It wrote to the wrong
   place, and MiNT's memory protection noticed.
+- make crashed when sed was to be built on the Atari itself: mintlib's
+  `strndup()` reads on behind the part it is to copy. With make's own version,
+  gzip, sed and make build natively in ARAnyM.
 - `wc` crashed with larger files: its buffer of 256 KB was on a stack of 256 KB.
-  Petr had reported the same for another distribution. The tests had only used
-  small files; the new test for real hardware found it at once.
+  Petr reported it with tests on a Falcon 030 and 060, our first results from
+  real hardware ([issue 1](https://github.com/AtarianComputing/sparemint/issues/1)).
+  Our tests had only used small files.
   `tools/check-stack.py` found nine more programs that could need more stack
   than they have, crond and flac among them.
 - libffi and ldg could not be linked with: their assembler parts still had the

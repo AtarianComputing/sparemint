@@ -9,7 +9,7 @@ Name:           cross-mint-%{pkgname}
 Name:           %{pkgname}
 %endif
 Version:        4.4.1
-Release:        1
+Release:        2
 License:        GPL-2.0-or-later
 Group:          Development/Tools/Building
 
@@ -69,6 +69,7 @@ CONFIGURE_FLAGS="--host=${TARGET} --prefix=%{_rpmint_target_prefix} ${CONFIGURE_
 	--disable-load
 	--disable-nsec-timestamps
 	--config-cache
+	ac_cv_func_strndup=no
 "
 STACKSIZE="-Wl,-stack,160k"
 
@@ -135,6 +136,10 @@ done
 
 
 %changelog
+* Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Fix a crash with large makefiles: use make's own strndup(), because mintlib's
+  reads on behind the end of the text
+
 * Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Update to 4.4.1 (was 4.2.1)
 

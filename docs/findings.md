@@ -364,6 +364,21 @@ also there for the 68000, so a set of programs for the 68000 is possible: about
 - Package names and versions are the same in both sets, so each has its own
   index.
 
+## Building on the Atari itself
+
+23 December 2026, with our gcc 13.5, binutils and make in ARAnyM (256 MB of
+Fast RAM), from the original sources with `./configure && make`:
+
+| Program | configure | make |
+| --- | ---: | ---: |
+| gzip 1.15 | 249 s | 184 s |
+| sed 4.10 | 561 s | 479 s |
+| make 4.4.1 | 108 s | 256 s |
+
+All three work. Before, make crashed with sed's makefile, because of a fault in
+mintlib's `strndup()` ([mint-gaps.md](mint-gaps.md)). Programs that need a patch
+in our packages need it here as well: tree stops at `langinfo.h`.
+
 ## Python
 
 Python 3.11.8 is built from Thorsten's spec, with these changes:
