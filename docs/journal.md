@@ -90,7 +90,7 @@ in Finnish time. Details are in the commit messages and in
   Not the package's fault: our test disk had left out the file's last block,
   a single zero byte, and the kernel's `_mint_bzero()` fails there.
 
-**Smaller programs (in work)**
+**Smaller programs**
 - Two reasons for the size: functions that a program never calls, and libiconv's
   tables for the old Chinese, Japanese and Korean character sets, 850 KB in each
   of 48 programs.
@@ -103,6 +103,17 @@ in Finnish time. Details are in the commit messages and in
   the other 159 character sets.
 - On piku's advice: `test/compare.sh` runs the same commands with the old and
   the new programs and compares what they write.
+- The comparison also found old faults: hexdump printed wrong addresses (fixed
+  the way util-linux did it later), Perl lacked most character sets, and `cp -a`
+  reported an error for every symbolic link.
+- The full build stopped at three packages because of the new option. gnucobol's
+  configure cuts "-g" out of `--gc-sections`, arj looks for a mark in its own
+  program that the linker had removed, and libtheora wanted to build an example
+  that cannot be linked. In SDL_sound, configure switched on FLAC and Vorbis
+  without telling programs that use the library; it stays as it was. All 235
+  packages were then searched for the same mistakes.
+- rpm cut off macros longer than 2 KB. Found while preparing rpmbuild for use on
+  the Atari itself, where sed now builds from its source package.
 
 ## 22 December 2026
 
