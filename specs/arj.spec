@@ -111,6 +111,8 @@ do
 # now for the real one
 #
 	eval CPU_CFLAGS=\${CPU_CFLAGS_$CPU}
+	# postproc looks for a mark in the program that nothing refers to
+	CPU_CFLAGS="${CPU_CFLAGS//-Wl,--gc-sections/}"
 	eval multilibdir=\${CPU_LIBDIR_$CPU}
 
 	cd "$build_dir/gnu"

@@ -60,6 +60,9 @@ for CPU in ${ALL_CPUS}; do
 	eval multilibdir=\${CPU_LIBDIR_$CPU}
 	eval multilibexecdir=\${CPU_LIBEXECDIR_$CPU}
 
+	# tiff2theora, an example that is not installed, would need all libraries
+	# of libtiff, and configure does not see that with --gc-sections
+	ac_cv_lib_tiff_TIFFReadRGBAImage=no \
 	CFLAGS="$CPU_CFLAGS $COMMON_CFLAGS" \
 	CXXFLAGS="$CPU_CFLAGS $COMMON_CFLAGS" \
 	LDFLAGS="$CPU_CFLAGS $COMMON_CFLAGS ${STACKSIZE}" \

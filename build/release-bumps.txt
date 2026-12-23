@@ -41,7 +41,6 @@ ninja              2    Wed Dec 23 2026   Smaller programs: unused functions and
 opkg               3    Wed Dec 23 2026   Smaller programs: unused functions and tables are left out
 ping               2    Wed Dec 23 2026   Smaller programs: unused functions and tables are left out
 povray             3    Wed Dec 23 2026   Smaller programs: unused functions and tables are left out
-SDL_sound          2    Wed Dec 23 2026   Smaller programs: unused functions and tables are left out
 smpeg              2    Wed Dec 23 2026   Smaller programs: unused functions and tables are left out
 traceroute         2    Wed Dec 23 2026   Smaller programs: unused functions and tables are left out
 unzip              1    Wed Dec 23 2026   Smaller programs: unused functions and tables are left out

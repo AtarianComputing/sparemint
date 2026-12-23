@@ -76,7 +76,9 @@ for CPU in ${ALL_CPUS}; do
 	eval multilibdir=\${CPU_LIBDIR_$CPU}
 	eval multilibexecdir=\${CPU_LIBEXECDIR_$CPU}
 
-	CFLAGS="$CPU_CFLAGS $COMMON_CFLAGS" \
+	# configure removes "-g" from CFLAGS, also inside "-Wl,--gc-sections":
+	# the option goes to the linker flags only
+	CFLAGS="${CPU_CFLAGS//-Wl,--gc-sections/} $COMMON_CFLAGS" \
 	LDFLAGS="$CPU_CFLAGS $COMMON_CFLAGS ${STACKSIZE} -s" \
 	"./configure" ${CONFIGURE_FLAGS} \
 	--libdir='${exec_prefix}/lib'
