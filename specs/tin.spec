@@ -72,6 +72,8 @@ do
 	make %{?_smp_mflags}
 	make DESTDIR=%{buildroot}%{_rpmint_sysroot} install
 
+	# these two are in the mutt package
+	rm -f %{buildroot}%{_rpmint_sysroot}%{_rpmint_target_prefix}/share/man/man5/{mbox,mmdf}.5
 
 	# compress manpages
 	%rpmint_gzip_docs
