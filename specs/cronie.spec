@@ -5,7 +5,7 @@
 Summary:        Runs programs at set times
 Name:           %{crossmint}%{pkgname}
 Version:        1.8.0
-Release:        1
+Release:        2
 License:        ISC and BSD-3-Clause and GPL-2.0-or-later
 Group:          System/Daemons
 
@@ -42,6 +42,8 @@ The output of the programs is sent by mail if there is a mail program
 %setup -q -n %{pkgname}-%{version}
 %patch0 -p1
 for f in $(find . -name config.sub); do cp %{S:1} $f; done
+sed -i 's/MAX_ENVSTR	131072/MAX_ENVSTR	16384/' src/macros.h
+grep -q 'MAX_ENVSTR.16384' src/macros.h
 
 %build
 
@@ -168,5 +170,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Buffers for lines in a crontab of 16 KB instead of 128: together they were
+  larger than the stack
+
 * Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - New rpm 4 spec, cronie 1.8.0 (the old SpareMiNT had vixie-cron 3.0.1)

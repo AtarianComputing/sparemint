@@ -39,6 +39,7 @@ border-radius:8px;color:#222;text-decoration:none}}a.set:hover{{background:#eef8
 <h1>{title}</h1>
 '''
 SOURCE = '<a href="https://github.com/AtarianComputing/sparemint">github.com/AtarianComputing/sparemint</a>'
+GUIDE = 'https://github.com/AtarianComputing/sparemint/blob/main/docs/testing.md'
 e = html.escape
 
 
@@ -71,6 +72,10 @@ def main(site, srcurl):
         recs = records(os.path.join(folder, 'SPMINDEX'))
         choice += '<a class="set" href="%s/"><b>%s</b><br>%s Currently %d packages.</a>\n' % (
             name, e(title), e(machines), len(recs))
+        test = 'sparemint2-test-%s.tar.gz' % name
+        test = ('<p><b>Please help testing:</b> <a href="%s">%s</a> tests the programs on your '
+                'computer, without installing anything (<a href="%s">how it works</a>).</p>\n'
+                % (test, test, GUIDE)) if os.path.exists(os.path.join(folder, test)) else ''
         rows = ''.join(
             '<tr><td><a href="%s">%s</a></td><td>%s</td><td>%s</td><td class="n">%d&nbsp;KB</td>'
             '<td><a href="%s">source</a></td><td>%s</td></tr>\n'
@@ -79,20 +84,22 @@ def main(site, srcurl):
                e(p['Summary'])) for p in recs)
         write(os.path.join(folder, 'index.html'),
               HEAD.format(title='SpareMiNT 2 packages: ' + e(name), up='../') + '''<p>%s</p>
-<p><a href="../">Other computers</a> | machine-readable index: <a href="SPMINDEX"><code>SPMINDEX</code></a></p>
+%s<p><a href="../">Other computers</a> | machine-readable index: <a href="SPMINDEX"><code>SPMINDEX</code></a></p>
 <table><tr><th>Package</th><th>Version</th><th>Arch</th><th class="n">Size</th><th>Source</th><th>Summary</th></tr>
 %s</table></body></html>
-''' % (intro, rows))
+''' % (intro, test, rows))
         print('%s/index.html: %d packages' % (folder, len(recs)))
     write(os.path.join(site, 'index.html'), HEAD.format(title='SpareMiNT 2 packages', up='') + '''<p>RPM packages for FreeMiNT. Which processor does your computer have?</p>
 %s<p>Not sure? The 68000 packages run on all of them except ColdFire.</p>
+<p>So far everything has only been tested in emulators.
+<a href="%s">Test it on your Atari</a>: it takes a few minutes and installs nothing.</p>
 <p>Built from %s. Each package links to its source rpm: the original source
 code, all patches and the spec file. The programs are linked with the FreeMiNT C
 library and GCC's libraries, built from the commits in
 <a href="toolchain-sources.txt">toolchain-sources.txt</a>. The packages are not
 signed yet: check downloads against the SHA256 sums in each set's
 <code>SPMINDEX</code>.</p></body></html>
-''' % (choice, SOURCE))
+''' % (choice, GUIDE, SOURCE))
 
 
 if __name__ == '__main__':

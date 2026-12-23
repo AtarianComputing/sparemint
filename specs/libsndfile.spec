@@ -9,7 +9,7 @@ Name:           cross-mint-%{pkgname}
 Name:           %{pkgname}
 %endif
 Version:        1.2.2
-Release:        1
+Release:        2
 License:        LGPL-2.1-or-later
 Group:          Development/Libraries/C and C++
 
@@ -121,6 +121,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Larger stack for sndfile-cmp, which needs more than it had
+
 * Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Update to 1.2.2 (was 1.1.0)
 

@@ -5,7 +5,7 @@
 Summary:        An implementation of the Unicode BiDi algorithm
 Name:           %{crossmint}%{pkgname}
 Version:        1.0.18
-Release:        1
+Release:        2
 License:        LGPL-2.1-only
 Group:          Development/Libraries/C and C++
 
@@ -124,6 +124,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Larger stack for fribidi, which needs more than it had
+
 * Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Update to 1.0.18 (was 1.0.13)
 

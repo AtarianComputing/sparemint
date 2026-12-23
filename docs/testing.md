@@ -1,0 +1,76 @@
+# Testing on real hardware
+
+So far SpareMiNT 2 has only been tested in emulators (ARAnyM and Hatari). A
+real Atari differs in its processor, FPU, memory and speed, so every test on
+one helps. This test takes a few minutes, installs nothing, and needs no
+knowledge of rpm: the programs run from their own folder, and you delete it
+afterwards.
+
+## What you need
+
+- An Atari with FreeMiNT running, and a command line (TosWin2, or a login)
+- An ext2 partition with 90 MB free. The archive contains links and long
+  file names, so a FAT partition won't do
+- 14 MB of memory. Tests that need more are left out
+
+## The test
+
+1. Download the archive for your computer from the
+   [package site](https://atariancomputing.github.io/sparemint/) and copy it to
+   the ext2 partition:
+   - 68020 to 68060 **with an FPU**: `sparemint2-test-68020.tar.gz`
+   - 68000, or **no FPU**: `sparemint2-test-68000.tar.gz`
+2. Go to the folder with the archive and unpack it:
+
+   ```
+   gunzip -c sparemint2-test-68020.tar.gz | tar xf -
+   cd sparemint2-test-68020
+   ```
+
+3. Start the test. If the Atari is connected to the internet, add `net`:
+
+   ```
+   sh run.sh
+   sh run.sh net
+   ```
+
+You see one line per test, with `OK` or `FAILED` and the time it took:
+
+```
+wc, 20 times                       OK      0.160s
+awk and sort                       OK      0.130s
+```
+
+The last lines say how many tests passed and where the report is:
+`result.txt`, in the same folder.
+
+**If the computer stops or a test never ends:** restart it. `result.txt` ends
+with the name of the test that was running. That is just as useful, please send
+it too. If it stopped under "Does every program start?", the name of the
+program is in `work/now`.
+
+## Send the result
+
+Open a report with one of the
+[forms on GitHub](https://github.com/AtarianComputing/sparemint/issues/new/choose),
+"It works on my machine" or "Something doesn't work", and drag `result.txt`
+into it. It contains the FreeMiNT version, the processor, the amount of memory
+and the test results; no names and no addresses.
+
+Please add what the file can't know: the computer, accelerator cards, clock
+speed, and whether anything else was running.
+
+Without a GitHub account you can post the file in the SpareMiNT 2 thread on
+atari-forum.com.
+
+## Afterwards
+
+Delete the folder: `cd ..; rm -r sparemint2-test-68020`. Nothing else was
+changed.
+
+## Installing the packages
+
+Please don't install the packages over an existing EasyMiNT system yet: its
+rpm 3 can't read them, and there is no installer that could bring you back.
+EasyMiNT 2 will do that. If you know rpm and have a spare partition or memory
+card, tell us in an issue what you'd like to try.

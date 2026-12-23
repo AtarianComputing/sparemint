@@ -26,6 +26,8 @@ in Finnish time. Details are in the commit messages and in
   sox and lzip.
 - Python 3.11.8, Midnight Commander 4.8.33 with GLib 2, rcs, byacc, gifsicle and
   ncftp.
+- A test for real hardware ([testing.md](testing.md)): one archive to unpack and
+  one command, nothing to install.
 - Shells timed in Hatari (Eero Tamminen's advice): on a 16 MHz Falcon dash
   starts in 10 ms, our bash as `/bin/sh` in 122 ms (findings.md). The same test
   showed that every program needs an FPU, which the README did not say.
@@ -58,6 +60,11 @@ in Finnish time. Details are in the commit messages and in
   collector keeps flags in the lowest two bits of addresses, so they must be
   multiples of 4; a 68k compiler only makes them even. It wrote to the wrong
   place, and MiNT's memory protection noticed.
+- `wc` crashed with larger files: its buffer of 256 KB was on a stack of 256 KB.
+  Petr had reported the same for another distribution. The tests had only used
+  small files; the new test for real hardware found it at once.
+  `tools/check-stack.py` found nine more programs that could need more stack
+  than they have, crond and flac among them.
 - libffi and ldg could not be linked with: their assembler parts still had the
   underscore of the old compiler before each name. No program in the set used
   them, so nothing had shown it. `tools/check-libs.py` now looks for this in

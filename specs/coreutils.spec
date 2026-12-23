@@ -5,7 +5,7 @@
 Summary:        GNU Core Utilities
 Name:           %{crossmint}%{pkgname}
 Version:        9.7
-Release:        4
+Release:        5
 License:        GPL-3.0-or-later
 Group:          System/Base
 
@@ -93,6 +93,9 @@ provide any useful information beyond what is available by just running
 %patch -P 14 -p1
 %patch -P 15 -p1
 
+# wc has a buffer of this size on the stack
+sed -i 's/IO_BUFSIZE = 256 \* 1024/IO_BUFSIZE = 64 * 1024/' src/ioblksize.h
+grep -q 'IO_BUFSIZE = 64 ' src/ioblksize.h
 # the manual pages are in the archive; building them would run the programs
 cp -a man man-ready
 aclocal -I m4 || exit 1
@@ -252,6 +255,11 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- wc crashed with files larger than 256 KB, or smaller ones: its buffer was as
+  large as its stack. All programs read 64 KB at once now, which also saves
+  memory
+
 * Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - With the manual pages (ls, cp, mv and 100 others)
 

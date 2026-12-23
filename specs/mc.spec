@@ -38,6 +38,9 @@ has an editor of its own, mcedit.
 [ "%{buildroot}" == "/" -o "%{buildroot}" == "" ] && exit 1
 %setup -q -n %{pkgname}-%{version}
 %patch0 -p1
+# "compare directories" has two buffers of this size on the stack
+sed -i 's/IO_BUFSIZE = 256 \* 1024/IO_BUFSIZE = 32 * 1024/' src/filemanager/ioblksize.h
+grep -q 'IO_BUFSIZE = 32 ' src/filemanager/ioblksize.h
 for f in $(find . -name config.sub); do cp %{S:1} $f; done
 
 %build

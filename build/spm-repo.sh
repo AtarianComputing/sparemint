@@ -3,7 +3,8 @@
 #   SITE/index.html                        asks for the CPU (build/site-pages.py)
 #   SITE/68020/                            the packages for the 68020-60 with FPU:
 #      m68020/*.rpm, noarch/*.rpm,
-#      SPMINDEX (tools/rpmtool.py index), index.html
+#      SPMINDEX (tools/rpmtool.py index), index.html,
+#      sparemint2-test-68020.tar.gz (build/test-archive.sh)
 #   SITE/68000/                            the same without FPU (m68k/*.rpm)
 #   SITE/logo.svg                          docs/logo/sparemint2.svg
 #   SITE/toolchain-sources.txt             commits of mintlib, GCC etc.
@@ -45,6 +46,8 @@ python3 "$REPO/tools/rpmtool.py" index "$M"
 cp "$RPMS"/m68k/*.rpm "$O/m68k/"
 for n in filesystem setup ca-certificates bzip2-doc; do cp "$M/noarch/$n"-[0-9]*.rpm "$O/noarch/"; done
 python3 "$REPO/tools/rpmtool.py" index "$O"
+# the archives for tests on real hardware (docs/testing.md)
+for s in "$M" "$O"; do bash "$REPO/build/test-archive.sh" "$s"; done
 # the source rpm of every package: a missing one stops the build
 sed -n 's/^Source: //p' "$M/SPMINDEX" "$O/SPMINDEX" | sort -u | while read -r s; do
 	[ -f "$SRC/$s" ] && continue

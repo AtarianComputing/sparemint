@@ -5,7 +5,7 @@
 Summary:        Free Lossless Audio Codec
 Name:           %{crossmint}%{pkgname}
 Version:        1.5.0
-Release:        1
+Release:        2
 License:        BSD-3-Clause and GPL-2.0-or-later and GFDL-1.2
 Group:          Productivity/Multimedia/Sound/Utilities
 
@@ -145,6 +145,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Larger stack for flac, which needs more than it had
+
 * Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Update to 1.5.0 (was 1.3.2)
 

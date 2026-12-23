@@ -200,6 +200,7 @@ sqlite3 t.db "create table t(a integer primary key, b text); insert into t(b) va
 [ "$(sqlite3 t.db "pragma integrity_check; select b from t where a=2; select x from f where f match 'atari';" | tr '\n' ' ')" = "ok two hello atari " ] && echo "sqlite OK"
 cd /root/rpms; rm -rf /tmp/ar
 echo "== sh, df, find, pkg-config"
+[ "$(seq 1 200000 | wc)" = " 200000  200000 1288895" ] && seq 1 200000 > /tmp/wc1 && [ "$(wc -l < /tmp/wc1)" = 200000 ] && echo "wc with large files OK"; rm -f /tmp/wc1
 sh -c 'if (exit 5); then :; fi; (true && echo "sh status OK") || echo "sh status WRONG"'
 df / > /tmp/df1 && df > /tmp/df2 && grep -q '/d$' /tmp/df2 && df /dev /tmp > /dev/null && echo "df OK"
 [ "$(find /dev -maxdepth 1 -name null)" = /dev/null ] && [ "$(find /kern -maxdepth 1 -name version)" = /kern/version ] && echo "find in /dev and /kern OK"
