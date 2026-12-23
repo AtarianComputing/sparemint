@@ -17,7 +17,8 @@ in Finnish time. Details are in the commit messages and in
   Until now sshd, su and useradd complained about a missing `/pipe/log` each
   time, because there was no log daemon.
 - Also screen, Universal Ctags, indent, gnupg 1.4, figlet, lrzsz (zmodem), zsh,
-  joe, hexedit, diffstat, gperf and dos2unix.
+  joe, hexedit, diffstat, gperf, dos2unix, mutt and libtool. autoconf, automake
+  and libtool build a small library on the Atari (in ARAnyM).
 - With screen the test script can type into full-screen programs. joe, hexedit,
   nano and vim are now tested by editing a file with them.
 - `locate` has a daily job that fits MiNT's folders.

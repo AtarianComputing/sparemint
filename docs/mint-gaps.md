@@ -27,6 +27,7 @@ paging, and most programs work without it.
 | `access(file, X_OK)` says yes to root for every file | `[ -x FILE ]` is always true; `chmod -x` on a script in `/etc/rc.d` had no effect | Toolchain: `patches/mintlib/0006` | not reported yet |
 | `getaddrinfo()` refuses `AI_IDN`, which `netdb.h` defines | telnet: "Invalid value for ai_flags" | inetutils: flag not used (`patches/inetutils`) | not reported yet |
 | `read()` from the master side of a pseudo terminal can fail with `EIO`: mintlib takes the terminal for the program's own and sees another process group in the foreground | screen closed the window as soon as a program in it changed the terminal mode | screen: `Fread()` instead (`patches/screen`) | not reported yet |
+| `MB_LEN_MAX` in `limits.h` is 1, but `wcrtomb()` writes up to 4 bytes (UTF-8) | A program that makes room for `MB_LEN_MAX` bytes writes past the end; mutt showed bold text as garbage | mutt: 6 instead (`patches/mutt`). To do: in the toolchain | not reported yet |
 | `setsid()` fails when `/dev/tty` can't be opened | sshd logs "setsid: Bad file descriptor" | None needed, logins work | not reported yet |
 
 ## Missing functions
@@ -40,6 +41,7 @@ paging, and most programs work without it.
 | `_SC_NPROCESSORS_CONF`, `_SC_NPROCESSORS_ONLN` | libgcrypt: `--disable-jent-support` | freemint/mintlib#99, closed: the answer would always be 1 |
 | `langinfo.h`, `__progname` | psmisc: pstree assumes ASCII and takes its name from `argv[0]` (`patches/psmisc`). tree, dosfstools, gawk: assume ASCII | |
 | `posix_fadvise()`, `getservbyport_r()` are declared, but missing | rhash: call left out. c-ares: told so | |
+| `fgetwc()`, `ungetwc()`, `fputwc()`... (wide characters to and from files) | util-linux: built without them. mutt: own versions (`patches/mutt`) | |
 | `utimensat()`, `fstatfs()`, `blksize_t` | flac: `utime()` instead. gdbm: `long` | |
 | `/etc/mtab` | coreutils and findutils make the list of drives themselves, from Thorsten Otto's code | `df` crashed until coreutils 9.7-3, because a part of that list was empty |
 | `open()` on `/kern` and `/pipe` (`EACCES`; `opendir()` works) | findutils, coreutils: see `/dev` above | |

@@ -1,0 +1,38 @@
+--- a/handler.c
++++ b/handler.c
+@@ -38,6 +38,21 @@
+ #include "rfc3676.h"
+ #include "pager.h"
+ 
++#ifdef __MINT__
++/* mintlib does not read wide characters from files. Good enough here: the
++ * commands of text/enriched are plain ASCII, and every byte of the text is
++ * passed on as one character. */
++static wint_t mint_fgetwc (FILE *f)
++{
++  int c = fgetc (f);
++  return c == EOF ? WEOF : (wint_t) c;
++}
++#undef fgetwc
++#undef ungetwc
++#define fgetwc(f) mint_fgetwc (f)
++#define ungetwc(c, f) ((c) == WEOF ? WEOF : (wint_t) ungetc ((int) (c), f))
++#endif
++
+ #define BUFI_SIZE 1000
+ #define BUFO_SIZE 2000
+ 
+--- a/mutt.h
++++ b/mutt.h
+@@ -30,6 +30,11 @@
+ #include <sys/stat.h>
+ #include <time.h>
+ #include <limits.h>
++#ifdef __MINT__
++/* mintlib says 1, but its wcrtomb() writes up to 4 bytes */
++#undef MB_LEN_MAX
++#define MB_LEN_MAX 6
++#endif
+ #include <stdarg.h>
+ #include <signal.h>
+ /* On OS X 10.5.x, wide char functions are inlined by default breaking

@@ -7,9 +7,12 @@ bash | which version to ship is a question for the community
 ca-certificates -
 chkconfig -
 coreutils | 9.7 has SUSE's large i18n patch, which does not fit newer versions
+ctags universal-ctags
+dialog | a snapshot with a date
 e2fsprogs | FreeMiNT's own branch (1.47.4)
 elfutils | needs new patches for building without threads and shared libraries
 fdlibm -
+figlet -
 filesystem -
 freetype | the old FreeType 1, for programs that need it; see freetype2
 freetype2 freetype
@@ -18,6 +21,7 @@ gettext | works; the library is part of almost every program
 giflib | 6.x changes the interface; 5.2 is the last with the old one
 git | 3.x needs Rust
 glib | the old 1.2, for programs that need it
+gnupg | 1.4 is one program; 2.x needs an agent and more libraries
 groff | works; 14 patches to look at
 ImageMagick | 5.x and 7.x differ too much for a simple update
 info texinfo
@@ -28,6 +32,7 @@ libiconv | works; Thorsten Otto's extra names for encodings have to be redone
 libuv | 475 changed lines for MiNT have to be redone
 libwmf -
 libxmp | has a sample format of its own for the Atari (XMP_FORMAT_BYTESWAP)
+lrzsz | 0.12.21 is the last snapshot
 lua53 lua | 5.3 is wanted by name
 mingetty -
 mintlib -
@@ -41,4 +46,6 @@ setup -
 slang | version 1 for old programs; 2.x is another library
 smpeg -
 sqlite3 sqlite
+sysklogd | 1.5.1 has the old, simple structure that the MiNT part needs; 2.x is another program
+vim | has a new version almost every day
 windom -

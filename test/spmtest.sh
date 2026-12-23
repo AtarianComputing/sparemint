@@ -337,6 +337,16 @@ printf 'ABC' > h.bin; screen -d -m -S ed hexedit h.bin; sleep 4; key 58; key $'\
 printf 'hello\n' > n.txt; screen -d -m -S ed nano n.txt; sleep 4; key 'Falcon '; key $'\017'; key $'\r'; key $'\030'; sleep 2; grep -q '^Falcon hello$' n.txt && echo "nano typing OK"
 printf 'hello\n' > v.txt; screen -d -m -S ed vim v.txt; sleep 8; key 'iMiNT '; key $'\033'; key ':wq'; key $'\r'; sleep 2; grep -q '^MiNT hello$' v.txt && echo "vim typing OK"
 screen -ls | grep -q "No Sockets" && echo "screen ends with its program OK"
+echo "== mutt, libtool"
+rm -rf /tmp/e4; mkdir -p /tmp/e4; cd /tmp/e4
+printf 'From joe Wed Dec 23 01:02:03 2026\nFrom: joe@example.org\nTo: root@example.org\nSubject: first\nDate: Wed, 23 Dec 2026 01:02:03 +0200\n\nHello from joe\n\nFrom ann Wed Dec 23 02:02:03 2026\nFrom: ann@example.org\nTo: root@example.org\nSubject: second\nContent-Type: text/enriched\nDate: Wed, 23 Dec 2026 02:02:03 +0200\n\n<bold>Hello</bold> from ann\n\n' > box
+echo 'set print_command="cat >> /tmp/e4/printed" print=yes wait_key=no print_decode=yes folder=/tmp/e4' > rc; echo 'push "<last-entry><display-message><print-message><exit><exit>"' >> rc
+screen -d -m -S ed mutt -F rc -R -f box; sleep 12
+tr -d '\b' < printed | grep -q 'ello.* from ann' && echo "mutt OK"
+mkdir lt; cd lt; printf 'AC_INIT([t],[1])\nAC_CONFIG_AUX_DIR([.])\nAC_CONFIG_MACRO_DIRS([m4])\nAM_INIT_AUTOMAKE([foreign])\nAC_PROG_CC\nAM_PROG_AR\nLT_INIT\nAC_CONFIG_FILES([Makefile])\nAC_OUTPUT\n' > configure.ac
+printf 'ACLOCAL_AMFLAGS = -I m4\nlib_LTLIBRARIES = libt.la\nlibt_la_SOURCES = l.c\nbin_PROGRAMS = p\np_SOURCES = p.c\np_LDADD = libt.la\n' > Makefile.am; mkdir m4
+echo 'int seven(void){return 7;}' > l.c; echo 'int seven(void); int main(void){return seven();}' > p.c
+autoreconf -fi > log 2>&1 && ./configure >> log 2>&1 && make >> log 2>&1; ./p; [ $? = 7 ] && echo "autoconf, automake and libtool OK"; cd ..
 cd /root/rpms; rm -rf /tmp/to
 echo "== timezone"
 [ "$(TZ=Europe/Helsinki date -d @1782993600 '+%H:%M %Z')" = "15:00 EEST" ] && echo "timezone summer OK"
