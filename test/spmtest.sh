@@ -252,7 +252,9 @@ sleep 30 & P=$!
 [ "$(ps -o comm= -p $P)" = sleep ] && ps -ef | grep -q '[s]leep 30' && echo "ps OK"
 [ "$(pgrep -x sleep)" = $P ] && pkill -x sleep && ! wait $P 2>/dev/null && echo "pgrep and pkill OK"
 [ $(free -k | awk '/^Mem/ {print $2}') = $(awk '/^MemTotal/ {print $2}' /kern/meminfo) ] && echo "free OK"
-( while :; do :; done ) & P=$!
+# it reads a file, because a program that only computes can freeze the whole
+# machine (docs/mint-gaps.md)
+bash -c 'while :; do read x < /etc/profile; done' & P=$!
 top -b -n 2 -d 3 -p $P | grep . | tail -1 | awk '{exit !($9 > 60)}' && echo "top OK"
 kill $P; wait $P 2>/dev/null
 timeout 5 watch -g -n 1 date < /dev/console > /dev/null 2>&1 && echo "watch OK"
