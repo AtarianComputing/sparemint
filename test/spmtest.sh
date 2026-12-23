@@ -419,6 +419,26 @@ printf 'P3\n2 2\n255\n255 0 0 0 255 0\n0 0 255 9 9 9\n' > a.ppm
 PATH=$PATH:/usr/X11R6/bin; convert a.ppm a.gif && convert a.ppm -rotate 90 b.gif && gifsicle -d 5 -l a.gif b.gif -o c.gif && gifsicle -I c.gif | grep -q "2 images" && echo "gifsicle OK"
 printf '%%token N\n%%%%\ns: N ;\n%%%%\n' > g.y && byacc -d g.y && grep -q yyparse y.tab.c && echo "byacc OK"
 cd /; rm -rf /tmp/rc
+echo "== cvs, tin, mtools, ncdu, links, antiword, ghostscript"
+rm -rf /tmp/e9; mkdir -p /tmp/e9/src; cd /tmp/e9; export CVSROOT=/tmp/e9/repo TERM=vt100
+cvs init && (cd src; echo one > f; cvs -Q import -m first proj v r) && cvs -Q checkout proj && (cd proj; echo two >> f; cvs -Q commit -m second f) && [ "$(cvs -Q log proj/f 2>/dev/null | grep -c '^revision')" -ge 2 ] && cvs -Q update -p -r1.1 proj/f | grep -qx one && echo "cvs OK"; unset CVSROOT
+mformat -C -i d.img -f 720 :: && printf 'hello\n' > t.txt && mcopy -i d.img t.txt ::T.TXT && mdir -i d.img :: | grep -q 'T *TXT' && mcopy -n -i d.img ::T.TXT u.txt && cmp t.txt u.txt && echo "mtools OK"
+ncdu -0 -o n.json /tmp/e9/src && grep -q '"name":"f"' n.json && echo "ncdu OK"
+printf '<html><head><title>T</title></head><body><h1>Atari</h1><table><tr><td>one<td>two</table></body></html>' > p.html; links -dump p.html | grep -q 'one *two' && echo "links OK"
+cat > s.py <<'X'
+import socket, ssl
+s = socket.socket(); s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1); s.bind(("127.0.0.1", 8443)); s.listen(5)
+c = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER); c.load_cert_chain("c.pem", "k.pem"); b = open("p.html", "rb").read()
+a = c.wrap_socket(s.accept()[0], server_side=True); a.recv(4000)
+a.sendall(b"HTTP/1.1 200 OK\r\nContent-Type: text/html\r\nContent-Length: %d\r\nConnection: close\r\n\r\n" % len(b) + b); a.close()
+X
+openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -keyout k.pem -out c.pem -days 30 -subj /CN=localhost 2>/dev/null
+timeout 90 python3 s.py > /dev/null 2>&1 & sleep 10; timeout 60 links -ssl.certificates 0 -dump https://127.0.0.1:8443/p.html | grep -q Atari && echo "links https OK"; wait
+tin -h 2>&1 | grep -q "A Usenet reader" && echo "tin starts OK"; antiword 2>&1 | grep -q 'Version' && echo "antiword starts OK"
+printf '%%!PS\n/Helvetica findfont 40 scalefont setfont 20 100 moveto (Atari) show showpage\n' > a.ps
+gs -q -dBATCH -dNOPAUSE -sDEVICE=pbmraw -r72 -sOutputFile=a.pbm a.ps && [ "$(head -c 2 a.pbm)" = P4 ] && [ "$(tail -c +12 a.pbm | tr -d '\0' | wc -c)" -gt 100 ] && echo "ghostscript OK"
+gs -q -dBATCH -dNOPAUSE -sDEVICE=pdfwrite -sOutputFile=a.pdf a.ps && gs -q -dBATCH -dNOPAUSE -sDEVICE=txtwrite -sOutputFile=- a.pdf | grep -q Atari && echo "ghostscript PDF OK"
+cd /; rm -rf /tmp/e9
 echo "== timezone"
 [ "$(TZ=Europe/Helsinki date -d @1782993600 '+%H:%M %Z')" = "15:00 EEST" ] && echo "timezone summer OK"
 [ "$(TZ=Europe/Helsinki date -d @1766491200 '+%H:%M %Z')" = "14:00 EET" ] && echo "timezone winter OK"

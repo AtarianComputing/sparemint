@@ -26,6 +26,7 @@ in Finnish time. Details are in the commit messages and in
   sox and lzip.
 - Python 3.11.8, Midnight Commander 4.8.33 with GLib 2, rcs, byacc, gifsicle and
   ncftp.
+- Ghostscript 10.04, links, cvs, tin, mtools, ncdu and antiword.
 - A test for real hardware ([testing.md](testing.md)): one archive to unpack and
   one command, nothing to install.
 - Shells timed in Hatari (Eero Tamminen's advice): on a 16 MHz Falcon dash
