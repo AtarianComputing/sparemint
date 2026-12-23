@@ -22,7 +22,12 @@ if [ "${1:-}" = "--run" ]; then
 	WAIT=${2:-120}
 	pgrep -x Xvfb >/dev/null || { Xvfb :99 -screen 0 1024x768x24 >/dev/null 2>&1 & sleep 2; }
 	export DISPLAY=:99 SDL_AUDIODRIVER=dummy
-	pkill -f aranym-mmu || true
+	# a program name of its own, and only its own process is ended: another
+	# ARAnyM may be running on this computer
+	E=$A/aranym-spm
+	cmp -s "$WORK/aranym-bin/bin/aranym-mmu" "$E" || cp "$WORK/aranym-bin/bin/aranym-mmu" "$E"
+	[ -f "$A/aranym.pid" ] && [ "$(cat /proc/"$(cat "$A/aranym.pid")"/comm 2>/dev/null)" = aranym-spm ] &&
+		kill "$(cat "$A/aranym.pid")" && sleep 1
 	rm -f "$A/drive_c/spmtest.log" "$A/drive_c/spmtest.done"
 	# SPM_INIT=1: boot through /sbin/init (mintos) instead of running the
 	# install test; /etc/rc.local then runs H:\inittest.sh
@@ -30,12 +35,17 @@ if [ "${1:-}" = "--run" ]; then
 	# (TOS rewrites a boot sector field mtools checks)
 	MTOOLS_SKIP_CHECK=1 mcopy -o -i "$A/boot.img" "$cnf" ::/mint/1-19-cur/mint.cnf
 	cp "$REPO/test/inittest.sh" "$A/drive_c/inittest.sh"
-	cd "$A" && (timeout $((WAIT + 10)) "$WORK/aranym-bin/bin/aranym-mmu" -c config >"$A/aranym.log" 2>&1 &)
-	for _ in $(seq "$WAIT"); do [ -f "$A/drive_c/spmtest.done" ] && break; sleep 1; done
+	cd "$A" && { "$E" -c config >"$A/aranym.log" 2>&1 & echo $! > "$A/aranym.pid"; }
+	for _ in $(seq "$WAIT"); do
+		[ -f "$A/drive_c/spmtest.done" ] && break
+		kill -0 "$(cat "$A/aranym.pid")" 2>/dev/null || { echo "ARAnyM ended early"; break; }
+		sleep 1
+	done
 	sleep 2
 	import -display :99 -window root /tmp/spmraw.png 2>/dev/null &&
 		convert /tmp/spmraw.png -crop 640x480+192+144 +repage "$A/shot.png" || true
-	pkill -f aranym-mmu || true
+	kill "$(cat "$A/aranym.pid")" 2>/dev/null || true
+	rm -f "$A/aranym.pid"
 	cat "$A/drive_c/spmtest.log" 2>/dev/null || echo "(no log)"
 	exit 0
 fi
