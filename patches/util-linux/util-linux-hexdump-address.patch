@@ -1,0 +1,22 @@
+hexdump: the formats for addresses are for 64 bits (%llx), but off_t has 32
+
+--- a/text-utils/hexdump-display.c	2026-08-04 13:59:56.579226176 +0300
++++ b/text-utils/hexdump-display.c	2026-12-23 18:06:49.312064288 +0200
+@@ -277,7 +277,7 @@
+ 
+ 	switch(pr->flags) {
+ 	case F_ADDRESS:
+-		printf(pr->fmt, address);
++		printf(pr->fmt, (long long) address);
+ 		break;
+ 	case F_BPAD:
+ 		printf(pr->fmt, "");
+@@ -484,7 +484,7 @@
+ 
+ 			switch(pr->flags) {
+ 			case F_ADDRESS:
+-				printf(pr->fmt, eaddress);
++				printf(pr->fmt, (long long) eaddress);
+ 				break;
+ 			case F_TEXT:
+ 				printf("%s", pr->fmt);

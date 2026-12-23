@@ -19,6 +19,7 @@ BuildRoot:      %{_tmppath}/%{name}-root
 Source0: https://www.kernel.org/pub/linux/utils/util-linux/v2.42/util-linux-%{version}.tar.xz
 Source1: patches/automake/mintelf-config.sub
 Patch0: patches/util-linux/util-linux-mint.patch
+Patch1: patches/util-linux/util-linux-hexdump-address.patch
 
 %rpmint_essential
 BuildRequires:  make
@@ -39,6 +40,7 @@ The rest of util-linux needs a Linux kernel, or is in another package
 [ "%{buildroot}" == "/" -o "%{buildroot}" == "" ] && exit 1
 %setup -q -n %{pkgname}-%{version}
 %patch0 -p1
+%patch1 -p1
 for f in $(find . -name config.sub); do cp %{S:1} $f; done
 
 %build
@@ -133,6 +135,7 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 %changelog
 * Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Smaller programs: unused functions and tables are left out
+- hexdump: correct addresses
 
 * Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - New package, util-linux 2.42.4
