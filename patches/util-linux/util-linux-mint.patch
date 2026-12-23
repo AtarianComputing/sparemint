@@ -1,0 +1,96 @@
+--- /dev/null
++++ b/include/mint.h
+@@ -0,0 +1,43 @@
++/* What util-linux expects and mintlib does not have. Included first by every
++ * file (see the spec). */
++#ifndef UL_MINT_H
++#define UL_MINT_H
++#include <unistd.h>
++#include <fcntl.h>
++#include <termios.h>
++#include <limits.h>
++#ifndef _SC_HOST_NAME_MAX
++#define _SC_HOST_NAME_MAX (-1)	/* sysconf() fails: the default is used */
++#endif
++#ifndef IMAXBEL
++#define IMAXBEL 0
++#endif
++#ifndef OCRNL
++#define OCRNL 0
++#endif
++#ifndef ONOCR
++#define ONOCR 0
++#endif
++#ifndef ONLRET
++#define ONLRET 0
++#endif
++#ifndef ECHOKE
++#define ECHOKE 0
++#endif
++#ifndef ECHOPRT
++#define ECHOPRT 0
++#endif
++/* characters that MiNT's terminals don't have: an entry that nothing uses */
++#ifndef VDISCARD
++#define VDISCARD VFLUSHO
++#endif
++#ifndef VEOL2
++#define VEOL2 (NCCS - 1)
++#endif
++#ifndef O_CLOEXEC
++#define O_CLOEXEC 0
++#endif
++#ifndef AT_FDCWD
++#define AT_FDCWD (-100)
++#endif
++#endif
+--- a/misc-utils/logger.c
++++ b/misc-utils/logger.c
+@@ -251,10 +251,17 @@
+ 	return ((level & LOG_PRIMASK) | (facility & LOG_FACMASK));
+ }
+ 
++static int log_pipe;	/* MiNT: syslogd reads a pipe, not a socket */
++
+ static int unix_socket(struct logger_ctl *ctl, const char *path, int *socket_type)
+ {
+ 	int fd = -1, i, type = -1;
+ 	static struct sockaddr_un s_addr;	/* AF_UNIX address of local logger */
++	struct stat st_pipe;
++
++	log_pipe = stat(path, &st_pipe) == 0 && S_ISFIFO(st_pipe.st_mode);
++	if (log_pipe && (fd = open(path, O_WRONLY)) >= 0)
++		return fd;
+ 
+ 	if (strlen(path) >= sizeof(s_addr.sun_path))
+ 		errx(EXIT_FAILURE, _("openlog %s: pathname too long"), path);
+@@ -478,7 +485,17 @@
+ 	/* 3) message */
+ 	iovec_add_string(iov, iovlen, msg, 0);
+ 
+-	if (!ctl->noact && is_connected(ctl)) {
++	if (!ctl->noact && is_connected(ctl) && log_pipe) {
++		char *line;
++		size_t len = xasprintf(&line, "%s%s\n", ctl->hdr, msg);
++
++		if (write(ctl->fd, line, len) < 0) {
++			logger_reopen(ctl);
++			if (write(ctl->fd, line, len) < 0)
++				warn(_("send message failed"));
++		}
++		free(line);
++	} else if (!ctl->noact && is_connected(ctl)) {
+ 		struct msghdr message = { 0 };
+ #ifdef SCM_CREDENTIALS
+ 		struct cmsghdr *cmhp;
+--- a/include/pathnames.h
++++ b/include/pathnames.h
+@@ -223,7 +223,7 @@
+ 
+ 
+ /* logger paths */
+-#define _PATH_DEVLOG		"/dev/log"
++#define _PATH_DEVLOG		"/pipe/log"
+ 
+ /* ctrlaltdel paths */
+ #define _PATH_PROC_CTRL_ALT_DEL	"/proc/sys/kernel/ctrl-alt-del"

@@ -5,7 +5,7 @@
 Summary:        The GNU versions of find utilities (find and xargs)
 Name:           %{crossmint}%{pkgname}
 Version:        4.11.0
-Release:        1
+Release:        2
 License:        GPL-3.0-or-later
 Group:          Productivity/File utilities
 
@@ -137,7 +137,7 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 %endif
 
 mkdir -p %{buildroot}%{_isysroot}/etc/cron.daily
-install -m 644 %{S:2} %{buildroot}%{_isysroot}/etc/cron.daily/updatedb.cron
+install -m 755 %{S:2} %{buildroot}%{_isysroot}/etc/cron.daily/updatedb.cron
 
 %clean
 [ "%{buildroot}" != "/" ] && rm -rf %{buildroot}
@@ -147,7 +147,7 @@ install -m 644 %{S:2} %{buildroot}%{_isysroot}/etc/cron.daily/updatedb.cron
 %defattr(-,root,root)
 %license COPYING
 %doc AUTHORS NEWS README TODO THANKS ChangeLog
-%config %{_isysroot}/etc/cron.daily/updatedb.cron
+%config(noreplace) %{_isysroot}/etc/cron.daily/updatedb.cron
 %{_isysroot}%{_rpmint_target_prefix}/bin/*
 %{_isysroot}%{_rpmint_target_prefix}/libexec/find
 %{_isysroot}%{_rpmint_target_prefix}/share/man/*/*
@@ -161,6 +161,9 @@ install -m 644 %{S:2} %{buildroot}%{_isysroot}/etc/cron.daily/updatedb.cron
 %rpmint_uninstall_info find
 
 %changelog
+* Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- The daily list of files for locate: executable, for MiNT's folders
+
 * Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Update to 4.11.0 (was 4.7.0)
 

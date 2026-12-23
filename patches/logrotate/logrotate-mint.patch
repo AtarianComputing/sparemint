@@ -1,0 +1,61 @@
+--- a/config.c
++++ b/config.c
+@@ -17,7 +17,32 @@
+ #include <wchar.h>
+ #include <wctype.h>
+ #include <fnmatch.h>
++#ifdef __MINT__
++/* no mmap(): read the file */
++#include <stdlib.h>
++#include <unistd.h>
++#define PROT_READ 0
++#define MAP_PRIVATE 0
++#define MAP_FAILED NULL
++static void *read_whole(int fd, size_t length)
++{
++    char *b = malloc(length);
++    size_t n = 0;
++    ssize_t r;
++    while (b && n < length && (r = read(fd, b + n, length - n)) > 0)
++        n += (size_t)r;
++    if (b && n < length) {
++        free(b);
++        b = NULL;
++    }
++    return b;
++}
++#define mmap(addr, length, prot, flags, fd, offset) read_whole(fd, length)
++#define munmap(addr, length) free(addr)
++#undef HAVE_MADVISE
++#else
+ #include <sys/mman.h>
++#endif
+ #include <libgen.h>
+ 
+ #if !defined(PATH_MAX) && defined(__FreeBSD__)
+--- a/logrotate.c
++++ b/logrotate.c
+@@ -3072,6 +3072,23 @@
+     return 0;
+ }
+ 
++#ifndef O_CLOEXEC
++#define O_CLOEXEC 0
++#endif
++
++#ifdef __MINT__
++/* popt translates its help texts; without this the program would contain
++ * libintl and all of libiconv (1.1 MB) */
++char *libintl_dgettext(const char *domain, const char *msg);
++char *libintl_bindtextdomain(const char *domain, const char *dir);
++char *libintl_bind_textdomain_codeset(const char *domain, const char *codeset);
++char *libintl_textdomain(const char *domain);
++char *libintl_dgettext(const char *domain, const char *msg) { (void)domain; return (char *)msg; }
++char *libintl_bindtextdomain(const char *domain, const char *dir) { (void)domain; return (char *)dir; }
++char *libintl_bind_textdomain_codeset(const char *domain, const char *codeset) { (void)domain; return (char *)codeset; }
++char *libintl_textdomain(const char *domain) { return (char *)domain; }
++#endif
++
+ static int lockState(const char *stateFilename, int skip_state_lock, int wait_for_state_lock)
+ {
+     int lockFd;

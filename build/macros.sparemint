@@ -40,6 +40,8 @@ Vendor:         SpareMiNT \
 # needs more it overwrites other memory (pkg-config crashed that way). The
 # linker's default is 64 KB; programs written for Linux expect megabytes. Those
 # with the default get 256 KB, like most that set it with -Wl,-stack.
+# And stop if a program was built with the PC's compiler (ed's configure ignores
+# --host).
 %__arch_install_post \
 find "%{buildroot}" -type f -size +1k -perm /111 | while read -r f; do \
 	[ "$(head -c 2 "$f" | od -An -tx1 | tr -d ' ')" = 601a ] || continue \
@@ -48,6 +50,10 @@ find "%{buildroot}" -type f -size +1k -perm /111 | while read -r f; do \
 		%{_rpmint_target}-stack -S 256k "$f" || exit 1; chmod "$mode" "$f" \
 		echo "stack 256 KB: ${f##*/}";; \
 	esac \
+done; \
+find "%{buildroot}" -type f -size +0 -perm /111 | while read -r f; do \
+	[ "$(head -c 6 "$f" | od -An -tx1 | tr -d ' ')" != 7f454c460201 ] || \
+		{ echo "program for the PC, not the Atari: $f"; exit 1; } \
 done \
 %nil
 

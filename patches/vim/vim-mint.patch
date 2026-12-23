@@ -1,0 +1,16 @@
+--- a/src/vim9cmds.c
++++ b/src/vim9cmds.c
+@@ -386,7 +386,12 @@
+ 	isn_T	    *isn;
+ 
+ 	isn = ((isn_T *)instr->ga_data) + cur->el_end_label;
+-	isn->isn_arg.jump.jump_where = jump_where;
++	// ISN_WHILE has another structure; where int is aligned to 2 bytes
++	// (m68k), the member is not at the same place
++	if (isn->isn_type == ISN_WHILE)
++	    isn->isn_arg.whileloop.while_end = jump_where;
++	else
++	    isn->isn_arg.jump.jump_where = jump_where;
+ 	*el = cur->el_next;
+ 	vim_free(cur);
+     }

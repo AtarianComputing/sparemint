@@ -32,6 +32,7 @@ libaacplus fdk-aac x264 libaom pth openh264
 autoconf automake chkconfig p7zip zoo arc dhcp gdbm libassuan libksba mksh
 nano rsync e2fsprogs sudo psmisc procps-ng git perl
 minicom arj timezone
+which time bc ed units util-linux dialog vim inetutils lynx sysklogd cronie logrotate
 mintbin mintlib binutils gcc"
 # --list: print the build order (for tools/check-order.py)
 [ "${1:-}" = --list ] && { echo $BASE $NET $BOOT $EXTRA; exit 0; }

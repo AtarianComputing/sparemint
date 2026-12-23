@@ -5,6 +5,36 @@ decided, and where the project stood in the evening. Newest day first, times
 in Finnish time. Details are in the commit messages and in
 [findings.md](findings.md); what MiNT lacks is in [mint-gaps.md](mint-gaps.md).
 
+## 23 December 2026
+
+**Done**
+- Everyday commands that SpareMiNT 2 lacked: which, time, bc and dc, ed, units,
+  dialog, lynx, vim (and vim-minimal, a small `vi`), the useful small programs
+  of util-linux (cal, column, getopt, hexdump, logger, whereis...), and telnet,
+  tftp, whois and hostname from inetutils. `more` is less under another name.
+- Services: sysklogd (`syslogd`), cronie (`crond`), logrotate, and in
+  inetutils-servers inetd with an ftp and a tftp server, switched off at first.
+  Until now sshd, su and useradd complained about a missing `/pipe/log` each
+  time, because there was no log daemon.
+- `locate` has a daily job that fits MiNT's folders.
+- `ping` works for ordinary users too. The test machine had unpacked its files
+  as user 1000, so that its "setuid root" programs were nothing of the kind.
+- The build stops if a package contains a program for the PC. ed did: its
+  configure script ignores `--host`.
+
+**Broke, and why**
+- The clean build found four packages that only built here: lame 4.1 came
+  before mpg123, which it needs; ping's file was read-only when its stack was to
+  be set; mksh's server was down; procps used a constant that only our older
+  toolchain had.
+- vim stopped for ever at `:syntax on`: a compiled `while` loop started again
+  from the beginning. vim fills in the end of the loop through the wrong
+  structure, which only works where structures are padded to 4 bytes.
+- Programs started by cron wrote DOS line endings, because cron gives them a
+  fresh environment without `UNIXMODE`.
+- For root, `[ -x FILE ]` was true for every file, so `chmod -x` did not switch
+  off a service. A fault in mintlib's `access()`, fixed in our toolchain.
+
 ## 22 December 2026
 
 **Done**

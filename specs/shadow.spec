@@ -70,6 +70,9 @@ done
 %install
 [ "%{buildroot}" != "/" ] && rm -rf %{buildroot}
 make install DESTDIR=%{buildroot} LIBCRYPT=
+# useradd makes a group for each user; the "GROUP=1000" here doesn't exist and
+# gave a warning every time. No mail system, so no mailbox either.
+sed -i -e '/^GROUP=/d' -e 's/^CREATE_MAIL_SPOOL=.*/CREATE_MAIL_SPOOL=no/' %{buildroot}/etc/default/useradd
 # groups comes with coreutils
 rm -f %{buildroot}/bin/groups %{buildroot}%{_rpmint_target_prefix}/share/man/man1/groups.1
 rm -rf %{buildroot}%{_rpmint_target_prefix}/share/man/man3
@@ -106,6 +109,7 @@ gzip -9nf %{buildroot}%{_rpmint_target_prefix}/share/man/man*/*
 %changelog
 * Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Larger stack for the programs (256 KB)
+- useradd without warnings about a missing group and mailbox
 
 * Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - userdel removes the user's own group again, so the name can be reused

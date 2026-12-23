@@ -1,0 +1,40 @@
+--- a/libinetutils/if_index.c
++++ b/libinetutils/if_index.c
+@@ -34,6 +34,15 @@
+ 
+ #include <sys/ioctl.h>
+ #include <net/if.h>
++#ifdef __MINT__
++struct if_nameindex
++{
++  unsigned int if_index;
++  char *if_name;
++};
++struct if_nameindex *if_nameindex (void);
++void if_freenameindex (struct if_nameindex *);
++#endif
+ 
+ #ifndef HAVE_STRUCT_IF_NAMEINDEX
+ unsigned int
+--- a/telnet/sys_bsd.c
++++ b/telnet/sys_bsd.c
+@@ -983,7 +983,7 @@
+ {
+   struct sigaction sa;
+ 
+-  sa.sa_flags = SA_RESTART;
++  sa.sa_flags = 0 /* MiNT has no SA_RESTART */;
+   sigemptyset (&sa.sa_mask);
+ 
+   signal (SIGINT, intr);
+--- a/telnet/commands.c
++++ b/telnet/commands.c
+@@ -2544,7 +2544,7 @@
+ 
+ #ifdef IPV6
+   hints.ai_socktype = SOCK_STREAM;
+-# ifdef AI_IDN
++# if defined AI_IDN && !defined __MINT__	/* defined, but refused */
+   hints.ai_flags = AI_IDN;
+ # endif
+ 

@@ -11,10 +11,11 @@ yet) a new installer and online updater. As piku proposed for RPMint, the distri
 what lives on the ext2 partition; the kernel, XaAES and the installer are not
 packages here.
 
-> **SpareMiNT 2 is at an early stage.** 183 packages build from source and
+> **SpareMiNT 2 is at an early stage.** 198 packages build from source and
 > install with dependency checks in ARAnyM: a base system with bash and rpm,
-> an init that starts the services and a login, ssh and curl, everyday tools
-> (nano, rsync, sudo, git, perl, man pages, minicom), [a C and C++
+> an init that starts the services and a login, ssh and curl, a system log and
+> cron, everyday tools (vim, nano, rsync, sudo, git, perl, lynx, man pages,
+> minicom), [a C and C++
 > compiler](#compiling-on-the-atari), and 95 more of Thorsten Otto's ported
 > packages (GEM, image, audio and video libraries, SDL 1.2).
 > Logins and copies over ssh, sudo, git, perl, the compiler, image and sound

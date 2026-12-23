@@ -1,0 +1,34 @@
+From 80872192f29aaed88507bedb6f76bb60ab94eff2 Mon Sep 17 00:00:00 2001
+From: AtarianComputing <AtarianComputing@users.noreply.github.com>
+Date: Wed, 23 Dec 2026 01:32:37 +0200
+Subject: [PATCH] access(): root can only execute files that have an x bit
+
+access(file, X_OK) always succeeded for root, so "[ -x file ]" in a shell was
+true for every file. The kernel refuses to run a file without an x bit, and
+euidaccess() already had this check, but it calls access() when the real and
+effective ids are the same.
+---
+ unix/access.c | 7 +++++--
+ 1 file changed, 5 insertions(+), 2 deletions(-)
+
+diff --git a/unix/access.c b/unix/access.c
+index a33bdd3..855b240 100644
+--- a/unix/access.c
++++ b/unix/access.c
+@@ -24,8 +24,11 @@ __access (const char *path, int imode)
+ 		/* existence test succeeded */
+ 		return 0;
+ 
+-	if (getuid() == 0)
+-		/* super user can access anything */
++	if (getuid() == 0 && ((mode & X_OK) == 0 || S_ISDIR (sb.st_mode) ||
++			      (sb.st_mode & (S_IXUSR | S_IXGRP | S_IXOTH))))
++		/* super user can read and write anything, and execute what
++		 * anyone can execute
++		 */
+ 		return 0;
+ 
+ 	/* somewhat crufty code -- relies on R_OK, etc. matching the bits in the
+-- 
+2.43.0
+

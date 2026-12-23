@@ -8,7 +8,7 @@
 Summary:        The GNU Bourne-Again Shell
 Name:           %{crossmint}%{pkgname}
 Version:        %{baseversion}%{patchlevel}
-Release:        4
+Release:        5
 License:        GPL-3.0-or-later
 Group:          System/Shells
 
@@ -407,6 +407,9 @@ fi
 
 
 %changelog
+* Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- [ -x FILE ] is no longer true for every file when you are root (mintlib)
+
 * Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - /bin/sh with job control: without it, the first command in ( ) could get the exit status of an earlier subshell, and make stopped
 

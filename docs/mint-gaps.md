@@ -23,6 +23,8 @@ paging, and most programs work without it.
 | Kernel: a child calls `vfork()` (also through `system()`) right after `fork()`, while the parent waits in `waitpid()` or `read()` | The parent continues with a wrong stack and dies with "Bus Error". Not if the child sleeps for a second first. The cause in the kernel is not known yet | procps-ng: `watch` starts the shell itself instead of using `system()` | To be reported, with a test program |
 | `read()` from `/dev/null` with `O_NONBLOCK` gives -1/`EWOULDBLOCK` instead of 0 (end of file) | `xz -dc < /dev/null` waits forever | None: rare | |
 | `ftruncate()` can't make a file longer on ext2 (`EACCES`) | `cp` of a file with a hole at its end: "failed to extend" | None yet: `cp --sparse=never` | |
+| `access(file, X_OK)` says yes to root for every file | `[ -x FILE ]` is always true; `chmod -x` on a script in `/etc/rc.d` had no effect | Toolchain: `patches/mintlib/0006` | not reported yet |
+| `getaddrinfo()` refuses `AI_IDN`, which `netdb.h` defines | telnet: "Invalid value for ai_flags" | inetutils: flag not used (`patches/inetutils`) | not reported yet |
 | `setsid()` fails when `/dev/tty` can't be opened | sshd logs "setsid: Bad file descriptor" | None needed, logins work | not reported yet |
 
 ## Missing functions
@@ -51,6 +53,8 @@ paging, and most programs work without it.
 
 | What | Packages and workaround |
 | --- | --- |
+| `int` is aligned to 2 bytes, not 4, so structures have other sizes than on most systems (Linux on 68k too) | vim: its compiled `while` loops never ended (`patches/vim`) |
+| `syslog()` writes to the pipe `/pipe/log`, not to a socket | sysklogd reads the pipe, util-linux's logger writes to it (`patches/sysklogd`, after Guido Flohr's port of 1.3) |
 | `st_mtim`, `st_atim`, `st_ctim` hold only the nanoseconds; the seconds are in `st_mtime` etc. | nano: `patches/nano`. openssh, sudo: `ac_cv_member_struct_stat_st_mtim=no`. libarchive: bsdunzip uses `st_mtime` |
 | The toolchain has no thread-local storage | pixman: `PIXMAN_NO_TLS`. e2fsprogs: `--disable-tls`. libgcrypt, gdbm: ordinary variables |
 | The toolchain has no stack protector library | sudo, lame: `--disable-hardening`. flac: `--disable-stack-smash-protection`. mksh: built without it |
@@ -58,7 +62,7 @@ paging, and most programs work without it.
 | `readdir()` does not tell file types (`d_type`) | dash: looks at every entry |
 | bash without job control (`--enable-minimal-config`) mixes up exit statuses of subshells. Not a MiNT problem, but only we shipped it as `/bin/sh` | bash: `sh` is built with job control |
 | The time of a symbolic link can't be set | cpio: no message about it |
-| Text files get DOS line endings unless `UNIXMODE` contains `b`. The kernel sets `/brUs` for everything it starts, but programs that clear the environment lose it | openssh: set for each session. sudo: kept |
+| Text files get DOS line endings unless `UNIXMODE` contains `b`. The kernel sets `/brUs` for everything it starts, but programs that clear the environment lose it | cronie: passes it on. openssh: set for each session. sudo: kept |
 | File types in `st_mode` have their own numbers | git: `NEEDS_MODE_TRANSLATION` and `patches/git`, or other systems can't read links in its repositories. libarchive: `patches/libarchive`, or bsdtar can't store links |
 | Processes are listed in `/kern`, not `/proc`. The format of `stat`, `status` and `cmdline` is Linux's, but `exe` and `fd` are empty: `fname` holds the program file, and nothing lists open files. The kernel is process 0 and has no entry | psmisc: `patches/psmisc`; fuser and the other tools that need open files are left out |
 | FreeMiNT restarts the machine when init exits | mintos: init ends with `Shutdown()` |

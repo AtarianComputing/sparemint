@@ -253,12 +253,56 @@ sleep 30 & P=$!
 [ "$(pgrep -x sleep)" = $P ] && pkill -x sleep && ! wait $P 2>/dev/null && echo "pgrep and pkill OK"
 [ $(free -k | awk '/^Mem/ {print $2}') = $(awk '/^MemTotal/ {print $2}' /kern/meminfo) ] && echo "free OK"
 ( while :; do :; done ) & P=$!
-top -b -n 2 -d 3 -p $P | tail -1 | awk '{exit !($9 > 60)}' && echo "top OK"
+top -b -n 2 -d 3 -p $P | grep . | tail -1 | awk '{exit !($9 > 60)}' && echo "top OK"
 kill $P; wait $P 2>/dev/null
 timeout 5 watch -g -n 1 date < /dev/console > /dev/null 2>&1 && echo "watch OK"
 ping -c 1 127.0.0.1 | grep -q '1 packets received\|1 received' && echo "ping OK"
 grep -q '^tester:' /etc/passwd || useradd -m tester
 su tester -c 'ping -c 1 127.0.0.1' | grep -q '1 packets received\|1 received' && echo "ping as a user OK"
+echo "== everyday commands"
+umask 022; rm -rf /tmp/ev; mkdir -p /tmp/ev; cd /tmp/ev
+[ "$(which ls)" = /bin/ls -o "$(which ls)" = /usr/bin/ls ] && ! which nonesuch > /dev/null 2>&1 && echo "which OK"
+/usr/bin/time -f '%e %x' -o t sleep 2 && awk '{exit !($1 >= 1.9 && $1 < 8 && $2 == 0)}' t && echo "time OK"
+[ "$(echo '2^100; scale=5; 1/7' | bc | tr '\n' ' ')" = "1267650600228229401496703205376 .14285 " ] && [ "$(echo '2 3 + p' | dc)" = 5 ] && echo "bc and dc OK"
+printf 'one\ntwo\n' > e; printf '2s/two/three/\nw\nq\n' | ed -s e && [ "$(tail -1 e)" = three ] && echo "ed OK"
+units -t '1 mile' m | grep -q '^1609.344$' && echo "units OK"
+cal 12 2026 | grep -q '^20 21 22 23 24 25 26' && echo "cal OK"
+[ "$(printf 'a bb\nccc d\n' | column -t | tail -1)" = "ccc  d" ] && [ "$(echo abc | rev)" = cba ] && echo "column and rev OK"
+[ "$(getopt -o ab: --long long: -- -a --long x -b y z)" = " -a --long 'x' -b 'y' -- 'z'" ] && echo "getopt OK"
+printf 'ABC' | hexdump -C | grep -q '41 42 43' && echo "hexdump OK"
+whereis bash | grep -q /bin/bash && echo "whereis OK"
+printf 'x\ny\n' > v; printf ':%%s/x/changed/\n:wq\n' | TERM=vt100 vi -e -s v; [ "$(head -1 v)" = changed ] && echo "vi OK"
+TERM=vt100 timeout 60 vim -e -s -c 'syntax on' -c '%s/changed/again/' -c 'wq' v < /dev/null; [ "$(head -1 v)" = again ] && echo "vim OK"
+TERM=vt100 timeout 60 vim -e -s -c 'help usr_01' -c 'w! h.txt' -c 'qa!' < /dev/null; grep -q 'USER MANUAL' h.txt && echo "vim help OK"
+echo hello | xxd | grep -q '6865 6c6c 6f0a' && echo "xxd OK"
+echo page | more | grep -q page && [ -L /usr/bin/more ] && echo "more OK"
+h=$(hostname) && [ -n "$h" ] && [ "$h" = "$(uname -n)" ] && echo "hostname OK"
+printf '<html><title>T</title><body>Hello <a href="x">link</a></body></html>' > p.html
+lynx -dump p.html | grep -q 'Hello \[1\]link' && echo "lynx OK"
+TERM=vt100 dialog --print-version 2>&1 | grep -q 'Version: 1.3' && TERM=vt52 dialog --infobox hi 5 20 < /dev/console > /dev/console && echo "dialog OK"
+echo "== log daemon, cron, logrotate, inetd"
+/etc/rc.d/syslogd start > /dev/null; sleep 1
+useradd -m logger1 2> u; [ ! -s u ] && echo "useradd without warnings OK"
+logger -t spmtest -p user.notice "a message"; sleep 2
+grep -q 'spmtest: a message' /var/log/messages && grep -q 'new user: name=logger1' /var/log/secure && echo "syslogd and logger OK"
+for i in $(seq 100); do echo "<13>Dec 23 01:02:03 burst: line $i"; done > /pipe/log; sleep 2
+[ $(grep -c 'burst: line' /var/log/messages) = 100 ] && echo "syslogd many messages OK"
+logrotate -f /etc/logrotate.conf && grep -q 'burst: line 100' /var/log/messages.1 && [ $(grep -c burst /var/log/messages) = 0 ] && logger after && sleep 1 && grep -q after /var/log/messages && echo "logrotate OK"
+printf '* * * * * root echo from cron.d >> /tmp/ev/cron1; id -un >> /tmp/ev/cron1\n' > /etc/cron.d/spmtest
+echo '* * * * * id -un > /tmp/cron2' > c; chmod 755 /tmp/ev; cp c /tmp/cronfile; chmod 644 /tmp/cronfile
+su logger1 -c 'crontab /tmp/cronfile && crontab -l' | grep -q cron2 && echo "crontab OK"
+/etc/rc.d/crond start > /dev/null; sleep 125
+grep -q 'from cron.d' cron1 && grep -q '^root$' cron1 && [ "$(cat /tmp/cron2)" = logger1 ] && echo "crond OK"
+[ $(ps -e | grep -c defunct) = 0 ] && echo "crond leaves no zombies OK"
+printf '#!/bin/sh\necho runs\n' > noexec; [ ! -x noexec ] && chmod 755 noexec && [ -x noexec ] && echo "test -x as root OK"
+run-parts /etc/cron.daily; locate -d /var/lib/locatedb syslog.conf | grep -q etc/syslog.conf && echo "run-parts, updatedb and locate OK"
+/etc/rc.d/crond stop; rm -f /etc/cron.d/spmtest; su logger1 -c 'crontab -r'
+sed -i 's/^#ftp/ftp/' /etc/inetd.conf; /etc/rc.d/inetd start > /dev/null; sleep 1
+echo 'logger1:secret1' | chpasswd; echo contents > /home/logger1/f1; chown logger1 /home/logger1/f1
+printf 'machine 127.0.0.1 login logger1 password secret1\n' > ~/.netrc; chmod 600 ~/.netrc
+echo "get f1 got1" | ftp 127.0.0.1 > f.log 2>&1; [ "$(cat got1)" = contents ] && echo "ftp and ftpd OK"; rm -f ~/.netrc
+(sleep 2; echo quit; sleep 2) | timeout 30 telnet 127.0.0.1 21 > to 2>&1; grep -q '^220' to && echo "telnet OK"
+/etc/rc.d/inetd stop; sed -i 's/^ftp/#ftp/' /etc/inetd.conf; /etc/rc.d/syslogd stop
 cd /root/rpms; rm -rf /tmp/to
 echo "== timezone"
 [ "$(TZ=Europe/Helsinki date -d @1782993600 '+%H:%M %Z')" = "15:00 EEST" ] && echo "timezone summer OK"

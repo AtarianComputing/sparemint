@@ -77,6 +77,8 @@ do
 
 	make %{?_smp_mflags}
 	make DESTDIR=%{buildroot}%{_rpmint_sysroot} install
+	# called "more", it behaves like more
+	ln -s less %{buildroot}%{_rpmint_bindir}/more
 
 	install -m 755 %{S:2} %{buildroot}%{_rpmint_bindir}/lesspipe.sh
 	mkdir -p %{buildroot}%{_rpmint_sysroot}/etc/profile.d
@@ -121,6 +123,7 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 %changelog
 * Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Larger stack for the programs (256 KB)
+- more: less under that name works like more
 
 * Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Require ncurses for the terminal descriptions: without them the program

@@ -1,0 +1,6 @@
+#!/bin/sh
+# /etc/cron.daily/updatedb.cron: make the list of files for locate(1).
+# The slashes at the end matter: on MiNT these folders are links.
+exec /usr/bin/updatedb --output=/var/lib/locatedb \
+	--localpaths='/bin/ /sbin/ /usr/ /etc/ /home/ /opt/ /root/ /var/' \
+	--prunepaths='/tmp /var/tmp /usr/tmp' --netpaths=''
