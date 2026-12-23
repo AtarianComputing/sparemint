@@ -364,6 +364,22 @@ also there for the 68000, so a set of programs for the 68000 is possible: about
 - Package names and versions are the same in both sets, so each has its own
   index.
 
+## Python
+
+Python 3.11.8 is built from Thorsten's spec, with these changes:
+
+- `PyGC_Head` aligned to 4 bytes (`patches/python3/python3-gc-align.patch`):
+  without it Python writes to wrong addresses (journal, 23 December 2026)
+- modules are built into the program, as MiNT has no shared libraries:
+  ssl, hashlib, sqlite3, lzma, gdbm, asyncio, decimal and cmath are new
+- the package is 12 MB instead of 55: no test suite, idle, tkinter or
+  ensurepip, and only one set of compiled files
+- the build makes a Python of the same version for the build computer first
+
+Threads don't work, so `python3 -m http.server` doesn't either (`HTTPServer`
+instead of `ThreadingHTTPServer` does), and neither do modules written in C
+that are not part of Python.
+
 ## Building rpm
 
 SpareMiNT 2 builds rpm 4.15.1.1 itself (`specs/rpm.spec`, from Thorsten's

@@ -1,0 +1,66 @@
+diff -ur a/src/b-fro.c b/src/b-fro.c
+--- a/src/b-fro.c	2026-12-23 10:00:44.732401578 +0200
++++ b/src/b-fro.c	2026-12-23 10:01:33.542401014 +0200
+@@ -37,6 +37,15 @@
+ #include "b-divvy.h"
+ #include "b-fb.h"
+ #include "b-fro.h"
++
++/* For code that is never run without mmap (MMAP_SIGNAL is 0 then).  */
++#ifndef MAP_FAILED
++#define PROT_READ   0
++#define MAP_SHARED  0
++#define MAP_FAILED  ((void *) -1)
++#define mmap(addr, len, prot, flags, fd, off)  MAP_FAILED
++#define munmap(addr, len)  (-1)
++#endif
+ #include "b-isr.h"
+ 
+ static void
+diff -ur a/src/b-isr.c b/src/b-isr.c
+--- a/src/b-isr.c	2026-12-23 10:00:44.732401578 +0200
++++ b/src/b-isr.c	2026-12-23 10:00:44.772401578 +0200
+@@ -37,6 +37,14 @@
+ #include "b-excwho.h"
+ #include "b-isr.h"
+ 
++/* MiNT tells a signal handler only the number of the signal.  */
++#ifndef SA_SIGINFO
++typedef struct
++{
++  int si_signo, si_errno;
++} siginfo_t;
++#endif
++
+ void
+ maybe_reset_sigchld (void)
+ {
+@@ -161,6 +169,14 @@
+   BOW_OUT ();
+ }
+ 
++#ifndef SA_SIGINFO
++static void
++catchsig (int signo)
++{
++  catchsigaction (signo, NULL, NULL);
++}
++#endif
++
+ #ifndef SA_ONSTACK
+ #define SA_ONSTACK  0
+ #endif
+@@ -184,8 +200,13 @@
+       MUST (sigaction (sig, NULL, &act));
+       if (SIG_IGN != act.sa_handler)
+         {
++#ifdef SA_SIGINFO
+           act.sa_sigaction = catchsigaction;
+           act.sa_flags |= SA_SIGINFO | SA_ONSTACK;
++#else
++          act.sa_handler = catchsig;
++          act.sa_flags |= SA_ONSTACK;
++#endif
+           act.sa_mask = blocked;
+           if (PROB (sigaction (sig, &act, NULL)))
+             {

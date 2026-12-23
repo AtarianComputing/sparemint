@@ -24,6 +24,8 @@ in Finnish time. Details are in the commit messages and in
 - `locate` has a daily job that fits MiNT's folders.
 - Eight more from the old SpareMiNT: pcre2, lzo, cflow, cproto, netcat, sharutils,
   sox and lzip.
+- Python 3.11.8, Midnight Commander 4.8.33 with GLib 2, rcs, byacc, gifsicle and
+  ncftp.
 - Shells timed in Hatari (Eero Tamminen's advice): on a 16 MHz Falcon dash
   starts in 10 ms, our bash as `/bin/sh` in 122 ms (findings.md). The same test
   showed that every program needs an FPU, which the README did not say.
@@ -52,6 +54,14 @@ in Finnish time. Details are in the commit messages and in
   recommends gcc now.
 - Programs started by cron wrote DOS line endings, because cron gives them a
   fresh environment without `UNIXMODE`.
+- Python crashed at the start on MiNT, but not under plain TOS. Its garbage
+  collector keeps flags in the lowest two bits of addresses, so they must be
+  multiples of 4; a 68k compiler only makes them even. It wrote to the wrong
+  place, and MiNT's memory protection noticed.
+- libffi and ldg could not be linked with: their assembler parts still had the
+  underscore of the old compiler before each name. No program in the set used
+  them, so nothing had shown it. `tools/check-libs.py` now looks for this in
+  all libraries.
 - For root, `[ -x FILE ]` was true for every file, so `chmod -x` did not switch
   off a service. A fault in mintlib's `access()`, fixed in our toolchain.
 

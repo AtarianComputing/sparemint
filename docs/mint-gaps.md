@@ -37,10 +37,11 @@ paging, and most programs work without it.
 | --- | --- | --- |
 | `mmap()`, `munmap()`, `mprotect()` | openssh: check left out. sudo: `calloc()` instead, and no read-only memory (`patches/sudo`) | Needs loading on demand in the kernel. FreeMiNT reserves the call numbers 0x17e and 0x17f. 41 packages check for mmap and build without it. |
 | `openat()`, `fstatat()`, `readlinkat()`, `unlinkat()` | rsync: two places that assumed them (`patches/rsync/rsync-no-openat.patch`). Its protection against swapped links is weaker without them. psmisc: killall opens files by their full path (`patches/psmisc`) | |
-| `SA_SIGINFO` (who sent a signal), `SA_RESTART`, `SA_ONSTACK` | sudo: ordinary signal handler, "no information available" (`patches/sudo`). diffutils, findutils, libedit: do without the others | Ctrl-C and stop signals work; `sudo reboot` still to be tested |
+| `SA_SIGINFO` (who sent a signal), `SA_RESTART`, `SA_ONSTACK` | sudo: ordinary signal handler, "no information available" (`patches/sudo`). rcs: the same (`patches/rcs`). diffutils, findutils, libedit: do without the others | Ctrl-C and stop signals work; `sudo reboot` still to be tested |
 | Sending open files over a socket (`SCM_RIGHTS`) | openssh: `-DDISABLE_FD_PASSING`, else `ssh -t` closes at once | |
 | `_SC_NPROCESSORS_CONF`, `_SC_NPROCESSORS_ONLN` | libgcrypt: `--disable-jent-support` | freemint/mintlib#99, closed: the answer would always be 1 |
-| `langinfo.h`, `__progname` | psmisc: pstree assumes ASCII and takes its name from `argv[0]` (`patches/psmisc`). tree, dosfstools, gawk: assume ASCII | |
+| `langinfo.h`, `__progname` | psmisc: pstree assumes ASCII and takes its name from `argv[0]` (`patches/psmisc`). mc: small header that asks libiconv (`patches/mc`). tree, dosfstools, gawk: assume ASCII | |
+| Threads | glib2: GNU pth, which has no `pthread_condattr_setclock()`, so it waits by the ordinary clock (`patches/glib2`). Python: built without | pth switches only when a thread waits; programs that call the system directly stop all threads |
 | `posix_fadvise()`, `getservbyport_r()` are declared, but missing | rhash: call left out. c-ares: told so | |
 | `fgetwc()`, `ungetwc()`, `fputwc()`... (wide characters to and from files) | util-linux: built without them. mutt: own versions (`patches/mutt`) | |
 | `utimensat()`, `fstatfs()`, `blksize_t` | flac: `utime()` instead. gdbm: `long` | |

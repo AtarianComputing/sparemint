@@ -1,0 +1,13 @@
+--- a/Include/internal/pycore_gc.h	2026-12-23 10:21:27.602387204 +0200
++++ b/Include/internal/pycore_gc.h	2026-12-23 10:21:27.602387204 +0200
+@@ -16,8 +16,9 @@
+ 
+     // Pointer to previous object in the list.
+     // Lowest two bits are used for flags documented later.
++    // (so the address must be a multiple of 4: on the m68k, only 2 is certain)
+     uintptr_t _gc_prev;
+-} PyGC_Head;
++} __attribute__((aligned(4))) PyGC_Head;
+ 
+ #define _Py_AS_GC(o) ((PyGC_Head *)(o)-1)
+ #define _PyGC_Head_UNUSED PyGC_Head

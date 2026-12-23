@@ -9,7 +9,7 @@ Name:           cross-mint-%{pkgname}
 Name:           %{pkgname}
 %endif
 Version:        3.8.3
-Release:        1
+Release:        2
 License:        MIT
 Group:          Development/Libraries/C and C++
 
@@ -41,6 +41,11 @@ time.
 
 
 cp %{S:1} config.sub
+# only the old a.out compiler puts an underscore before the names
+sed -i 's/^#ifdef __MINT__/#if defined __MINT__ \&\& !defined __ELF__/' src/m68k/sysv.S
+grep -q 'defined __ELF__' src/m68k/sysv.S
+# no -L: it names the folder with the 68000 library for every CPU
+sed -i 's/-L${toolexeclibdir} //' libffi.pc.in
 
 %build
 
@@ -122,6 +127,10 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Fix the names of the assembler functions: nothing could be linked with it
+- libffi.pc no longer names the 68000 library for every CPU
+
 * Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Update to 3.8.3 (was 3.2.1.git)
 

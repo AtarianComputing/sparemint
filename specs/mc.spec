@@ -1,0 +1,127 @@
+%define pkgname mc
+
+%rpmint_header
+
+Summary:        Midnight Commander, a file manager with two panels
+Name:           %{crossmint}%{pkgname}
+Version:        4.8.33
+Release:        1
+License:        GPL-3.0-or-later
+Group:          System/Base
+
+Packager:       %{packager}
+URL:            https://midnight-commander.org/
+
+Prefix:         %{_rpmint_target_prefix}
+Docdir:         %{_isysroot}%{_rpmint_target_prefix}/share/doc/packages
+BuildRoot:      %{_tmppath}/%{name}-root
+
+Source0: http://ftp.midnight-commander.org/mc-%{version}.tar.xz
+Source1: patches/automake/mintelf-config.sub
+Source2: patches/mc/langinfo.h
+
+%rpmint_essential
+BuildRequires:  make
+BuildRequires:  %{crossmint}ncurses
+BuildRequires:  %{crossmint}glib2-devel
+Requires:       ncurses
+
+%rpmint_build_arch
+
+%description
+Midnight Commander shows two folders side by side, to copy, move, view and
+edit files with the function keys. It also opens archives like folders and
+has an editor of its own, mcedit.
+
+%prep
+[ "%{buildroot}" == "/" -o "%{buildroot}" == "" ] && exit 1
+%setup -q -n %{pkgname}-%{version}
+for f in $(find . -name config.sub); do cp %{S:1} $f; done
+
+%build
+
+%rpmint_cflags
+
+[ "%{buildroot}" != "/" ] && rm -rf %{buildroot}
+
+CONFIGURE_FLAGS="--host=${TARGET} --prefix=%{_rpmint_target_prefix} ${CONFIGURE_FLAGS_AMIGAOS}
+	--sysconfdir=/etc
+	--disable-nls
+	--with-screen=ncurses
+	--without-x
+	--without-gpm-mouse
+	--disable-vfs-sftp
+	--disable-vfs-undelfs
+	--disable-aspell
+	--disable-background
+	--disable-shared
+	--enable-static
+"
+STACKSIZE="-Wl,-stack,256k"
+mkdir -p compat; cp %{S:2} compat/langinfo.h
+export CPPFLAGS="-I$PWD/compat -Dblksize_t=long" LIBS="-lcharset" ac_cv_search_stdscr="none required"
+
+#
+# there are no libraries in this package, so we
+# have to build for the target CPU only
+#
+%if "%{buildtype}" == "cross"
+for CPU in 000
+%else
+for CPU in %{buildtype}
+%endif
+do
+	eval CPU_CFLAGS=\${CPU_CFLAGS_$CPU}
+	eval multilibdir=\${CPU_LIBDIR_$CPU}
+	eval multilibexecdir=\${CPU_LIBEXECDIR_$CPU}
+
+	CFLAGS="$CPU_CFLAGS $COMMON_CFLAGS" \
+	LDFLAGS="$CPU_CFLAGS $COMMON_CFLAGS ${STACKSIZE} -s" \
+	"./configure" ${CONFIGURE_FLAGS} \
+	--libdir='${exec_prefix}/lib'$multilibdir
+
+	make %{?_smp_mflags}
+	make DESTDIR=%{buildroot}%{_rpmint_sysroot} install
+
+	rm -rf %{buildroot}%{_rpmint_mandir}/{es,hu,it,pl,ru,sr}
+
+	# compress manpages
+	%rpmint_gzip_docs
+
+	%if "%{buildtype}" != "cross"
+	if test "%{buildtype}" != "$CPU"; then
+		rm -f %{buildroot}%{_rpmint_bindir}/*
+	fi
+	%rpmint_make_bin_archive $CPU
+	%endif
+
+	make clean >/dev/null
+done
+
+
+%install
+
+%if "%{buildtype}" != "cross"
+[ "%{buildroot}" != "/" ] && rm -rf %{buildroot}%{_rpmint_sysroot}
+rmdir %{buildroot}%{_rpmint_installdir} || :
+rmdir %{buildroot}%{_prefix} 2>/dev/null || :
+%endif
+
+%clean
+[ "%{buildroot}" != "/" ] && rm -rf %{buildroot}
+
+
+%files
+%defattr(-,root,root)
+%license COPYING
+%doc AUTHORS NEWS README
+%config(noreplace) %{_isysroot}/etc/mc
+%{_isysroot}%{_rpmint_target_prefix}/bin/*
+%{_isysroot}%{_rpmint_target_prefix}/libexec/mc
+%{_isysroot}%{_rpmint_target_prefix}/share/mc
+%{_isysroot}%{_rpmint_target_prefix}/share/man/man*/*
+
+
+%changelog
+* Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- New package, mc 4.8.33 (the old SpareMiNT had 4.5)

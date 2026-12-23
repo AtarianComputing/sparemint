@@ -364,6 +364,58 @@ netcat -l -p 4000 > got < /dev/null & sleep 2; (cat t.txt; sleep 2) | timeout 20
 sox -n -r 22050 -c 1 a.wav synth 1 sine 440 && sox a.wav -r 11025 b.avr && [ "$(soxi -r b.avr)" = 11025 ] && sox a.wav a.flac && sox a.flac c.wav && [ $(soxi -s c.wav) = 22050 ] && echo "sox OK"
 sox a.wav -n stat 2>&1 | grep -q 'Rough.*frequency: *44[01]' && cat a.wav | sox - -n stat 2>&1 | grep -q 'Rough.*44[01]' && echo "sox pipes OK"
 cd /root/rpms; rm -rf /tmp/to
+echo "== mc"
+rm -rf /tmp/mc1; mkdir -p /tmp/mc1/a /tmp/mc1/b; cd /tmp/mc1; printf 'hello\n' > a/file1; export TERM=vt100
+mc --version | head -2
+key() { screen -S ed -X stuff "$1"; sleep 2; }
+# F5 (Esc 5) copies the file under the cursor to the other panel; F10 ends mc
+screen -d -m -S ed mc -d a b; sleep 12; screen -S ed -X hardcopy /tmp/mc1/shot1; key $'\016'; key $'\0335'; sleep 1; key $'\r'; sleep 3; screen -S ed -X hardcopy /tmp/mc1/shot2; key $'\0330'; sleep 1; key $'\r'; sleep 3
+cmp a/file1 b/file1 && echo "mc OK"
+printf 'hello\n' > e.txt; screen -d -m -S ed mcedit e.txt; sleep 8; key 'Raven '; key $'\0332'; sleep 1; key $'\r'; sleep 1; key $'\0330'; sleep 3; grep -q '^Raven hello$' e.txt && echo "mcedit OK"
+cd /; rm -rf /tmp/mc1
+echo "== python"
+rm -rf /tmp/py; mkdir -p /tmp/py; cd /tmp/py
+[ "$(python3 -c 'print(sum(range(101)), 2**100)')" = "5050 1267650600228229401496703205376" ] && echo "python OK"
+python3 - <<'E2'
+import importlib
+bad = 0
+for m in "json re math cmath decimal sqlite3 zlib bz2 lzma hashlib ssl socket subprocess datetime struct csv curses readline select xml.etree.ElementTree unicodedata pyexpat asyncio dbm.gnu urllib.request tarfile zipfile email smtplib ftplib".split():
+    try: importlib.import_module(m)
+    except Exception as e: print("python module", m, "missing:", e); bad = 1
+if not bad: print("python modules OK")
+E2
+python3 - <<'E2' && echo "python library OK"
+import json, re, math, decimal, zlib, bz2, lzma, hashlib, struct, datetime, os, gc
+assert json.loads('{"a":[1,2.5,"x"]}')["a"][1] == 2.5
+assert abs(math.sqrt(2)**2 - 2) < 1e-12 and str(decimal.Decimal(1)/3).startswith("0.3333")
+for z in zlib, bz2, lzma: assert z.decompress(z.compress(b"abc"*1000)) == b"abc"*1000
+assert hashlib.sha256(b"abc").hexdigest().startswith("ba7816bf")
+assert struct.pack(">I", 1) == b"\0\0\0\1" and re.sub("a+", "b", "caat") == "cbt"
+assert datetime.date(2026, 12, 23).weekday() == 2
+open("t.txt", "w").write("one\ntwo\n"); assert os.path.getsize("t.txt") == 8
+for i in range(20):                             # work for the garbage collector
+    a = [{} for _ in range(2000)]; a[0]["x"] = a; del a
+assert gc.collect() >= 0
+E2
+[ "$(python3 -c 'import subprocess; print(subprocess.run(["sh", "-c", "echo hi; exit 3"], capture_output=True))' | grep -c "returncode=3, stdout=b'hi")" = 1 ] && echo "python subprocess OK"
+python3 -c 'import sqlite3; c = sqlite3.connect("p.db"); c.execute("create table t(a)"); c.execute("insert into t values(42)"); c.commit(); print("python sqlite OK" if c.execute("select a from t").fetchone()[0] == 42 else "bad")'
+python3 -c 'import http.server as h; h.HTTPServer(("127.0.0.1", 8099), h.SimpleHTTPRequestHandler).handle_request()' 2>/dev/null & sleep 4
+python3 -c 'import urllib.request; print(urllib.request.urlopen("http://127.0.0.1:8099/t.txt").read().decode(), end="")' | cmp - t.txt && echo "python http OK"; wait
+openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -keyout k.pem -out c.pem -days 30 -subj /CN=localhost -addext subjectAltName=DNS:localhost 2>/dev/null
+openssl s_server -accept 8443 -cert c.pem -key k.pem -HTTP </dev/null >/dev/null 2>&1 & p=$!; sleep 3
+python3 -c 'import ssl, socket; c = ssl.create_default_context(cafile="c.pem"); s = c.wrap_socket(socket.create_connection(("127.0.0.1", 8443)), server_hostname="localhost"); s.sendall(b"GET /t.txt HTTP/1.0\r\n\r\n"); d = b""
+while True:
+    x = s.recv(999)
+    if not x: break
+    d += x
+print("python https OK" if d.endswith(b"one\ntwo\n") else d)'
+kill $p; wait $p 2>/dev/null; cd /; rm -rf /tmp/py
+echo "== rcs, ncftp, gifsicle, byacc"
+mkdir /tmp/rc; cd /tmp/rc; echo one > f; ci -q -u -t-test f && co -q -l f && echo two >> f && ci -q -u -mmore f && [ "$(rcsdiff -q -r1.1 -r1.2 f | grep -c '^> two')" = 1 ] && co -q -p1.1 f | grep -qx one && echo "rcs OK"
+printf 'P3\n2 2\n255\n255 0 0 0 255 0\n0 0 255 9 9 9\n' > a.ppm
+PATH=$PATH:/usr/X11R6/bin; convert a.ppm a.gif && convert a.ppm -rotate 90 b.gif && gifsicle -d 5 -l a.gif b.gif -o c.gif && gifsicle -I c.gif | grep -q "2 images" && echo "gifsicle OK"
+printf '%%token N\n%%%%\ns: N ;\n%%%%\n' > g.y && byacc -d g.y && grep -q yyparse y.tab.c && echo "byacc OK"
+cd /; rm -rf /tmp/rc
 echo "== timezone"
 [ "$(TZ=Europe/Helsinki date -d @1782993600 '+%H:%M %Z')" = "15:00 EEST" ] && echo "timezone summer OK"
 [ "$(TZ=Europe/Helsinki date -d @1766491200 '+%H:%M %Z')" = "14:00 EET" ] && echo "timezone winter OK"
