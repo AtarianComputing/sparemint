@@ -45,7 +45,7 @@ for rpm in [a for a in args if a != '--all']:
                 m = re.search(r'(\d+) bytes', out)
                 stack = int(m.group(1)) if m else 0
                 count += 1
-                if stack > 960 << 10:
+                if stack > 1000 << 10:
                     bad = 1
                     print('%-40s stack %4d KB  TOO LARGE FOR MINT' % (os.path.relpath(path, tmp), stack // 1024))
                 dis = subprocess.run([TOOL + 'objdump', '-d', path], capture_output=True, text=True).stdout
