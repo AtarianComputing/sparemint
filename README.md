@@ -158,6 +158,21 @@ MiNT target. Nothing is lost by waiting: rpm 6 still installs rpm 4 packages
 and builds rpm 4 spec files, and an rpm database can be converted with
 `rpm --rebuilddb`. A newer rpm 4 release may come first.
 
+## Checking the disk at boot
+
+`bootcheck` (package `mintos`) checks ext2 partitions while the computer
+starts. In `MINT.CNF`, after the `sln` lines and before anything else is
+started:
+
+```
+exec u:/bin/dash u:/sbin/bootcheck d
+```
+
+After a normal halt this takes a moment. After a crash the partition is
+checked in full and repaired. If the damage needs a decision, it stops and
+asks. The partition may be the one with the system; its type must be LNX or
+RAW.
+
 ## Compiling on the Atari
 
 `gcc`, `gcc-c++`, `binutils`, `mintlib` and `fdlibm` are the compiler and

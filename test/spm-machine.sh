@@ -116,10 +116,10 @@ sed -e "s|^EmuTOS = .*|EmuTOS = $A/emutos/emutos-aranym.img|" \
     "$REPO/test/aranym.config" > "$A/config"
 # SPM_FASTRAM (MB, default 64): Thorsten's xz -9 packages need >64 MB free to unpack.
 # Attach both images: EmuTOS letters partitions in order, so boot.img is C:
-# and rootfs.img D:. BGM for both (EmuTOS gives no letter to LNX partitions;
-# ext2.xfs recognises its filesystem anyway). ByteSwap = Yes: without it ARAnyM
+# and rootfs.img D:. BGM for C: and RAW for D: (EmuTOS gives no letter to LNX
+# partitions, and e2fsck wants LNX or RAW). ByteSwap = Yes: without it ARAnyM
 # hands the image over with 16-bit words swapped.
-python3 - "$A/config" "$A/boot.img" "$A/rootfs.img" "${SPM_PARTID:-BGM}" <<'EOF'
+python3 - "$A/config" "$A/boot.img" "$A/rootfs.img" "${SPM_PARTID:-RAW}" <<'EOF'
 import sys, re
 p, boot, root, pid = sys.argv[1:5]
 t = open(p).read()

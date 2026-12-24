@@ -11,4 +11,5 @@ sln d:/home u:/home
 sln d:/opt  u:/opt
 setenv PATH /bin:/usr/bin:/sbin:/usr/sbin
 setenv TMPDIR /tmp
+exec u:/bin/dash u:/sbin/bootcheck d
 INIT=u:/sbin/init

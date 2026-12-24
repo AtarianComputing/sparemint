@@ -19,6 +19,11 @@ in Finnish time. Details are in the commit messages and in
 - New package rpm-build-sparemint: rpm builds our source rpms on MiNT. gzip and
   which came out the same as the cross-built ones, except that gzip had no
   zless, because its configure looks for less.
+- `bootcheck` checks ext2 partitions at boot. Tested on MiNT: a clean
+  partition, one after a crash, one after a normal halt, and a damaged one,
+  where it stops and asks. e2fsck can check the partition it was loaded from,
+  because MiNT unmounts it as long as no file on it is open. The idea is from
+  AtarianComputing's own mint.cnf; EasyMiNT keeps copies of the programs on C: for this.
 
 **Broke, and why**
 - mc can't open zip files: its helper calls `unzip` with a path of the build

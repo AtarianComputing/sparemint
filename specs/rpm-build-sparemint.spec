@@ -32,6 +32,7 @@ Requires:       tar
 Requires:       gzip
 Requires:       bzip2
 Requires:       xz
+Requires:       lzip
 Requires:       diffutils
 Requires:       findutils
 Requires:       gawk
