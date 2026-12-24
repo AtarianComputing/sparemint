@@ -19,6 +19,8 @@ in Finnish time. Details are in the commit messages and in
 - New package rpm-build-sparemint: rpm builds our source rpms on MiNT. gzip and
   which came out the same as the cross-built ones, except that gzip had no
   zless, because its configure looks for less.
+- `test/falcon060.sh`: the test in Hatari as a Falcon 060 is one script now. It
+  takes 8 minutes and tells known failures from new ones.
 - `bootcheck` checks ext2 partitions at boot. Tested on MiNT: a clean
   partition, one after a crash, one after a normal halt, and a damaged one,
   where it stops and asks. e2fsck can check the partition it was loaded from,

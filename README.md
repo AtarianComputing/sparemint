@@ -280,7 +280,11 @@ The first boot runs `test/spmtest.sh`, which installs every package with rpm.
 With `SPM_INIT=1` the machine boots the installed system through `/sbin/init`
 (`test/mint-init.cnf`), and `test/inittest.sh` checks it.
 
-It needs ARAnyM, EmuTOS, a FreeMiNT 1.19 kernel and sys-root in
+`test/falcon060.sh SITE/68020` starts the programs in Hatari, set up as a
+Falcon with a 68060. ARAnyM is a 68040 and can't show what fails only on a
+68060.
+
+The ARAnyM machine needs ARAnyM, EmuTOS, a FreeMiNT 1.19 kernel and sys-root in
 `$WORK/aranym`, and a FreeMiNT source tree with a built `ext2.xfs` in
 `$WORK/src/freemint`.
 
