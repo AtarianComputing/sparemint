@@ -22,7 +22,7 @@ Name:           %{pkgname}
 %define perl %{pkgname}-perl
 %endif
 Version:        1.22.4
-Release:        7
+Release:        8
 License:        GPL-3.0-or-later
 Group:          Applications/Publishing
 Requires:       perl
@@ -171,13 +171,21 @@ srcdir=`pwd`
 export GROFF_COMMAND_PREFIX=
 export GROFF_TMAC_PATH=$srcdir/tmac:$srcdir/src/roff/troff
 	
+# SpareMiNT: the same package on every build machine. Without this, configure
+# and make use the machine's ghostscript and netpbm: with them there are sample
+# PDFs, and fonts for gropdf which refer to files only that machine has.
+CONFIGURE_FLAGS+=" --with-gs=missing"
+export ac_cv_prog_PDFINFO=missing ac_cv_prog_PDFFONTS=missing ac_cv_prog_PDFIMAGES=missing
+sed -i 's/if echo P2 2 2 255 0 1 2 0 | pnmtops -nosetpage .*; then/if false; then/' configure
+grep -q '^ *if false; then' configure
+
 #
 # we need an executable for the host
 #
 HOST_BUILD_DIR="$srcdir/build-host"
 mkdir -p "$HOST_BUILD_DIR"
 cd "${HOST_BUILD_DIR}"
-CFLAGS="-O2" $srcdir/configure
+CFLAGS="-O2" $srcdir/configure --with-gs=missing
 make %{?_smp_mflags}
 
 #
@@ -242,11 +250,8 @@ do
 	install -m 644 %{S:3} %{buildroot}%{_isysroot}/etc/profile.d/zzz-groff.csh
 	install -m 644 %{S:4} %{buildroot}%{_isysroot}/etc/profile.d/zzz-groff.sh
 	
-	# fix a symlink (SpareMiNT: the PDFs are only made when the build host
-	# has ghostscript; without them there is no pdf directory)
-	if test -d %{buildroot}%{_rpmint_docdir}/packages/%{pkgname}/pdf; then
-		ln -s -f ../examples/mom/mom-pdf.pdf %{buildroot}%{_rpmint_docdir}/packages/%{pkgname}/pdf/mom-pdf.pdf
-	fi
+	# SpareMiNT: a ghostscript that is installed later is called gs
+	sed -i 's/^image_generator missing$/image_generator gs/' %{buildroot}%{_rpmint_sysroot}%{_rpmint_target_prefix}/share/%{pkgname}/%{version}/font/devhtml/DESC
 
 	%if "%{buildtype}" != "cross"
 	if test "%{buildtype}" != "$CPU"; then
@@ -323,6 +328,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Thu Dec 24 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Doesn't depend on the ghostscript, netpbm and PDF tools of the build machine
+
 * Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Smaller programs: unused functions and tables are left out
 

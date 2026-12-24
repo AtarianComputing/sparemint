@@ -12,7 +12,7 @@ Name:           cross-mint-%{pkgname}
 Name:           %{pkgname}
 %endif
 Version       : 4.15.1.1
-Release       : 6
+Release       : 7
 License       : GPL-2.0-or-later
 Group         : System/Packages
 
@@ -52,6 +52,7 @@ Source9: patches/rpm/rpm-sysconfig.services-rpm
 # For a history of the separate mint specific patches, look at
 Patch0:  patches/%{pkgname}/rpm-4.15-mint.patch
 Patch1:  patches/%{pkgname}/rpm-4.15-macro-buffer.patch
+Patch2:  patches/%{pkgname}/rpm-4.15-python3.patch
 
 %rpmint_build_arch
 
@@ -100,6 +101,7 @@ build packages using RPM.
 %setup -q -n %{pkgname}-%{version}
 %patch0 -p1
 %patch1 -p1
+%patch2 -p1
 
 rm -rf sqlite
 rm -rf beecrypt
@@ -352,6 +354,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Thu Dec 24 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- rpm-build: the Python scripts call python3 and know versions like 3.11
+
 * Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Smaller programs: unused functions and tables are left out
 - rpmbuild: macros longer than 2 KB were cut off

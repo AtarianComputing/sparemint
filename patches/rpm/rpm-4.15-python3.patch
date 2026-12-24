@@ -1,0 +1,66 @@
+SpareMiNT: Python is called python3 here, and its version can have two digits
+after the point (3.11, not 3.1).
+
+--- a/scripts/brp-python-bytecompile
++++ b/scripts/brp-python-bytecompile
+@@ -58,7 +58,7 @@
+ # and below /usr/lib/python3.1/, we're targeting /usr/bin/python3.1
+ 
+ shopt -s nullglob
+-for python_libdir in `find "$RPM_BUILD_ROOT" -type d|grep -E "/usr/lib(64)?/python[0-9]\.[0-9]$"`;
++for python_libdir in `find "$RPM_BUILD_ROOT" -type d|grep -E "/usr/lib(64)?/python[0-9]\.[0-9]+$"`;
+ do
+ 	python_binary=/usr/bin/$(basename $python_libdir)
+ 	real_libdir=${python_libdir/$RPM_BUILD_ROOT/}
+--- a/scripts/pythondeps.sh
++++ b/scripts/pythondeps.sh
+@@ -13,8 +13,8 @@
+     # generating a line of the form
+     #    python(abi) = MAJOR.MINOR
+     # (Don't match against -config tools e.g. /usr/bin/python2.6-config)
+-    grep "/usr/bin/python.\..$" \
+-        | sed -e "s|.*/usr/bin/python\(.\..\)|python(abi) = \1|"
++    grep "/usr/bin/python[0-9]\.[0-9][0-9]*$" \
++        | sed -e "s|.*/usr/bin/python\([0-9]\.[0-9][0-9]*\)|python(abi) = \1|"
+     ;;
+ -R|--requires)
+     shift
+@@ -23,8 +23,8 @@
+     #    /PATH/OF/BUILDROOT/usr/lib64/pythonMAJOR.MINOR/
+     # generating (uniqely) lines of the form:
+     #    python(abi) = MAJOR.MINOR
+-    grep "/usr/lib[^/]*/python.\../.*" \
+-        | sed -e "s|.*/usr/lib[^/]*/python\(.\..\)/.*|python(abi) = \1|g" \
++    grep "/usr/lib[^/]*/python[0-9]\.[0-9][0-9]*/.*" \
++        | sed -e "s|.*/usr/lib[^/]*/python\([0-9]\.[0-9][0-9]*\)/.*|python(abi) = \1|g" \
+         | sort | uniq
+     ;;
+ esac
+--- a/scripts/pythondistdeps.py
++++ b/scripts/pythondistdeps.py
+@@ -1,4 +1,4 @@
+-#!/usr/bin/python
++#!/usr/bin/python3
+ # -*- coding: utf-8 -*-
+ #
+ # Copyright 2010 Per Øyvind Karlsen <proyvind@moondrake.org>
+@@ -82,8 +82,8 @@
+     if py_abi and (lower.endswith('.py') or lower.endswith('.pyc') or lower.endswith('.pyo')):
+         if name not in py_deps:
+             py_deps[name] = []
+-        purelib = get_python_lib(standard_lib=0, plat_specific=0).split(version[:3])[0]
+-        platlib = get_python_lib(standard_lib=0, plat_specific=1).split(version[:3])[0]
++        purelib = get_python_lib(standard_lib=0, plat_specific=0).split('.'.join(version.split('.')[:2]))[0]
++        platlib = get_python_lib(standard_lib=0, plat_specific=1).split('.'.join(version.split('.')[:2]))[0]
+         for lib in (purelib, platlib):
+             if lib in f:
+                 spec = ('==', f.split(lib)[1].split(sep)[0])
+@@ -116,7 +116,7 @@
+             # Try to parse the Python version from the path the metadata
+             # resides at (e.g. /usr/lib/pythonX.Y/site-packages/...)
+             import re
+-            res = re.search(r"/python(?P<pyver>\d+\.\d)/", path_item)
++            res = re.search(r"/python(?P<pyver>\d+\.\d+)/", path_item)
+             if res:
+                 dist.py_version = res.group('pyver')
+             else:
