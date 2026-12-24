@@ -4,3 +4,7 @@
 /^%_isysroot /s/%{expr:.*/%{nil}/
 /^%crossmint /s/%{expr:.*/%{nil}/
 s/^ELF_CFLAGS=.*/ELF_CFLAGS="-ffunction-sections -fdata-sections" \\/
+# The same answers of configure as in the cross build, where the tests of
+# gnulib can't run. mbsinit() of mintlib is wrong (docs/mint-gaps.md); with a
+# "no" here GNU patch doesn't link.
+/^export PKG_CONFIG_PATH=/s/^/export gl_cv_func_mbrtowc_incomplete_state=yes \\\n/
