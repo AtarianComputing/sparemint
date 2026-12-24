@@ -11,7 +11,7 @@ Name:           cross-mint-%{pkgname}
 Name:           %{pkgname}
 %endif
 Version:        3.8.11
-Release:        3
+Release:        4
 License:        BSD-2-Clause
 Group:          Productivity/Archiving/Compression
 
@@ -94,6 +94,8 @@ for CPU in ${ALL_CPUS}; do
 
 	make %{?_smp_mflags}
 	make DESTDIR=%{buildroot}%{_rpmint_sysroot} install
+	# no library path of the build machine
+	sed -i 's@ [^ ]*/libiconv\.a@@g' %{buildroot}%{_rpmint_libdir}$multilibdir/pkgconfig/libarchive.pc
 
 	# compress manpages
 	%rpmint_gzip_docs
@@ -149,6 +151,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Thu Dec 24 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- libarchive.pc: no path of the build machine
+
 * Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Smaller programs: unused functions and tables are left out
 

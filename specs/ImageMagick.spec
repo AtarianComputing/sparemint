@@ -5,7 +5,7 @@
 Summary       : An X application for displaying and manipulating images
 Name          : %{crossmint}%{pkgname}
 Version       : 5.3.6
-Release       : 5
+Release       : 6
 License       : ImageMagick
 Group         : Applications/Multimedia
 
@@ -134,6 +134,8 @@ for CPU in ${ALL_CPUS}; do
 	make %{?_smp_mflags}
 	make %{?_smp_mflags} -C Magick++
 	make DESTDIR=%{buildroot}%{_rpmint_sysroot} install
+	# no paths of the build machine
+	sed -i 's@\(-[IL]\)[^ ]*/sys-root/@\1/@g' %{buildroot}%{_rpmint_sysroot}%{_rpmint_target_prefix}/X11R6/bin/Magick*-config
 
 	if test "$multilibdir" != ""; then
 		rm %{buildroot}%{_rpmint_sysroot}%{_rpmint_target_prefix}/X11R6/lib$multilibdir/ImageMagick/delegates.mgk
@@ -204,6 +206,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Thu Dec 24 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Magick-config: no paths of the build machine
+
 * Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Smaller programs: unused functions and tables are left out
 

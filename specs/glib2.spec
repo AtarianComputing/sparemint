@@ -8,7 +8,7 @@
 Summary:        The library under GTK and Midnight Commander, version 2
 Name:           %{crossmint}%{pkgname}
 Version:        2.56.4
-Release:        2
+Release:        3
 License:        LGPL-2.1-or-later
 Group:          Development/Libraries/C and C++
 
@@ -61,6 +61,7 @@ COMMON_CFLAGS+=" -fno-strict-aliasing"
 
 STACKSIZE="-Wl,-stack,256k"
 # what configure can't find out without running a program
+export PYTHON=python3 # not the build machine's path
 export glib_cv_stack_grows=no glib_cv_uscore=no ac_cv_func_posix_getpwuid_r=yes ac_cv_func_posix_getgrgid_r=yes
 export ac_cv_func_printf_unix98=yes ac_cv_func_vsnprintf_c99=yes ac_cv_func_snprintf_c99=yes glib_cv_long_long_format=ll
 D="glib gthread gmodule gobject"
@@ -153,6 +154,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Thu Dec 24 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- glib-genmarshal and glib-mkenums: call python3
+
 * Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Smaller programs: unused functions and tables are left out
 - No cas instruction, which a 68060 has only for aligned addresses

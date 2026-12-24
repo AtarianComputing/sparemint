@@ -66,6 +66,11 @@ using AA-lib, you'll need to install aalib-devel.
 sed -i -e "s/stdscr->_maxx + 1/getmaxx(stdscr)/" -e "s/stdscr->_maxy + 1/getmaxy(stdscr)/" src/aacurses.c
 ! grep -q "stdscr->_max" src/aacurses.c || exit 1
 
+# configure looks for ncurses.h in the build machine's /usr/include: the text
+# driver was only built where that has one. The library check is enough.
+sed -i '/AC_DEFUN(AC_NCURSES/,/^])/s@test -f $1/$2@true@' configure.in
+grep -A5 'AC_DEFUN(AC_NCURSES' configure.in | grep -q 'if true' || exit 1
+
 rm -f aclocal.m4 acinclude.m4 ltmain.sh ltconfig
 rm -rf autom4te.cache
 libtoolize --force || exit 1

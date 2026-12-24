@@ -9,7 +9,7 @@ Name:           cross-mint-%{pkgname}
 Name:           %{pkgname}
 %endif
 Version:        0.23.3
-Release:        3
+Release:        4
 License:        MIT AND MPL-2.0 AND BSD-3-Clause
 Group:          Development/Libraries/C and C++
 
@@ -84,6 +84,7 @@ for CPU in ${ALL_CPUS}; do
 
 	make %{?_smp_mflags}
 	make DESTDIR=%{buildroot}%{_rpmint_sysroot} install
+	sed -i '1s@env python$@env python3@' %{buildroot}%{_rpmint_bindir}/psl-make-dafsa
 
 	# compress manpages
 	%rpmint_gzip_docs
@@ -138,6 +139,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Thu Dec 24 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- psl-make-dafsa: call python3
+
 * Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Smaller programs: unused functions and tables are left out
 

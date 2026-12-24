@@ -8,7 +8,7 @@
 Summary:        Midnight Commander, a file manager with two panels
 Name:           %{crossmint}%{pkgname}
 Version:        4.8.33
-Release:        2
+Release:        3
 License:        GPL-3.0-or-later
 Group:          System/Base
 
@@ -68,6 +68,10 @@ CONFIGURE_FLAGS="--host=${TARGET} --prefix=%{_rpmint_target_prefix} ${CONFIGURE_
 STACKSIZE="-Wl,-stack,256k"
 mkdir -p compat; cp %{S:2} compat/langinfo.h
 export CPPFLAGS="-I$PWD/compat -Dblksize_t=long" LIBS="-lcharset" ac_cv_search_stdscr="none required"
+# configure writes the build machine's paths into mc's helpers, and asks its unzip
+export ac_cv_path_ZIP=/usr/bin/zip ac_cv_path_UNZIP=/usr/bin/unzip ac_cv_path_PYTHON=/usr/bin/python3 ac_cv_path_RUBY=/usr/bin/ruby
+sed -i 's@if $UNZIP -Z </dev/null@if true </dev/null@' configure
+grep -q 'if true </dev/null' configure || exit 1
 
 #
 # there are no libraries in this package, so we
@@ -131,6 +135,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Thu Dec 24 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Open zip files again: the helper called unzip with a path of the build machine
+
 * Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Smaller programs: unused functions and tables are left out
 
