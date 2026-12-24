@@ -42,6 +42,10 @@ in Finnish time. Details are in the commit messages and in
   7.5.7, sharutils 4.15.2 and pkgconf 2.5.1. bsdtar writes 7-Zip and xz
   archives with less memory now instead of giving up. When info is installed, it
   adds the manuals of the packages that were there before it to its menu.
+- That second set was pushed at 20:44 and online at 20:58.
+- For native builds: rpm-build-sparemint brings the usual tools along, 30 specs
+  name the libraries they need, and `tools/check-buildreqs.py` finds what is
+  missing. findutils, grep and gawk were built on MiNT, which makes 17 packages.
 - The install test checks now that memory protection is on and works: one
   program tries to read the memory of another and must be stopped.
 
