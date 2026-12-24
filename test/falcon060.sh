@@ -7,7 +7,7 @@
 #       test/falcon060.sh SITE/68020 [SECONDS]
 #
 # SITE/68020 holds the packages and sparemint2-test-68020.tar.gz (the test for
-# real machines, tools/make-testset.py). HATARI may be the Windows program,
+# real machines, build/test-archive.sh). HATARI may be the Windows program,
 # started from WSL. TOS is a Falcon TOS or EmuTOS.
 #
 # Three checks of run.sh fail here and pass on a real Falcon 060: awk needs
