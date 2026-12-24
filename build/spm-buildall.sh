@@ -35,7 +35,7 @@ minicom arj timezone
 which time bc ed units util-linux dialog vim inetutils lynx sysklogd cronie logrotate
 screen ctags indent gnupg figlet lrzsz zsh joe hexedit diffstat gperf dos2unix mutt libtool
 pcre2 lzo cflow cproto netcat sharutils sox lzip
-glib2 mc python3 tcsh rcs byacc gifsicle ncftp
+glib2 mc python3 tcsh sl moon-buggy rcs byacc gifsicle ncftp
 ghostscript links cvs tin mtools ncdu antiword
 mintbin mintlib binutils gcc rpm-build-sparemint"
 # the base system once more for the 68000, without an FPU. These use the

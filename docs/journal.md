@@ -23,6 +23,7 @@ in Finnish time. Details are in the commit messages and in
   sed, time, tree), with the same files as the cross-built ones.
 - New package tcsh 6.24.16. Its line editing, completion and job control work
   on MiNT.
+- New games: moon-buggy 1.1.0 and sl 5.02.
 - `test/falcon060.sh`: the test in Hatari as a Falcon 060 is one script now. It
   takes 8 minutes and tells known failures from new ones.
 - `bootcheck` checks ext2 partitions at boot. Tested on MiNT: a clean
