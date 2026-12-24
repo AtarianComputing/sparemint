@@ -1,0 +1,27 @@
+mintlib has no readlinkat() and no O_DIRECTORY: read the link by its full path.
+
+--- a/libpkgconf/pkg.c
++++ b/libpkgconf/pkg.c
+@@ -89,21 +89,12 @@
+ 		 *
+ 		 * model.
+ 		 */
+-		char basenamebuf[PKGCONF_ITEM_SIZE];
+-		pkgconf_strlcpy(basenamebuf, buf, sizeof(basenamebuf));
+-		const char* targetfilename = basename(basenamebuf);
+-
+ 		char dirnamebuf[PKGCONF_ITEM_SIZE];
+ 		pkgconf_strlcpy(dirnamebuf, buf, sizeof(dirnamebuf));
+ 		const char* targetdir = dirname(dirnamebuf);
+ 
+-		const int dirfd = open(targetdir, O_DIRECTORY);
+-		if (dirfd == -1)
+-			break;
+-
+ 		char sourcebuf[PKGCONF_ITEM_SIZE];
+-		ssize_t len = readlinkat(dirfd, targetfilename, sourcebuf, sizeof(sourcebuf) - 1);
+-		close(dirfd);
++		ssize_t len = readlink(buf, sourcebuf, sizeof(sourcebuf) - 1);
+ 
+ 		if (len == -1)
+ 			break;

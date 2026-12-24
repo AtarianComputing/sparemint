@@ -38,7 +38,9 @@ in Finnish time. Details are in the commit messages and in
   its configure had looked at the build machine's own ncurses, telnet and
   brotli. Fixed for the next set.
 - For the set after it: libarchive 3.8.12 and mp4v2 2.1.4 (both with security
-  fixes), lzip 1.26, cflow 1.8 and dos2unix 7.5.7. When info is installed, it
+  fixes), Ghostscript 10.08.1 (security fixes), lzip 1.26, cflow 1.8, dos2unix
+  7.5.7, sharutils 4.15.2 and pkgconf 2.5.1. bsdtar writes 7-Zip and xz
+  archives with less memory now instead of giving up. When info is installed, it
   adds the manuals of the packages that were there before it to its menu.
 - The install test checks now that memory protection is on and works: one
   program tries to read the memory of another and must be stopped.
@@ -53,6 +55,9 @@ in Finnish time. Details are in the commit messages and in
   dependency checks off; the install test found it. `tools/check-deps.py` now
   compares the versions of the whole set, and a set with such an error is not
   published.
+- findutils never finished building on MiNT: the system sometimes stands still
+  while a program only computes, and one of configure's tests measures speed
+  that way. Builds on MiNT leave that test out now.
 - aalib had its text screen driver only in the published package: its
   configure looks for ncurses.h in the build machine's own /usr/include, and
   only GitHub's machine has one. Now it doesn't depend on that.

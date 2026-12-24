@@ -4,8 +4,8 @@
 
 Summary:        Shows, prints and converts PostScript and PDF
 Name:           %{crossmint}%{pkgname}
-Version:        10.04.0
-Release:        2
+Version:        10.08.1
+Release:        1
 License:        AGPL-3.0-or-later
 Group:          Productivity/Office/Other
 
@@ -16,7 +16,7 @@ Prefix:         %{_rpmint_target_prefix}
 Docdir:         %{_isysroot}%{_rpmint_target_prefix}/share/doc/packages
 BuildRoot:      %{_tmppath}/%{name}-root
 
-Source0: https://github.com/ArtifexSoftware/ghostpdl-downloads/releases/download/gs10040/ghostscript-%{version}.tar.xz
+Source0: https://github.com/ArtifexSoftware/ghostpdl-downloads/releases/download/gs10081/ghostscript-%{version}.tar.xz
 Source1: patches/automake/mintelf-config.sub
 
 %rpmint_essential
@@ -111,6 +111,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Thu Dec 24 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Update to 10.08.1 (security fixes)
+
 * Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Smaller programs: unused functions and tables are left out
 

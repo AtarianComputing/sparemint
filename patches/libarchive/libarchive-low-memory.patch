@@ -1,0 +1,37 @@
+Too little memory for the wanted level: use a lower one, like our xz does,
+instead of giving up. bsdtar --format 7zip and bsdtar -cJ failed on machines
+with less than about 100 MB of free memory.
+
+--- a/libarchive/archive_write_add_filter_xz.c
++++ b/libarchive/archive_write_add_filter_xz.c
+@@ -347,6 +347,14 @@
+ 		xz->lzmafilters[1].id = LZMA_VLI_UNKNOWN;/* Terminate */
+ 	}
+ 	ret = archive_compressor_xz_init_stream(f, xz);
++	/* level 6 needs 94 MB: try with less */
++	while (ret != ARCHIVE_OK && archive_errno(f->archive) == ENOMEM &&
++	    f->code != ARCHIVE_FILTER_LZIP && xz->compression_level > 0) {
++		archive_clear_error(f->archive);
++		xz->compression_level--;
++		lzma_lzma_preset(&xz->lzma_opt, xz->compression_level);
++		ret = archive_compressor_xz_init_stream(f, xz);
++	}
+ 	if (ret == LZMA_OK) {
+ 		return (ARCHIVE_OK);
+ 	}
+--- a/libarchive/archive_write_set_format_7zip.c
++++ b/libarchive/archive_write_set_format_7zip.c
+@@ -2118,6 +2118,13 @@
+ 	case LZMA_MEM_ERROR:
+ 		free(strm);
+ 		lastrm->real_stream = NULL;
++		if (level > 0) {
++			/* level 6 needs 94 MB: try with less */
++			free(lastrm->props);
++			lastrm->props = NULL;
++			return (compression_init_encoder_lzma(a, lastrm,
++			    level - 1, filter_id));
++		}
+ 		archive_set_error(a, ENOMEM,
+ 		    "Internal error initializing compression library: "
+ 		    "Cannot allocate memory");

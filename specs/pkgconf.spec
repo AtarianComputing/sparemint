@@ -4,8 +4,8 @@
 
 Summary:        Package compiler and linker metadata toolkit (pkg-config)
 Name:           %{crossmint}%{pkgname}
-Version:        2.3.0
-Release:        3
+Version:        2.5.1
+Release:        1
 License:        ISC
 Group:          Development/Tools/Building
 
@@ -18,6 +18,7 @@ BuildRoot:      %{_tmppath}/%{name}-root
 
 Source0:        https://distfiles.ariadne.space/pkgconf/%{pkgname}-%{version}.tar.xz
 Source1:        patches/automake/mintelf-config.sub
+Patch0:         patches/pkgconf/pkgconf-no-readlinkat.patch
 
 Provides:       pkgconfig = %{version}
 Provides:       pkg-config = %{version}
@@ -35,6 +36,7 @@ for development libraries. It is a drop-in replacement for pkg-config.
 %prep
 [ "%{buildroot}" == "/" -o "%{buildroot}" == "" ] && exit 1
 %setup -q -n %{pkgname}-%{version}
+%patch0 -p1
 find . -name config.sub -exec cp %{S:1} '{}' \;
 
 %build
@@ -98,6 +100,9 @@ done
 %{_isysroot}%{_rpmint_target_prefix}/share/man
 
 %changelog
+* Thu Dec 24 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Update to 2.5.1
+
 * Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Smaller programs: unused functions and tables are left out
 

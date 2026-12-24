@@ -25,6 +25,7 @@ BuildRoot:      %{_tmppath}/%{name}-root
 Source0: https://github.com/libarchive/libarchive/releases/download/v%{version}/libarchive-%{version}.tar.xz
 Source1: patches/automake/mintelf-config.sub
 Patch0: patches/%{pkgname}/libarchive-mint-filetypes.patch
+Patch1: patches/%{pkgname}/libarchive-low-memory.patch
 
 %rpmint_essential
 BuildRequires:  autoconf
@@ -61,6 +62,7 @@ and 6.
 %prep
 %setup -q -n %{pkgname}-%{version}
 %patch0 -p1
+%patch1 -p1
 
 cp %{S:1} build/autoconf/config.sub
 # mintlib's st_mtim only has the nanoseconds
@@ -153,6 +155,7 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 %changelog
 * Thu Dec 24 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Update to 3.8.12 (security and bug fixes)
+- bsdtar: 7-Zip and xz archives also on machines with less memory
 
 * Thu Dec 24 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - libarchive.pc: no path of the build machine

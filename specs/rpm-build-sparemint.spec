@@ -5,7 +5,7 @@
 Summary:        Build SpareMiNT 2 packages on the Atari
 Name:           %{crossmint}%{pkgname}
 Version:        2.0
-Release:        1
+Release:        2
 License:        GPL-3.0-or-later
 Group:          System/Packages
 
@@ -80,5 +80,8 @@ done
 /usr/bin/*
 
 %changelog
+* Thu Dec 24 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- No speed test of strcasestr(): MiNT sometimes stood still in it
+
 * Thu Dec 24 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - New package: the build rules for rpmbuild on the Atari

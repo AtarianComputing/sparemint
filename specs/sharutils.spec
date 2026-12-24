@@ -4,8 +4,8 @@
 
 Summary:        Text files that contain others: shar and uuencode
 Name:           %{crossmint}%{pkgname}
-Version:        4.15
-Release:        2
+Version:        4.15.2
+Release:        1
 License:        GPL-3.0-or-later
 Group:          Productivity/Archiving/Compression
 
@@ -121,6 +121,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Thu Dec 24 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Update to 4.15.2
+
 * Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Smaller programs: unused functions and tables are left out
 
