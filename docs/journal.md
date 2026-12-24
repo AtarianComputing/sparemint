@@ -5,6 +5,31 @@ decided, and where the project stood in the evening. Newest day first, times
 in Finnish time. Details are in the commit messages and in
 [findings.md](findings.md); what MiNT lacks is in [mint-gaps.md](mint-gaps.md).
 
+## 24 December 2026
+
+**Done**
+- The set with the smaller programs was pushed at 00:49; GitHub had built it
+  by 04:15: 235 packages for 68020 and up, 74 for the 68000, and the second
+  test archive for real machines.
+- `tools/check-live.py` compares the published packages with the ones that
+  were tested, file by file, and `tools/check-paths.py` finds scripts and
+  programs that refer to the build machine.
+
+**Broke, and why**
+- mc can't open zip files: its helper calls `unzip` with a path of the build
+  machine. glib-genmarshal, glib-mkenums and psl-make-dafsa call a `python`
+  that no package has (it is `python3`), and Magick-config and libarchive.pc
+  had paths of the build machine. All fixed for the next set.
+- aalib had its text screen driver only in the published package: its
+  configure looks for ncurses.h in the build machine's own /usr/include, and
+  only GitHub's machine has one. Now it doesn't depend on that.
+
+**Measured**
+- The new test archive ran to its end in Hatari as a Falcon 060, and curl
+  reports "Connection refused" as it should. Three tests fail there because
+  that setup lacks the 68060's software for functions such as `fetox`; on a
+  real Falcon 060 they passed with the first archive.
+
 ## 23 December 2026
 
 **Done**

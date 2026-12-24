@@ -1,0 +1,57 @@
+#!/usr/bin/env python3
+"""check-paths.py: programs and scripts that look for things of the build machine
+
+  tools/check-paths.py DIR
+
+DIR is the folder of one CPU's packages (the site's 68020/). It lists
+- files with a path of the cross build in them (sys-root, hosttools, the
+  build folder). Harmless in comments and manuals, a bug where a program or
+  script uses it: mc called unzip that way.
+- scripts whose interpreter no package has ("#!/usr/bin/python").
+Debug names of the compiler's library in programs are not looked at.
+"""
+import glob
+import os
+import re
+import stat
+import sys
+import tempfile
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import rpmtool                                                    # noqa: E402
+
+if len(sys.argv) != 2:
+    sys.exit(__doc__)
+PATH = re.compile(rb'/(?:hosttools|sys-root|spm-build)/')
+have, scripts = set(), []
+for f in sorted(glob.glob(os.path.join(sys.argv[1], '**', '*.rpm'), recursive=True)):
+    if f.endswith('.src.rpm'):
+        continue
+    h, data = rpmtool.parse(f)
+    have.update(rpmtool.filelist(h))
+    with tempfile.TemporaryDirectory() as d:
+        rpmtool.unpack(rpmtool.decompress(data, h.get('PAYLOADCOMPRESSOR')), d)
+        for r, _, names in os.walk(d):
+            for n in names:
+                p = os.path.join(r, n)
+                if not stat.S_ISREG(os.lstat(p).st_mode):
+                    continue
+                with open(p, 'rb') as g:
+                    x = g.read()
+                name = p[len(d):]
+                if x[:8] == b'!<arch>\n' or x[:2] == b'\x1f\x8b':
+                    continue
+                hit = PATH.search(x)
+                if hit:
+                    text = re.split(rb'[^ -~]', x[max(0, hit.start() - 60):hit.start()])[-1] + \
+                        re.split(rb'[^ -~]', x[hit.start():hit.start() + 60])[0]
+                    print('PATH %s %s: %s' % (h['NAME'], name, text.decode()))
+                if x[:2] == b'#!' and os.lstat(p).st_mode & 0o111 and '/share/doc/' not in name:
+                    w = x[2:].split(b'\n')[0].decode('latin1').split()
+                    if w and os.path.basename(w[0]) == 'env' and len(w) > 1:
+                        w = [w[1]]
+                    if w:
+                        scripts.append((h['NAME'], name, w[0]))
+for pkg, name, i in scripts:
+    if not any(c in have for c in ([i] if i[0] == '/' else ['/bin/' + i, '/usr/bin/' + i])):
+        print('INTERPRETER %s %s: %s' % (pkg, name, i))
