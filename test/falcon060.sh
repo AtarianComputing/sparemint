@@ -98,6 +98,14 @@ for ((i = 0; i < SECS; i += 5)); do
 	! grep -aq '^[0-9]* END' "$T/log" || break
 done
 kill $H 2>/dev/null || :
+# started from WSL, that ends only the Linux side: end the Windows program that
+# has our disk image open, and no other Hatari
+case $HATARI in *.exe)
+	D=$(w "$T/disk.img") WSLENV=$WSLENV:D powershell.exe -NoProfile -Command '
+		Get-CimInstance Win32_Process -Filter "Name='\''hatari.exe'\''" |
+		Where-Object { $_.CommandLine.Contains($env:D) } |
+		ForEach-Object { Stop-Process -Id $_.ProcessId -Force }' </dev/null || :;;
+esac
 # "name  OK  1.5s"; when MiNT stopped the program, its message comes after the
 # name, and the result is on the next line
 tr -d '\033\r' < "$T/log" | awk '
