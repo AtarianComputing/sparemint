@@ -20,7 +20,8 @@ in Finnish time. Details are in the commit messages and in
   which came out the same as the cross-built ones, except that gzip had no
   zless, because its configure looks for less.
 - Eight more packages built on MiNT itself (bc, cpio, diffstat, less, make,
-  sed, time, tree), with the same files as the cross-built ones.
+  sed, time, tree), with the same files as the cross-built ones, then ed and
+  patch.
 - New package tcsh 6.24.16. Its line editing, completion and job control work
   on MiNT.
 - New games: moon-buggy 1.1.0 and sl 5.02.
