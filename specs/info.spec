@@ -1,11 +1,15 @@
 %define pkgname info
 
+# makeinfo's own Perl modules are not in Perl's folders
+%global __requires_exclude ^perl\\(.*$
+%global __provides_exclude ^perl\\(.*$
+
 %rpmint_header
 
 Summary:        install-info: maintain the Info directory (from GNU Texinfo)
 Name:           %{crossmint}%{pkgname}
 Version:        7.3
-Release:        3
+Release:        4
 License:        GPL-3.0-or-later
 Group:          Productivity/Publishing/Texinfo
 
@@ -31,8 +35,19 @@ Requires:       gzip
 %description
 install-info adds and removes entries in the Info directory file
 (/usr/share/info/dir). Packages with Info manuals run it when they are
-installed or removed. This package holds only install-info from GNU
-Texinfo; the documentation tools (makeinfo, info reader) come separately.
+installed or removed. info is the reader for the manuals. The tools that make
+manuals are in the package texinfo.
+
+%package -n %{crossmint}texinfo
+Summary:        GNU Texinfo: makes manuals (makeinfo)
+Group:          Productivity/Publishing/Texinfo
+Requires:       perl
+Requires:       %{crossmint}info
+
+%description -n %{crossmint}texinfo
+makeinfo turns the source of a GNU manual (.texi) into an Info file, plain
+text, HTML or DocBook. Many packages need it when they are built.
+pod2texi converts Perl's documentation to Texinfo.
 
 %prep
 [ "%{buildroot}" == "/" -o "%{buildroot}" == "" ] && exit 1
@@ -76,6 +91,14 @@ do
 	make -C info DESTDIR=%{buildroot}%{_rpmint_sysroot} install
 	make -C man DESTDIR=%{buildroot}%{_rpmint_sysroot} man_MANS="install-info.1 info.1" install-man1
 
+	# makeinfo is written in Perl
+	make -C tta
+	make -C tta DESTDIR=%{buildroot}%{_rpmint_sysroot} install
+	make -C Pod-Simple-Texinfo
+	make -C Pod-Simple-Texinfo DESTDIR=%{buildroot}%{_rpmint_sysroot} install
+	make -C util DESTDIR=%{buildroot}%{_rpmint_sysroot} install-nobase_dist_pkgdataDATA
+	make -C man DESTDIR=%{buildroot}%{_rpmint_sysroot} man_MANS="makeinfo.1 texi2any.1 pod2texi.1" install-man1
+
 	# Thorsten's packages require /sbin/install-info
 	mkdir -p %{buildroot}%{_rpmint_sysroot}/sbin
 	ln -sf ..%{_rpmint_target_prefix}/bin/install-info %{buildroot}%{_rpmint_sysroot}/sbin/install-info
@@ -111,10 +134,27 @@ fi
 %{_isysroot}%{_rpmint_target_prefix}/bin/info
 %{_isysroot}/sbin/install-info
 %dir %{_isysroot}%{_rpmint_target_prefix}/share/info
-%{_isysroot}%{_rpmint_target_prefix}/share/man/man1/*
-%{_isysroot}%{_rpmint_target_prefix}/share/texinfo
+%{_isysroot}%{_rpmint_target_prefix}/share/man/man1/info.1*
+%{_isysroot}%{_rpmint_target_prefix}/share/man/man1/install-info.1*
+%{_isysroot}%{_rpmint_target_prefix}/share/texinfo/info-hooks
+
+%files -n %{crossmint}texinfo
+%defattr(-,root,root)
+%license COPYING
+%{_isysroot}%{_rpmint_target_prefix}/bin/makeinfo
+%{_isysroot}%{_rpmint_target_prefix}/bin/texi2any
+%{_isysroot}%{_rpmint_target_prefix}/bin/pod2texi
+%{_isysroot}%{_rpmint_target_prefix}/share/man/man1/makeinfo.1*
+%{_isysroot}%{_rpmint_target_prefix}/share/man/man1/texi2any.1*
+%{_isysroot}%{_rpmint_target_prefix}/share/man/man1/pod2texi.1*
+%{_isysroot}%{_rpmint_target_prefix}/share/texi2any
+%{_isysroot}%{_rpmint_target_prefix}/share/texinfo/htmlxref.d
+%{_isysroot}%{_rpmint_target_prefix}/share/texinfo/texinfo.dtd
 
 %changelog
+* Thu Dec 24 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- New package texinfo: makeinfo
+
 * Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Smaller programs: unused functions and tables are left out
 

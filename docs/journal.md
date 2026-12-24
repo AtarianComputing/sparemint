@@ -14,6 +14,8 @@ in Finnish time. Details are in the commit messages and in
 - `tools/check-live.py` compares the published packages with the ones that
   were tested, file by file, and `tools/check-paths.py` finds scripts and
   programs that refer to the build machine.
+- New package texinfo with makeinfo. Packages with manuals need it when they
+  are built on the Atari, and it makes Info, text and HTML files.
 
 **Broke, and why**
 - mc can't open zip files: its helper calls `unzip` with a path of the build
@@ -23,6 +25,13 @@ in Finnish time. Details are in the commit messages and in
 - aalib had its text screen driver only in the published package: its
   configure looks for ncurses.h in the build machine's own /usr/include, and
   only GitHub's machine has one. Now it doesn't depend on that.
+- groff had sample PDFs and fonts for PDF files only when the build machine
+  had Ghostscript. Now it never uses it.
+- rpm-build's Python scripts called `python`, too, and took Python 3.11 for 3.1.
+- Building `which` on MiNT never ended: all files in its archive are from
+  1970, MiNT has no dates before 1980, and make ran configure 27 times before
+  the test was stopped. The rules for building on the Atari now raise such
+  dates.
 
 **Measured**
 - The new test archive ran to its end in Hatari as a Falcon 060, and curl
