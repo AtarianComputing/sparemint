@@ -268,6 +268,10 @@ timeout 5 watch -g -n 1 date < /dev/console > /dev/null 2>&1 && echo "watch OK"
 ping -c 1 127.0.0.1 | grep -q '1 packets received\|1 received' && echo "ping OK"
 grep -q '^tester:' /etc/passwd || useradd -m tester
 su tester -c 'ping -c 1 127.0.0.1' | grep -q '1 packets received\|1 received' && echo "ping as a user OK"
+echo "== tcsh"
+printf 'set n = 0\nforeach i ( a b c )\n@ n++\nend\nif ( $n == 3 ) echo "tcsh $n OK"\n' > /tmp/t.csh; tcsh -f /tmp/t.csh
+[ "$(makeinfo --version 2>/dev/null | head -1 | grep -c texi2any)" = 1 ] && echo "makeinfo OK"
+/bin/dash /sbin/bootcheck; echo "bootcheck rc=$? (0)"
 echo "== everyday commands"
 umask 022; rm -rf /tmp/ev; mkdir -p /tmp/ev; cd /tmp/ev
 [ "$(which ls)" = /bin/ls -o "$(which ls)" = /usr/bin/ls ] && ! which nonesuch > /dev/null 2>&1 && echo "which OK"
