@@ -5,6 +5,21 @@ decided, and where the project stood in the evening. Newest day first, times
 in Finnish time. Details are in the commit messages and in
 [findings.md](findings.md); what MiNT lacks is in [mint-gaps.md](mint-gaps.md).
 
+## 25 December 2026
+
+**Done**
+- 25 packages are built on MiNT itself so far, with the same files as the
+  cross-built ones. New since yesterday evening: dos2unix, diffutils, findutils,
+  grep, gawk, m4, nano, rsync and tar, and the libraries zlib, expat, popt and
+  file (libmagic).
+- Libraries built on MiNT are for all three CPUs now, as in the published
+  packages. Before, only the computer's own CPU was built: file stopped with an
+  error, and zlib would have made an incomplete package.
+- bzip2 and giflib made their manuals with xsltproc, which SpareMiNT doesn't
+  have. They take the finished ones of their source archives now. xz and libpsl
+  leave out translations on the Atari, too.
+- Ten specs asked for packages by names that don't exist here.
+
 ## 24 December 2026
 
 **Done**

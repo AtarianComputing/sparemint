@@ -379,6 +379,22 @@ All three work. Before, make crashed with sed's makefile, because of a fault in
 mintlib's `strndup()` ([mint-gaps.md](mint-gaps.md)). Programs that need a patch
 in our packages need it here as well: tree stops at `langinfo.h`.
 
+With the package rpm-build-sparemint, rpm builds our source packages the same
+way (25 December 2026, times for the whole package):
+
+| Package | Time | Package | Time |
+| --- | ---: | --- | ---: |
+| dos2unix 7.5.7 | 41 s | m4 1.4.21 | 1478 s |
+| zlib 1.4 | 431 s | grep 3.12 | 1496 s |
+| popt 1.19 | 609 s | file 5.48 | 1646 s |
+| rsync 3.5.2 | 796 s | tar 1.35 | 1808 s |
+| expat 2.11.0 | 910 s | findutils | 1917 s |
+| nano 9.4 | 1227 s | gawk 5.4.2 | 1977 s |
+| diffutils | 1341 s | xz 5.8.5 | 2017 s |
+
+Packages with libraries (zlib, popt, expat, file, xz) are built three times, for
+the 68000, the 68020 to 68060 and the ColdFire.
+
 ## Python
 
 Python 3.11.8 is built from Thorsten's spec, with these changes:
