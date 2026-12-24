@@ -43,7 +43,7 @@ BuildRequires:  cross-mint-libxml2-devel
 %else
 BuildRequires:  libbz2-devel
 BuildRequires:  zlib-devel
-BuildRequires:  xz-devel
+BuildRequires:  xz
 BuildRequires:  zstd-devel
 BuildRequires:  libxml2-devel
 %endif

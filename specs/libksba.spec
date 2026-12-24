@@ -24,7 +24,6 @@ Source0: https://www.gnupg.org/ftp/gcrypt/libksba/libksba-%{version}.tar.bz2
 Source1: patches/automake/mintelf-config.sub
 
 %rpmint_essential
-BuildRequires:  %{crossmint}libgpg-error
 BuildRequires:  autoconf
 BuildRequires:  automake
 BuildRequires:  libtool
@@ -34,7 +33,7 @@ BuildRequires:  make
 %if "%{buildtype}" == "cross"
 BuildRequires:  cross-mint-libgpg-error
 %else
-BuildRequires:  libgpg-error-devel
+BuildRequires:  libgpg-error
 %endif
 
 %rpmint_build_arch

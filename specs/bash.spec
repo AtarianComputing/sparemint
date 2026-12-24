@@ -77,7 +77,6 @@ BuildRequires:  automake
 BuildRequires:  make
 BuildRequires:  bison
 BuildRequires:  %{crossmint}ncurses
-BuildRequires:  %{crossmint}libreadline7
 
 %rpmint_build_arch
 

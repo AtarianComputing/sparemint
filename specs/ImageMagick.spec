@@ -21,7 +21,6 @@ BuildRequires : %{crossmint}libpng-devel
 BuildRequires : %{crossmint}libtiff-devel
 BuildRequires : %{crossmint}libgif-devel
 BuildRequires : %{crossmint}zlib-devel
-BuildRequires : %{crossmint}XFree86-devel
 BuildRequires : %{crossmint}libwmf-devel
 BuildRequires : %{crossmint}libxml2-devel >= 2.0
 Requires      : bzip2

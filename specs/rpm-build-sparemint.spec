@@ -62,8 +62,8 @@ SpareMiNT 2:
     rpmbuild --rebuild --target m68020-atari-mint sed-4.10-2.src.rpm
 
 It contains the build rules of SpareMiNT 2 and the names under which the
-specs call the compiler's tools. The result is for this computer's set of
-packages only (68020 to 68060 with FPU, or 68000).
+specs call the compiler's tools. The programs are for this computer's set of
+packages only (68020 to 68060 with FPU, or 68000), libraries for all CPUs.
 
 %prep
 
@@ -91,6 +91,7 @@ done
 - Brings autoconf, automake, libtool, bison, flex, gettext and libiconv along:
   gawk, grep and tar didn't build without them
 - autoreconf does without autopoint, which wants a newer gettext
+- Libraries are built for all three CPUs, as in the published packages
 
 * Thu Dec 24 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - No speed test of strcasestr(): MiNT sometimes stood still in it

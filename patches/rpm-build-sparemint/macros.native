@@ -5,10 +5,11 @@
 # our gcc and binutils are called m68k-atari-mintelf-* here, too
 %_rpmint_target           m68k-atari-mintelf
 
-# only for the CPU this set is for; libraries as well
+# programs only for the CPU this set is for. Libraries are built for all three
+# CPUs (%spm_all_cpus of macros.sparemint), as in the published packages. For a
+# quick build for one CPU: --define 'spm_all_cpus 020' (not to be installed)
 %buildtype                @BUILDTYPE@
 %_rpmint_buildtype        native
-%spm_all_cpus             @BUILDTYPE@
 
 # the libraries are in the usual places, not in a sys-root
 %_rpmint_cross_pkgconfigdir /usr/lib/pkgconfig

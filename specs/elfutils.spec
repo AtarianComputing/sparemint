@@ -32,7 +32,7 @@ BuildRequires:  flex
 BuildRequires:  %{crossmint}gcc-c++
 BuildRequires:  %{crossmint}libbz2-devel
 BuildRequires:  %{crossmint}libzstd-devel
-BuildRequires:  %{crossmint}xz-devel
+BuildRequires:  %{crossmint}xz
 BuildRequires:  %{crossmint}zlib-devel
 BuildRequires:  %{crossmint}zstd
 Provides:       %{crossmint}libelf-devel

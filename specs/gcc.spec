@@ -18,9 +18,9 @@ BuildRoot:      %{_tmppath}/%{name}-root
 
 Source0: https://github.com/freemint/m68k-atari-mint-gcc/archive/%{commit}.tar.gz#/mint-gcc-%{commit}.tar.gz
 
-BuildRequires:  cross-mint-gmp-devel
-BuildRequires:  cross-mint-mpfr-devel
-BuildRequires:  cross-mint-mpc-devel
+BuildRequires:  %{crossmint}gmp
+BuildRequires:  %{crossmint}mpfr
+BuildRequires:  %{crossmint}mpc
 Requires:       binutils mintlib fdlibm
 Provides:       c_compiler
 

@@ -24,7 +24,6 @@ Source0: https://github.com/rockdaboot/libpsl/releases/download/%{version}/libps
 Source1: patches/automake/mintelf-config.sub
 
 %rpmint_essential
-BuildRequires:  %{crossmint}libunistring
 BuildRequires:  autoconf
 BuildRequires:  automake
 BuildRequires:  libtool
@@ -36,7 +35,7 @@ BuildRequires:  cross-mint-libidn2
 BuildRequires:  cross-mint-libunistring
 %else
 BuildRequires:  pkgconfig(libidn2)
-BuildRequires:  libunistring-devel
+BuildRequires:  libunistring
 %endif
 
 %rpmint_build_arch
