@@ -33,7 +33,10 @@ in Finnish time. Details are in the commit messages and in
   because MiNT unmounts it as long as no file on it is open. The idea is from
   AtarianComputing's own mint.cnf; EasyMiNT keeps copies of the programs on C: for this.
 
-- The set with the new packages was pushed at 14:36: 240 packages.
+- The set with the new packages was pushed at 14:36 and online at 15:09: 240
+  packages. The published files are the ones that were tested, except lynx:
+  its configure had looked at the build machine's own ncurses, telnet and
+  brotli. Fixed for the next set.
 - For the set after it: libarchive 3.8.12 and mp4v2 2.1.4 (both with security
   fixes), lzip 1.26, cflow 1.8 and dos2unix 7.5.7. When info is installed, it
   adds the manuals of the packages that were there before it to its menu.

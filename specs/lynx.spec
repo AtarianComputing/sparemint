@@ -7,7 +7,7 @@
 Summary:        A web browser for the text screen
 Name:           %{crossmint}%{pkgname}
 Version:        2.9.3
-Release:        2
+Release:        3
 License:        GPL-2.0-only
 Group:          Productivity/Networking/Web/Browsers
 
@@ -61,6 +61,11 @@ CONFIGURE_FLAGS="--host=${TARGET} --prefix=%{_rpmint_target_prefix} ${CONFIGURE_
 	--libdir=/etc
 "
 STACKSIZE="-Wl,-stack,256k"
+# the programs of SpareMiNT, not those of the build machine (empty: we have none)
+export ac_cv_prog_NCURSES_CONFIG=none
+export ac_cv_path_TELNET=/usr/bin/telnet ac_cv_path_ZIP=/usr/bin/zip ac_cv_path_UNZIP=/usr/bin/unzip
+export ac_cv_path_ZSTD=/usr/bin/zstd ac_cv_path_UUDECODE=/usr/bin/uudecode
+export ac_cv_path_BROTLI= ac_cv_path_COMPRESS= ac_cv_path_RLOGIN= ac_cv_path_TN3270=
 
 #
 # there are no libraries in this package, so we
@@ -125,6 +130,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Thu Dec 24 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- telnet links work and brotli is not offered, whatever the build machine has
+
 * Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Smaller programs: unused functions and tables are left out
 
