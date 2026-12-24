@@ -64,6 +64,7 @@ COMMON_CFLAGS="-O2 -fomit-frame-pointer"
 CONFIGURE_FLAGS="--host=${TARGET} --prefix=%{_rpmint_target_prefix} ${CONFIGURE_FLAGS_AMIGAOS}
     --docdir=%{_rpmint_target_prefix}/share/doc/%{pkgname}
     --enable-static
+    --disable-nls
     --disable-gtk-doc \
     --with-psl-file=%{_rpmint_target_prefix}/share/publicsuffix/public_suffix_list.dat
     --with-psl-distfile=%{_rpmint_target_prefix}/share/publicsuffix/public_suffix_list.dafsa

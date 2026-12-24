@@ -5,7 +5,7 @@
 Summary:        A Library for Working with GIF Images
 Name:           %{crossmint}%{pkgname}
 Version:        5.2.2
-Release:        2
+Release:        3
 License:        MIT
 Group:          Development/Libraries/C and C++
 
@@ -39,6 +39,8 @@ have expired, giflib can again be used instead of libungif.
 %prep
 [ "%{buildroot}" == "/" -o "%{buildroot}" == "" ] && exit 1
 %setup -q -n %{pkgname}-%{version}
+# "make clean" deletes them; making them again needs xsltproc
+mkdir man && cp doc/*.1 man
 
 
 %build
@@ -64,9 +66,7 @@ for CPU in ${ALL_CPUS}; do
 	install -m 755 $P $D/bin
 	install -m 644 gif_lib.h $D/include
 	install -m 644 libgif.a $D/lib$multilibdir
-	for p in $P; do
-		xsltproc --nonet -o $D/share/man/man1/ http://docbook.sourceforge.net/release/xsl/current/manpages/docbook.xsl doc/$p.xml
-	done
+	for p in $P; do install -m 644 man/$p.1 $D/share/man/man1; done
 
 	# remove obsolete pkg config files for multilibs
 	%rpmint_remove_pkg_configs
@@ -91,7 +91,6 @@ done
 %rpmint_cflags
 
 %rpmint_strip_archives
-# SpareMiNT: the manuals need xmlto on the build host
 mkdir -p %{buildroot}%{_isysroot}%{_rpmint_target_prefix}/share
 
 %if "%{buildtype}" == "cross"
@@ -120,6 +119,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Fri Dec 25 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- The manuals are those of the source archive: builds on the Atari as well
+
 * Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Smaller programs: unused functions and tables are left out
 

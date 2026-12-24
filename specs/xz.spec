@@ -60,6 +60,7 @@ COMMON_CFLAGS="-O2 -fomit-frame-pointer"
 CONFIGURE_FLAGS="--host=${TARGET} --prefix=%{_rpmint_target_prefix} ${CONFIGURE_FLAGS_AMIGAOS}
     --docdir=%{_rpmint_target_prefix}/share/doc/%{pkgname}
     --disable-threads
+    --disable-nls
 "
 
 [ "%{buildroot}" != "/" ] && rm -rf %{buildroot}

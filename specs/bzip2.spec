@@ -5,7 +5,7 @@
 Summary:        A file compression utility
 Name:           %{crossmint}%{pkgname}
 Version:        1.0.8
-Release:        2
+Release:        3
 License:        BSD-3-Clause
 Group:          Productivity/Archiving/Compression
 
@@ -73,8 +73,10 @@ Documentation for bzip2
 %patch6 -p1
 %patch7 -p1
 %patch8 -p1
-# xmlproc.sh forces XML_CATALOG_FILES=/etc/xml/catalog; use the build's catalogs
-sed -i "/^export XML_CATALOG_FILES=/d" xmlproc.sh
+# manual.html is part of the archive. The makefile deletes it and makes it again
+# with xsltproc, which is not there on the Atari
+mv manual.html manual.dist
+printf '#!/bin/sh\ncp $srcdir/manual.dist manual.html\n' > xmlproc.sh
 
 
 %build
@@ -187,6 +189,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Fri Dec 25 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- The manual is the one of the source archive: builds on the Atari as well
+
 * Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Smaller programs: unused functions and tables are left out
 
