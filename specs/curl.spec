@@ -11,7 +11,7 @@ Name:           cross-mint-%{pkgname}
 Name:           %{pkgname}
 %endif
 Version:        8.24.0
-Release:        3
+Release:        4
 License:        curl
 Group:          Productivity/Networking/Web/Utilities
 
@@ -180,6 +180,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Thu Dec 24 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Rebuild with libpsl
+
 * Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Smaller programs: unused functions and tables are left out
 - No cas instruction, which a 68060 has only for aligned addresses

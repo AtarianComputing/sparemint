@@ -5,7 +5,7 @@
 Summary:        Version control: track changes to files and share them
 Name:           %{crossmint}%{pkgname}
 Version:        2.56.1
-Release:        4
+Release:        5
 License:        GPL-2.0-only
 Group:          Development/Tools/Version Control
 
@@ -174,6 +174,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Thu Dec 24 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Rebuild with curl
+
 * Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Smaller programs: unused functions and tables are left out
 

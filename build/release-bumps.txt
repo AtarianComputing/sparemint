@@ -38,7 +38,6 @@ libxml             3    Wed Dec 23 2026   Rebuild with libiconv
 lua53              2    Wed Dec 23 2026   Smaller programs: unused functions and tables are left out
 mtm                2    Wed Dec 23 2026   Smaller programs: unused functions and tables are left out
 ninja              2    Wed Dec 23 2026   Smaller programs: unused functions and tables are left out
-opkg               3    Wed Dec 23 2026   Smaller programs: unused functions and tables are left out
 ping               2    Wed Dec 23 2026   Smaller programs: unused functions and tables are left out
 povray             3    Wed Dec 23 2026   Smaller programs: unused functions and tables are left out
 smpeg              2    Wed Dec 23 2026   Smaller programs: unused functions and tables are left out
@@ -46,3 +45,8 @@ traceroute         2    Wed Dec 23 2026   Smaller programs: unused functions and
 unzip              1    Wed Dec 23 2026   Smaller programs: unused functions and tables are left out
 windom             2    Wed Dec 23 2026   Smaller programs: unused functions and tables are left out
 zip                1    Wed Dec 23 2026   Smaller programs: unused functions and tables are left out
+#
+# 24 Dec 2026: rebuilt with changed libraries (tools/rebuild-bumps.py)
+opkg               4    Thu Dec 24 2026   Rebuild with libarchive, libpsl
+#
+# 24 Dec 2026: rebuilt with changed libraries (tools/rebuild-bumps.py)
