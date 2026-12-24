@@ -31,6 +31,18 @@ echo "installed: $(rpm -qa | wc -l)"
 # an undefined macro ends up literally in a scriptlet (as %{ext_info} once did)
 bad=$(for p in $(rpm -qa); do rpm -q --scripts "$p" | grep -q '%{' && echo "$p"; done)
 echo "scripts with unexpanded macros: ${bad:-none}"
+echo "== memory protection"
+# memory protection must be on (config: MEM_PROT=YES) and work: a second
+# program reads the memory of a running one and has to end with a bus error.
+# The two are started separately: a program started with vfork and exec can
+# still reach the memory of its starter.
+grep -q "turned off the memory protection" /kern/welcome && echo "memory protection is OFF"
+rm -f /tmp/mp.addr
+perl -e '$s = "x" x 100000; open F, ">/tmp/mp.addr"; printf F "%lu\n", unpack("L", pack("p", $s)); close F; sleep 20' &
+MP=$!; while [ ! -s /tmp/mp.addr ]; do sleep 1; done
+perl -e '$x = unpack("P4", pack("L", $ARGV[0])); print "read: $x\n"' "$(cat /tmp/mp.addr)" 2>/dev/null
+rc=$?; [ $rc = 138 ] && echo "memory protection OK" || echo "memory protection NOT WORKING (rc=$rc, expected 138)"
+kill $MP; wait $MP 2>/dev/null
 echo "== tools"
 for c in "bash --version" "ls --version" "sed --version" "grep --version" \
 	"gawk --version" "find --version" "tar --version" "gzip --version" \
