@@ -10,8 +10,8 @@ Name:           cross-mint-%{pkgname}
 %else
 Name:           %{pkgname}
 %endif
-Version:        3.8.11
-Release:        4
+Version:        3.8.12
+Release:        1
 License:        BSD-2-Clause
 Group:          Productivity/Archiving/Compression
 
@@ -151,6 +151,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Thu Dec 24 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Update to 3.8.12 (security and bug fixes)
+
 * Thu Dec 24 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - libarchive.pc: no path of the build machine
 

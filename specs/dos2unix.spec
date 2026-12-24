@@ -4,8 +4,8 @@
 
 Summary:        Changes the line endings of text files
 Name:           %{crossmint}%{pkgname}
-Version:        7.5.2
-Release:        2
+Version:        7.5.7
+Release:        1
 License:        BSD-2-Clause
 Group:          Productivity/Text/Convertors
 
@@ -102,6 +102,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Thu Dec 24 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Update to 7.5.7
+
 * Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Smaller programs: unused functions and tables are left out
 

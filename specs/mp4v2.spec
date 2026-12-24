@@ -8,8 +8,8 @@ Name:           cross-mint-%{pkgname}
 %else
 Name:           %{pkgname}
 %endif
-Version:        2.1.3
-Release:        2
+Version:        2.1.4
+Release:        1
 License:        MPL-1.1
 Group:          Development/Libraries/C and C++
 
@@ -134,6 +134,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Thu Dec 24 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Update to 2.1.4 (fixes memory errors, among them CVE-2023-33716 to 33720)
+
 * Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Smaller programs: unused functions and tables are left out
 

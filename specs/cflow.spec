@@ -4,8 +4,8 @@
 
 Summary:        Shows which C function calls which
 Name:           %{crossmint}%{pkgname}
-Version:        1.7
-Release:        2
+Version:        1.8
+Release:        1
 License:        GPL-3.0-or-later
 Group:          Development/Tools
 
@@ -19,6 +19,7 @@ BuildRoot:      %{_tmppath}/%{name}-root
 
 Source0: https://ftp.gnu.org/gnu/%{pkgname}/%{pkgname}-%{version}.tar.gz
 Source1: patches/automake/mintelf-config.sub
+Patch0:  patches/%{pkgname}/cflow-no-openat.patch
 
 %rpmint_essential
 BuildRequires:  make
@@ -32,6 +33,7 @@ an indented list.
 %prep
 [ "%{buildroot}" == "/" -o "%{buildroot}" == "" ] && exit 1
 %setup -q -n %{pkgname}-%{version}
+%patch0 -p1
 for f in $(find . -name config.sub); do cp %{S:1} $f; done
 
 %build
@@ -110,9 +112,13 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 %{_isysroot}%{_rpmint_target_prefix}/bin/*
 %{_isysroot}%{_rpmint_target_prefix}/share/man/man*/*
 %{_isysroot}%{_rpmint_target_prefix}/share/info/*
+%{_isysroot}%{_rpmint_target_prefix}/share/cflow
 
 
 %changelog
+* Thu Dec 24 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Update to 1.8
+
 * Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Smaller programs: unused functions and tables are left out
 

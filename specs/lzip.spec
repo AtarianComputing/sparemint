@@ -4,8 +4,8 @@
 
 Summary:        A compressor for files that have to last
 Name:           %{crossmint}%{pkgname}
-Version:        1.25
-Release:        2
+Version:        1.26
+Release:        1
 License:        GPL-2.0-or-later
 Group:          Productivity/Archiving/Compression
 
@@ -112,6 +112,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Thu Dec 24 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Update to 1.26
+
 * Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Smaller programs: unused functions and tables are left out
 

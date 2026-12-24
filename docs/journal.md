@@ -33,6 +33,10 @@ in Finnish time. Details are in the commit messages and in
   because MiNT unmounts it as long as no file on it is open. The idea is from
   AtarianComputing's own mint.cnf; EasyMiNT keeps copies of the programs on C: for this.
 
+- The set with the new packages was pushed at 14:36: 240 packages.
+- For the set after it: libarchive 3.8.12 and mp4v2 2.1.4 (both with security
+  fixes), lzip 1.26, cflow 1.8 and dos2unix 7.5.7. When info is installed, it
+  adds the manuals of the packages that were there before it to its menu.
 - The install test checks now that memory protection is on and works: one
   program tries to read the memory of another and must be stopped.
 

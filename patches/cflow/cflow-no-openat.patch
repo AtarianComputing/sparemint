@@ -1,0 +1,17 @@
+mintlib has no openat(): open the option file by its full path instead.
+
+--- a/src/main.c	2026-12-24 14:48:36.191202611 +0200
++++ b/src/main.c	2026-12-24 14:48:36.211202611 +0200
+@@ -1179,8 +1179,11 @@
+ 	       if (errno != ENOENT)
+ 		    error(0, errno, _("can't open directory %s"), dirname);
+ 	  } else {
+-	       fd = openat(dirfd, file_name, O_RDONLY);
++	       char *path = xmalloc(strlen(dirname) + strlen(file_name) + 2);
+ 	       close(dirfd);
++	       sprintf(path, "%s/%s", dirname, file_name);
++	       fd = open(path, O_RDONLY);
++	       free(path);
+ 	       if (fd == -1) {
+ 		    if (errno != ENOENT)
+ 			 error(EX_FATAL, errno, _("can't open file %s/%s"),

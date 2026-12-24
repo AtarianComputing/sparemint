@@ -10,7 +10,7 @@
 Summary:        install-info: maintain the Info directory (from GNU Texinfo)
 Name:           %{crossmint}%{pkgname}
 Version:        7.3
-Release:        4
+Release:        5
 License:        GPL-3.0-or-later
 Group:          Productivity/Publishing/Texinfo
 
@@ -121,9 +121,11 @@ done
 [ "%{buildroot}" != "/" ] && rm -rf %{buildroot}
 
 %post
-# gzip is installed before install-info
-if [ -f %{_rpmint_target_prefix}/share/info/gzip.info.gz ]; then
-	/sbin/install-info --info-dir=%{_rpmint_target_prefix}/share/info %{_rpmint_target_prefix}/share/info/gzip.info.gz || :
+# manuals of packages that were installed before install-info (gzip, bash, tar ...)
+if [ "$1" = 1 ]; then
+	for f in %{_rpmint_target_prefix}/share/info/*.info.gz; do
+		[ ! -f "$f" ] || /sbin/install-info --quiet --info-dir=%{_rpmint_target_prefix}/share/info "$f" || :
+	done
 fi
 
 
@@ -153,6 +155,9 @@ fi
 %{_isysroot}%{_rpmint_target_prefix}/share/texinfo/texinfo.dtd
 
 %changelog
+* Thu Dec 24 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- The first install adds all manuals that are already there to the Info menu
+
 * Thu Dec 24 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - New package texinfo: makeinfo
 
