@@ -135,8 +135,10 @@ e2fsck -fn e2.img >/dev/null 2>&1; echo "e2fsck clean rc=$? (0)"
 debugfs -w -R "clri cert" e2.img >/dev/null 2>&1
 e2fsck -fy e2.img >/tmp/e2.log 2>&1; echo "e2fsck repair rc=$? (1)"
 e2fsck -fn e2.img >/dev/null 2>&1; echo "e2fsck after repair rc=$? (0)"
-# the root partition is in use: opening it must be refused
-dumpe2fs -h d: 2>&1 | grep -q "not permitted" && echo "e2fsprogs in-use partition refused OK"
+# with a file open on the root partition, opening it for writing must be refused
+exec 7</etc/passwd
+debugfs -w -R quit d: </dev/null 2>&1 | grep -q "Can't lock partition" && echo "e2fsprogs in-use partition refused OK"
+exec 7<&-
 rm -f e2.img; cd /
 echo "== rsync"
 # local copy, an update that must send only the changed file, --delete, and
