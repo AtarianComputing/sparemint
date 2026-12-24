@@ -1,7 +1,8 @@
 %define pkgname info
 
-# makeinfo's own Perl modules are not in Perl's folders
-%global __requires_exclude ^perl\\(.*$
+# makeinfo's own Perl modules are not in Perl's folders; and rpm reads
+# "perl >= 5.00405" as 5.405, newer than any Perl
+%global __requires_exclude ^perl(\\(| >=).*$
 %global __provides_exclude ^perl\\(.*$
 
 %rpmint_header

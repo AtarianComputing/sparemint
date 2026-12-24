@@ -46,6 +46,8 @@ python3 "$REPO/tools/rpmtool.py" index "$M"
 cp "$RPMS"/m68k/*.rpm "$O/m68k/"
 for n in filesystem setup ca-certificates bzip2-doc; do cp "$M/noarch/$n"-[0-9]*.rpm "$O/noarch/"; done
 python3 "$REPO/tools/rpmtool.py" index "$O"
+# every package must be installable from its set, versions included
+for s in "$M" "$O"; do python3 "$REPO/tools/check-deps.py" "$s"; done
 # the archives for tests on real hardware (docs/testing.md)
 for s in "$M" "$O"; do bash "$REPO/build/test-archive.sh" "$s"; done
 # the source rpm of every package: a missing one stops the build

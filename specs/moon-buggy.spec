@@ -91,7 +91,7 @@ done
 %{_isysroot}%{_rpmint_target_prefix}/share/man/man6/*
 %{_isysroot}%{_rpmint_target_prefix}/share/info/moon-buggy.info*
 %dir /var/games/moon-buggy
-%ghost /var/games/moon-buggy/mbscore
+%ghost %attr(0666,root,root) /var/games/moon-buggy/mbscore
 
 %changelog
 * Thu Dec 24 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>

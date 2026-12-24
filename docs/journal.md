@@ -41,6 +41,11 @@ in Finnish time. Details are in the commit messages and in
   machine. glib-genmarshal, glib-mkenums and psl-make-dafsa call a `python`
   that no package has (it is `python3`), and Magick-config and libarchive.pc
   had paths of the build machine. All fixed for the next set.
+- texinfo could not be installed: it asked for "perl >= 5.00405", which rpm
+  reads as 5.405, newer than our Perl. The packages had only been tested with
+  dependency checks off; the install test found it. `tools/check-deps.py` now
+  compares the versions of the whole set, and a set with such an error is not
+  published.
 - aalib had its text screen driver only in the published package: its
   configure looks for ncurses.h in the build machine's own /usr/include, and
   only GitHub's machine has one. Now it doesn't depend on that.
