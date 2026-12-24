@@ -24,3 +24,12 @@
 # those) shows up as one of 1961, and make then runs configure for ever
 %__spec_prep_post         find . ! -newermt 1980-01-01 -exec touch -h -d 1980-01-02 {} + \
 %{___build_post}
+
+# autoreconf calls gettext's autopoint, and many packages ask for a newer one
+# than our 0.19. What it would copy is in their archives anyway.
+%__spec_prep_pre          %{___build_pre} \
+export AUTOPOINT=/bin/true \
+%{nil}
+%__spec_build_pre         %{___build_pre} \
+export AUTOPOINT=/bin/true \
+%{nil}

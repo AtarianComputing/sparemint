@@ -90,6 +90,7 @@ done
 * Thu Dec 24 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Brings autoconf, automake, libtool, bison, flex, gettext and libiconv along:
   gawk, grep and tar didn't build without them
+- autoreconf does without autopoint, which wants a newer gettext
 
 * Thu Dec 24 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - No speed test of strcasestr(): MiNT sometimes stood still in it
