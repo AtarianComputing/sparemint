@@ -33,6 +33,9 @@ in Finnish time. Details are in the commit messages and in
   because MiNT unmounts it as long as no file on it is open. The idea is from
   AtarianComputing's own mint.cnf; EasyMiNT keeps copies of the programs on C: for this.
 
+- The install test checks now that memory protection is on and works: one
+  program tries to read the memory of another and must be stopped.
+
 **Broke, and why**
 - mc can't open zip files: its helper calls `unzip` with a path of the build
   machine. glib-genmarshal, glib-mkenums and psl-make-dafsa call a `python`

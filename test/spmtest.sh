@@ -34,8 +34,8 @@ echo "scripts with unexpanded macros: ${bad:-none}"
 echo "== memory protection"
 # memory protection must be on (config: MEM_PROT=YES) and work: a second
 # program reads the memory of a running one and has to end with a bus error.
-# The two are started separately: a program started with vfork and exec can
-# still reach the memory of its starter.
+# The two are started separately: without KERN_MPFLAGS=1 in mint.cnf, a program
+# started with vfork and exec can still reach the memory of its starter.
 grep -q "turned off the memory protection" /kern/welcome && echo "memory protection is OFF"
 rm -f /tmp/mp.addr
 perl -e '$s = "x" x 100000; open F, ">/tmp/mp.addr"; printf F "%lu\n", unpack("L", pack("p", $s)); close F; sleep 20' &

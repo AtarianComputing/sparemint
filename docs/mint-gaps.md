@@ -65,6 +65,7 @@ paging, and most programs work without it.
 | What | Packages and workaround |
 | --- | --- |
 | `int` is aligned to 2 bytes, not 4, so structures have other sizes than on most systems (Linux on 68k too) | vim: its compiled `while` loops never ended (`patches/vim`) |
+| With memory protection on, a program can still reach the memory of the one that started it, if that used `vfork()` and `exec()`. `KERN_MPFLAGS=1` in `mint.cnf` closes this; it is off by default because N.AES and Atari's AES 4 relied on it (Thomas Binder, MiNT list, 3 January 2001) | none needed; we use strict mode for testing |
 | `syslog()` writes to the pipe `/pipe/log`, not to a socket | sysklogd reads the pipe, util-linux's logger writes to it (`patches/sysklogd`, after Guido Flohr's port of 1.3) |
 | `st_mtim`, `st_atim`, `st_ctim` hold only the nanoseconds; the seconds are in `st_mtime` etc. | nano: `patches/nano`. openssh, sudo: `ac_cv_member_struct_stat_st_mtim=no`. libarchive: bsdunzip uses `st_mtime` |
 | The toolchain has no thread-local storage | pixman: `PIXMAN_NO_TLS`. e2fsprogs: `--disable-tls`. libgcrypt, gdbm: ordinary variables |
