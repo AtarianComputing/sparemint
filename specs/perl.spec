@@ -47,6 +47,8 @@ Patch17: patches/perl/perl-gdbm-compat-link-order.patch
 Patch18: patches/perl/perl-cross-use-correct-strip.patch
 
 %rpmint_essential
+BuildRequires:  %{crossmint}db
+BuildRequires:  %{crossmint}zlib
 BuildRequires:  make
 BuildRequires:  %{crossmint}gdbm >= 1.8.0
 

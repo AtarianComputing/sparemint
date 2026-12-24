@@ -71,6 +71,7 @@ Patch42:        patches/bash/bash-cross-comp.patch
 Patch43:        patches/bash/bash-4.4-childmax.patch
 
 %rpmint_essential
+BuildRequires:  %{crossmint}readline
 BuildRequires:  autoconf
 BuildRequires:  automake
 BuildRequires:  make

@@ -27,6 +27,7 @@ Source4: patches/dhcp/dhcp-dhclient.init
 Patch0:  patches/dhcp/dhcp-3.1.ESV-freemint.patch
 
 %rpmint_essential
+BuildRequires:  groff
 BuildRequires:  make
 
 %rpmint_build_arch

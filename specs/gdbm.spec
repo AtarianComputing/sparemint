@@ -24,6 +24,7 @@ Source0: https://ftp.gnu.org/gnu/gdbm/gdbm-%{version}.tar.gz
 Source1: patches/automake/mintelf-config.sub
 
 %rpmint_essential
+BuildRequires:  %{crossmint}readline
 BuildRequires:  autoconf
 BuildRequires:  automake
 BuildRequires:  libtool

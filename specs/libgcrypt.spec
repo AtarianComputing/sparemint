@@ -25,6 +25,7 @@ Source1: patches/automake/mintelf-config.sub
 Patch0: patches/libgcrypt/libgcrypt-1.12-mint.patch
 
 %rpmint_essential
+BuildRequires:  %{crossmint}libgpg-error
 BuildRequires:  autoconf
 BuildRequires:  automake >= 1.14
 BuildRequires:  libtool

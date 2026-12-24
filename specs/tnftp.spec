@@ -21,6 +21,8 @@ Source1: patches/automake/mintelf-config.sub
 Patch0:  patches/tnftp/tnftp-mint.patch
 
 %rpmint_essential
+BuildRequires:  %{crossmint}openssl
+BuildRequires:  %{crossmint}zlib
 BuildRequires:  autoconf
 BuildRequires:  libtool
 BuildRequires:  pkgconfig

@@ -25,6 +25,7 @@ Source2: patches/mc/langinfo.h
 Patch0: patches/mc/mc-mint.patch
 
 %rpmint_essential
+BuildRequires:  unzip
 BuildRequires:  make
 BuildRequires:  %{crossmint}ncurses
 BuildRequires:  %{crossmint}glib2-devel

@@ -24,6 +24,9 @@ Source1: patches/automake/mintelf-config.sub
 Patch2: patches/gawk/gawk-libexecdir.patch
 
 %rpmint_essential
+BuildRequires:  %{crossmint}gmp
+BuildRequires:  %{crossmint}mpfr
+BuildRequires:  %{crossmint}readline
 BuildRequires:  autoconf
 BuildRequires:  automake
 BuildRequires:  make

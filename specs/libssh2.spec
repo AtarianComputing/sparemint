@@ -24,6 +24,7 @@ Source0: https://libssh2.org/download/%{pkgname}-%{version}.tar.xz
 Source1: patches/automake/mintelf-config.sub
 
 %rpmint_essential
+BuildRequires:  %{crossmint}zlib
 BuildRequires:  pkgconfig
 %if "%{buildtype}" == "cross"
 BuildRequires:  cross-mint-openssl

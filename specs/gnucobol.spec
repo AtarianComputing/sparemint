@@ -24,6 +24,8 @@ Patch0:  patches/gnucobol/gnucobol-CFLAGS.patch
 Patch1:  patches/gnucobol/gnucobol-ltdl.patch
 
 %rpmint_essential
+BuildRequires:  %{crossmint}db
+BuildRequires:  %{crossmint}gmp
 BuildRequires:  libtool
 BuildRequires:  autoconf
 BuildRequires:  automake

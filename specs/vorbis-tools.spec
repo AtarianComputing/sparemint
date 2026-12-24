@@ -26,6 +26,7 @@ Source1: patches/automake/mintelf-config.sub
 Patch1: patches/vorbis-tools/vorbis-tools-cflags.diff
 
 %rpmint_essential
+BuildRequires:  %{crossmint}flac
 BuildRequires:  autoconf
 BuildRequires:  libtool
 BuildRequires:  make

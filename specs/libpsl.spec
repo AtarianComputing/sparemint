@@ -24,6 +24,7 @@ Source0: https://github.com/rockdaboot/libpsl/releases/download/%{version}/libps
 Source1: patches/automake/mintelf-config.sub
 
 %rpmint_essential
+BuildRequires:  %{crossmint}libunistring
 BuildRequires:  autoconf
 BuildRequires:  automake
 BuildRequires:  libtool

@@ -24,6 +24,7 @@ Source1: patches/automake/mintelf-config.sub
 Patch0: patches/sdl_sound/sdl_sound-mint.patch
 
 %rpmint_essential
+BuildRequires:  %{crossmint}ldg
 BuildRequires:  autoconf
 BuildRequires:  libtool
 BuildRequires:  make

@@ -23,6 +23,8 @@ Patch1:  patches/%{pkgname}/newt-mint.patch
 Patch2:  patches/%{pkgname}/newt-autoconf.patch
 
 %rpmint_essential
+BuildRequires:  %{crossmint}popt
+BuildRequires:  %{crossmint}slang
 BuildRequires:  autoconf
 BuildRequires:  make
 Requires:       %{crossmint}slang

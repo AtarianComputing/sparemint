@@ -13,6 +13,7 @@ Packager      : %{packager}
 URL           : http://www.imagemagick.org/
 
 %rpmint_essential
+BuildRequires:  %{crossmint}freetype2-devel
 BuildRequires : %{crossmint}bzip2-devel >= 1.0.1
 BuildRequires : %{crossmint}freetype-devel >= 2.0.2
 BuildRequires : %{crossmint}libjpeg-devel

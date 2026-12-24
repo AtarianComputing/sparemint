@@ -27,6 +27,7 @@ Source0: https://curl.se/download/%{pkgname}-%{version}.tar.xz
 Source1: patches/automake/mintelf-config.sub
 
 %rpmint_essential
+BuildRequires:  %{crossmint}libunistring
 BuildRequires:  autoconf
 BuildRequires:  automake
 BuildRequires:  libtool

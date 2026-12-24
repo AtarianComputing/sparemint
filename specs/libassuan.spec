@@ -25,6 +25,7 @@ Source1: patches/automake/mintelf-config.sub
 Patch0:  patches/%{pkgname}/libassuan-time-include.patch
 
 %rpmint_essential
+BuildRequires:  %{crossmint}libgpg-error
 BuildRequires:  autoconf
 BuildRequires:  automake
 BuildRequires:  libtool

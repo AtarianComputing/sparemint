@@ -40,6 +40,8 @@ Patch16: patches/coreutils/coreutils-mint-symlink-times.patch
 
 
 %rpmint_essential
+BuildRequires:  %{crossmint}gmp
+BuildRequires:  %{crossmint}openssl
 BuildRequires:  autoconf
 BuildRequires:  libtool
 BuildRequires:  make

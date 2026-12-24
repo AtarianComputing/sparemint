@@ -21,6 +21,11 @@ Source1: patches/automake/mintelf-config.sub
 Patch0: patches/libwebp/libwebp-1.6.0-mint.patch
 
 %rpmint_essential
+BuildRequires:  %{crossmint}jpeg
+BuildRequires:  %{crossmint}libpng
+BuildRequires:  %{crossmint}tiff-devel
+BuildRequires:  %{crossmint}zlib
+BuildRequires:  %{crossmint}zstd-devel
 BuildRequires:  autoconf
 BuildRequires:  libtool
 BuildRequires:  make

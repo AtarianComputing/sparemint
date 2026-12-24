@@ -17,6 +17,13 @@ License       : GPL-2.0-or-later
 Group         : System/Packages
 
 %rpmint_essential
+BuildRequires:  %{crossmint}bzip2-devel
+BuildRequires:  %{crossmint}elfutils
+BuildRequires:  %{crossmint}libbeecrypt
+BuildRequires:  %{crossmint}lua53
+BuildRequires:  %{crossmint}popt
+BuildRequires:  %{crossmint}zlib
+BuildRequires:  %{crossmint}zstd-devel
 %if "%{buildtype}" == "cross"
 BuildRequires : cross-mint-gettext-runtime
 BuildRequires : cross-mint-db-devel

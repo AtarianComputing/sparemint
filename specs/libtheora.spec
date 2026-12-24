@@ -24,6 +24,10 @@ Source0: https://downloads.xiph.org/releases/theora/libtheora-%{version}.tar.xz
 Source1: patches/automake/mintelf-config.sub
 
 %rpmint_essential
+BuildRequires:  %{crossmint}libogg
+BuildRequires:  %{crossmint}libpng
+BuildRequires:  %{crossmint}libvorbis
+BuildRequires:  %{crossmint}zlib
 BuildRequires:  autoconf
 BuildRequires:  libtool
 BuildRequires:  make

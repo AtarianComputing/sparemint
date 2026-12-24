@@ -24,6 +24,7 @@ BuildRoot:      %{_tmppath}/%{name}-root
 Source0: https://github.com/rhash/RHash/archive/refs/tags/v%{version}.tar.gz#/rhash-%{version}.tar.gz
 
 %rpmint_essential
+BuildRequires:  %{crossmint}openssl
 BuildRequires:  make
 %if "%{buildtype}" == "cross"
 Provides:       cross-mint-librhash-devel

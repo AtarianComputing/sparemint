@@ -22,6 +22,14 @@ Source0: https://deb.debian.org/debian/pool/main/t/tin/tin_%{version}~20260927.o
 Source1: patches/automake/mintelf-config.sub
 
 %rpmint_essential
+BuildRequires:  %{crossmint}curl
+BuildRequires:  %{crossmint}libidn2
+BuildRequires:  %{crossmint}libpsl
+BuildRequires:  %{crossmint}libssh2
+BuildRequires:  %{crossmint}libunistring
+BuildRequires:  %{crossmint}nghttp2
+BuildRequires:  %{crossmint}openssl
+BuildRequires:  %{crossmint}zlib
 BuildRequires:  make
 BuildRequires:  %{crossmint}ncurses
 Requires:       ncurses

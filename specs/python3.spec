@@ -48,6 +48,7 @@ Patch21:        patches/python3/python3-mint.patch
 Patch22:        patches/python3/python3-gc-align.patch
 
 %rpmint_essential
+BuildRequires:  %{crossmint}bzip2-devel
 BuildRequires:  autoconf
 BuildRequires:  automake
 BuildRequires:  pkgconfig

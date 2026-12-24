@@ -37,6 +37,9 @@ Patch19:  patches/file/file-5.45-clear-invalid.patch
 #Patch23:  patches/file/file-5.32.dif
 
 %rpmint_essential
+BuildRequires:  %{crossmint}bzip2-devel
+BuildRequires:  %{crossmint}zlib
+BuildRequires:  %{crossmint}zstd-devel
 BuildRequires:  autoconf
 BuildRequires:  libtool
 BuildRequires:  make

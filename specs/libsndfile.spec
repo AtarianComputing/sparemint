@@ -24,6 +24,12 @@ Source0: https://github.com/libsndfile/libsndfile/releases/download/%{version}/l
 Source1: patches/automake/mintelf-config.sub
 
 %rpmint_essential
+BuildRequires:  %{crossmint}flac
+BuildRequires:  %{crossmint}lame
+BuildRequires:  %{crossmint}libogg
+BuildRequires:  %{crossmint}libvorbis
+BuildRequires:  %{crossmint}mpg123
+BuildRequires:  %{crossmint}opus
 BuildRequires:  autoconf
 BuildRequires:  libtool
 BuildRequires:  make

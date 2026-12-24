@@ -20,6 +20,8 @@ Source0: https://deb.debian.org/debian/pool/main/l/links2/links2_%{version}.orig
 Source1: patches/automake/mintelf-config.sub
 
 %rpmint_essential
+BuildRequires:  %{crossmint}bzip2-devel
+BuildRequires:  %{crossmint}zstd-devel
 BuildRequires:  make
 BuildRequires:  %{crossmint}openssl
 BuildRequires:  %{crossmint}zlib

@@ -22,6 +22,8 @@ Source0: https://invisible-island.net/archives/lynx/tarballs/lynx%{version}.tar.
 Source1: patches/automake/mintelf-config.sub
 
 %rpmint_essential
+BuildRequires:  %{crossmint}libidn2
+BuildRequires:  %{crossmint}zstd-devel
 BuildRequires:  make
 BuildRequires:  %{crossmint}ncurses
 BuildRequires:  %{crossmint}openssl

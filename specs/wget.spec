@@ -27,6 +27,10 @@ Patch5: patches/wget/wget-remove-env-from-shebang.patch
 Patch6: patches/wget/wget-do-not-propagate-credentials.patch
 
 %rpmint_essential
+BuildRequires:  %{crossmint}libidn2
+BuildRequires:  %{crossmint}libpsl
+BuildRequires:  %{crossmint}libunistring
+BuildRequires:  %{crossmint}zlib
 BuildRequires:  autoconf
 BuildRequires:  automake
 BuildRequires:  make
