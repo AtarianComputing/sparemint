@@ -1,0 +1,83 @@
+%define pkgname rpm-build-sparemint
+
+%rpmint_header
+
+Summary:        Build SpareMiNT 2 packages on the Atari
+Name:           %{crossmint}%{pkgname}
+Version:        2.0
+Release:        1
+License:        GPL-3.0-or-later
+Group:          System/Packages
+
+Packager:       %{packager}
+URL:            https://github.com/AtarianComputing/sparemint
+
+Prefix:         %{_rpmint_target_prefix}
+Docdir:         %{_isysroot}%{_rpmint_target_prefix}/share/doc/packages
+BuildRoot:      %{_tmppath}/%{name}-root
+
+Source0:        patches/rpm/rpm-macros.rpmint
+Source1:        build/macros.sparemint
+Source2:        patches/rpm-build-sparemint/macros.native
+Source3:        patches/rpm-build-sparemint/native.sed
+
+Requires:       rpm-build
+Requires:       gcc
+Requires:       binutils
+Requires:       mintbin
+Requires:       mintlib
+Requires:       make
+Requires:       patch
+Requires:       tar
+Requires:       gzip
+Requires:       bzip2
+Requires:       xz
+Requires:       diffutils
+Requires:       findutils
+Requires:       gawk
+Requires:       grep
+Requires:       sed
+Requires:       file
+Requires:       texinfo
+Recommends:     gcc-c++
+Recommends:     autoconf
+Recommends:     automake
+Recommends:     libtool
+Provides:       mintelf-devel-essential
+
+%rpmint_build_arch
+
+%description
+With this package, rpmbuild on the Atari can build the source rpms of
+SpareMiNT 2:
+
+    rpmbuild --rebuild --target m68020-atari-mint sed-4.10-2.src.rpm
+
+It contains the build rules of SpareMiNT 2 and the names under which the
+specs call the compiler's tools. The result is for this computer's set of
+packages only (68020 to 68060 with FPU, or 68000).
+
+%prep
+
+%build
+
+%install
+D=%{buildroot}/usr/lib/rpm/macros.d
+mkdir -p $D %{buildroot}/usr/bin
+cp %{S:0} $D/macros.rpmint
+cp %{S:1} $D/macros.sparemint
+sed -i -f %{S:3} $D/macros.rpmint $D/macros.sparemint
+if grep 'expr:.*?' $D/*; then echo "an expression is left" >&2; exit 1; fi
+sed 's/@BUILDTYPE@/%{buildtype}/' %{S:2} > $D/macros.sparemint-native
+for t in addr2line ar as c++filt ld nm objcopy objdump ranlib readelf size strings strip stack flags cpp; do
+	ln -s $t %{buildroot}/usr/bin/m68k-atari-mintelf-$t
+done
+
+%files
+%defattr(-,root,root)
+/usr/lib/rpm/macros.d/*
+/usr/bin/*
+
+%changelog
+* Thu Dec 24 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- New package: the build rules for rpmbuild on the Atari

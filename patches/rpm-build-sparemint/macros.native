@@ -1,0 +1,26 @@
+# Building SpareMiNT 2 packages on the Atari itself (package
+# rpm-build-sparemint). Read after macros.rpmint and macros.sparemint, which
+# are the same files as in the cross build.
+
+# our gcc and binutils are called m68k-atari-mintelf-* here, too
+%_rpmint_target           m68k-atari-mintelf
+
+# only for the CPU this set is for; libraries as well
+%buildtype                @BUILDTYPE@
+%_rpmint_buildtype        native
+%spm_all_cpus             @BUILDTYPE@
+
+# the libraries are in the usual places, not in a sys-root
+%_rpmint_cross_pkgconfigdir /usr/lib/pkgconfig
+
+# one processor, and not much memory
+%_smp_mflags              %{nil}
+%_smp_build_ncpus         1
+
+# rpm looks for it in /bin
+%__gzip                  /usr/bin/gzip
+
+# MiNT has no dates before 1980: a file of 1970 (some source archives have only
+# those) shows up as one of 1961, and make then runs configure for ever
+%__spec_prep_post         find . ! -newermt 1980-01-01 -exec touch -h -d 1980-01-02 {} + \
+%{___build_post}

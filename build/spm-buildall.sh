@@ -37,7 +37,7 @@ screen ctags indent gnupg figlet lrzsz zsh joe hexedit diffstat gperf dos2unix m
 pcre2 lzo cflow cproto netcat sharutils sox lzip
 glib2 mc python3 rcs byacc gifsicle ncftp
 ghostscript links cvs tin mtools ncdu antiword
-mintbin mintlib binutils gcc"
+mintbin mintlib binutils gcc rpm-build-sparemint"
 # the base system once more for the 68000, without an FPU. These use the
 # libraries built above, so they come last
 SET68000="zlib bzip2 xz zstd ncurses readline expat popt gettext libiconv lua53

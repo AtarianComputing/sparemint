@@ -5,7 +5,7 @@
 Summary:        GNU Zip Compression Utilities
 Name:           %{crossmint}%{pkgname}
 Version:        1.15
-Release:        2
+Release:        3
 License:        GPL-3.0-or-later
 Group:          Productivity/Archiving/Compression
 
@@ -50,6 +50,9 @@ cp %{S:1} build-aux/config.sub
 %build
 
 %rpmint_cflags
+
+# zless is there whether or not the build machine has less
+export ac_cv_prog_LESS=less
 
 [ "%{buildroot}" != "/" ] && rm -rf %{buildroot}
 
@@ -157,6 +160,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Thu Dec 24 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- zless, also when less is missing on the build machine
+
 * Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Smaller programs: unused functions and tables are left out
 

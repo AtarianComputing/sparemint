@@ -11,7 +11,7 @@ yet) a new installer and online updater. As piku proposed for RPMint, the distri
 what lives on the ext2 partition; the kernel, XaAES and the installer are not
 packages here.
 
-> **SpareMiNT 2 is at an early stage.** 235 packages build from source and
+> **SpareMiNT 2 is at an early stage.** 237 packages build from source and
 > install with dependency checks in ARAnyM: a base system with bash and rpm,
 > an init that starts the services and a login, ssh and curl, a system log and
 > cron, everyday tools (vim, nano, Midnight Commander, rsync, sudo, git, perl, Python, lynx, man pages,
@@ -174,6 +174,17 @@ autoconf, automake, bison, flex and pkg-config, the usual
 - A program gets 64 KB of stack unless told otherwise. Programs written for
   Linux often need more: link with `-Wl,-stack,256k`, or change a finished
   program with `stack -S 256k PROGRAM` (package `mintbin`).
+
+With the package `rpm-build-sparemint`, rpm can also build our source rpms on
+the Atari. It contains the build rules of this repository:
+
+```
+rpmbuild --rebuild --target m68020-atari-mint which-2.26-2.src.rpm
+```
+
+The result is in `/usr/src/packages/RPMS`. In ARAnyM with 256 MB, `which`
+takes one minute, gzip 7 and sed 28; a real Atari needs longer. Only small
+packages have been tried so far.
 
 ## Package repository
 

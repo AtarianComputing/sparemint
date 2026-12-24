@@ -16,6 +16,9 @@ in Finnish time. Details are in the commit messages and in
   programs that refer to the build machine.
 - New package texinfo with makeinfo. Packages with manuals need it when they
   are built on the Atari, and it makes Info, text and HTML files.
+- New package rpm-build-sparemint: rpm builds our source rpms on MiNT. gzip and
+  which came out the same as the cross-built ones, except that gzip had no
+  zless, because its configure looks for less.
 
 **Broke, and why**
 - mc can't open zip files: its helper calls `unzip` with a path of the build
