@@ -1,0 +1,14 @@
+#!/bin/sh
+# Stands in for freetype-config and gpg-error-config, under whose names it is
+# installed: freetype and libgpg-error no longer have them, but older configure
+# scripts still look for them. Asks pkg-config.
+case ${0##*/} in freetype-config) p=freetype2;; *) p=gpg-error;; esac
+for a; do case $a in
+--cflags) pkg-config --cflags $p;;
+--libs|--mt-libs) pkg-config --libs $p;;
+--version|--modversion|--ftversion) pkg-config --modversion $p;;
+--prefix) pkg-config --variable=prefix $p;;
+--exec-prefix) pkg-config --variable=exec_prefix $p;;
+--host) pkg-config --variable=host $p;;
+--variable=*) pkg-config "$a" $p;;
+esac; done

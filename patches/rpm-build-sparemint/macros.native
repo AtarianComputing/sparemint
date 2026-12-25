@@ -33,5 +33,5 @@ export AUTOPOINT=/bin/true \
 %{nil}
 # (tar and coreutils refuse to be configured by root; on MiNT that is normal)
 %__spec_build_pre         %{___build_pre} \
-export AUTOPOINT=/bin/true FORCE_UNSAFE_CONFIGURE=1 \
+export AUTOPOINT=/bin/true FORCE_UNSAFE_CONFIGURE=1 PATH=$PATH:/usr/lib/rpm/sparemint \
 %{nil}

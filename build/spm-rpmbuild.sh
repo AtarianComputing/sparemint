@@ -64,18 +64,7 @@ export ACLOCAL_PATH=$ACLOCAL_PATH:$B/aclocal-cross
 mkdir -p "$B/config-shims" && rm -f "$B/config-shims"/*
 for s in freetype-config:freetype2 gpg-error-config:gpg-error; do
 	[ -e "$PKG_CONFIG_LIBDIR/${s#*:}.pc" ] || continue
-	cat > "$B/config-shims/${s%%:*}" <<-EOF
-	#!/bin/sh
-	for a; do case \$a in
-	--cflags) pkg-config --cflags ${s#*:};;
-	--libs|--mt-libs) pkg-config --libs ${s#*:};;
-	--version|--modversion|--ftversion) pkg-config --modversion ${s#*:};;
-	--prefix) pkg-config --variable=prefix ${s#*:};;
-	--exec-prefix) pkg-config --variable=exec_prefix ${s#*:};;
-	--host) pkg-config --variable=host ${s#*:};;
-	--variable=*) pkg-config "\$a" ${s#*:};;
-	esac; done
-	EOF
+	cp "$REPO/patches/rpm-build-sparemint/config-shim" "$B/config-shims/${s%%:*}"
 	chmod +x "$B/config-shims/${s%%:*}"
 done
 # and the cross-prefixed pkg-config some configure scripts ask for (ffmpeg);

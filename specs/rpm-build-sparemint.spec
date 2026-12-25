@@ -20,6 +20,7 @@ Source0:        patches/rpm/rpm-macros.rpmint
 Source1:        build/macros.sparemint
 Source2:        patches/rpm-build-sparemint/macros.native
 Source3:        patches/rpm-build-sparemint/native.sed
+Source4:        patches/rpm-build-sparemint/config-shim
 
 Requires:       rpm-build
 Requires:       gcc
@@ -80,10 +81,15 @@ sed 's/@BUILDTYPE@/%{buildtype}/' %{S:2} > $D/macros.sparemint-native
 for t in addr2line ar as c++filt ld nm objcopy objdump ranlib readelf size strings strip stack flags cpp; do
 	ln -s $t %{buildroot}/usr/bin/m68k-atari-mintelf-$t
 done
+mkdir %{buildroot}/usr/lib/rpm/sparemint
+for t in freetype-config gpg-error-config; do
+	install -m 755 %{S:4} %{buildroot}/usr/lib/rpm/sparemint/$t
+done
 
 %files
 %defattr(-,root,root)
 /usr/lib/rpm/macros.d/*
+/usr/lib/rpm/sparemint
 /usr/bin/*
 
 %changelog
@@ -92,6 +98,7 @@ done
   gawk, grep and tar didn't build without them
 - autoreconf does without autopoint, which wants a newer gettext
 - Libraries are built for all three CPUs, as in the published packages
+- gpg-error-config and freetype-config for the packages that look for them
 
 * Thu Dec 24 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - No speed test of strcasestr(): MiNT sometimes stood still in it

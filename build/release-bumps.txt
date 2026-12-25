@@ -28,7 +28,6 @@ SDL_ttf            2    Wed Dec 23 2026   Rebuild with freetype2, libpng
 a52dec             2    Wed Dec 23 2026   Smaller programs: unused functions and tables are left out
 asap               3    Wed Dec 23 2026   Smaller programs: unused functions and tables are left out
 db                 1    Wed Dec 23 2026   Smaller programs: unused functions and tables are left out
-flex               3    Wed Dec 23 2026   Smaller programs: unused functions and tables are left out
 freetype           2    Wed Dec 23 2026   Smaller programs: unused functions and tables are left out
 lha                1    Wed Dec 23 2026   Smaller programs: unused functions and tables are left out
 libaacplus         2    Wed Dec 23 2026   Smaller programs: unused functions and tables are left out
