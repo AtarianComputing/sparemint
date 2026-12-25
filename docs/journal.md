@@ -32,6 +32,8 @@ in Finnish time. Details are in the commit messages and in
   with every file the same. After a power cut in the middle of a move, e2fsck can
   put a folder into lost+found; the script finds it again by its number. A full
   disk and the old users with their passwords are tested as well.
+- EasyMiNT 2 has a logo, drawn by AtarianComputing: a mint leaf with a check mark.
+  Its repository has a new first page, and the design is up to date (12:40).
 - libpsl was built with the list of domain endings of the build computer
   (October 2023) instead of its own (August 2026). Found because the build on MiNT
   has no such file. Fixed; curl, wget and the others that contain it follow.
