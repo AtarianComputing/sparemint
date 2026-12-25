@@ -5,7 +5,7 @@
 Summary:        Terminal control library
 Name:           %{crossmint}%{pkgname}
 Version:        6.4
-Release:        4
+Release:        5
 License:        MIT
 Group:          System/Base
 
@@ -71,7 +71,7 @@ find -name '*.orig' -delete
 %patch11 -p1
 
 cp %{S:2} config.sub
-cp -a %{S:3} README.devel
+cp -aL %{S:3} README.devel
 bzip2 -c doc/ncurses-intro.doc > doc/ncurses-intro.txt.bz2
 bzip2 -c doc/hackguide.doc > doc/hackguide.txt.bz2
 bzip2 -c misc/terminfo.src > misc/terminfo.src.bz2
@@ -578,6 +578,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Fri Dec 25 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- README.devel is the file itself, not a link to the build machine
+
 * Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Smaller programs: unused functions and tables are left out
 

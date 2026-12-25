@@ -7,6 +7,7 @@ DIR is the folder of one CPU's packages (the site's 68020/). It lists
 - files with a path of the cross build in them (sys-root, hosttools, the
   build folder). Harmless in comments and manuals, a bug where a program or
   script uses it: mc called unzip that way.
+- links to a file of the build machine
 - scripts whose interpreter no package has ("#!/usr/bin/python").
 Debug names of the compiler's library in programs are not looked at.
 """
@@ -31,9 +32,11 @@ for f in sorted(glob.glob(os.path.join(sys.argv[1], '**', '*.rpm'), recursive=Tr
     have.update(rpmtool.filelist(h))
     with tempfile.TemporaryDirectory() as d:
         rpmtool.unpack(rpmtool.decompress(data, h.get('PAYLOADCOMPRESSOR')), d)
-        for r, _, names in os.walk(d):
-            for n in names:
+        for r, dirs, names in os.walk(d):
+            for n in dirs + names:
                 p = os.path.join(r, n)
+                if os.path.islink(p) and os.readlink(p).startswith('/home/'):
+                    print('LINK %s %s: %s' % (h['NAME'], p[len(d):], os.readlink(p)))
                 if not stat.S_ISREG(os.lstat(p).st_mode):
                     continue
                 with open(p, 'rb') as g:

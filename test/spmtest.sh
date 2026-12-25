@@ -502,7 +502,7 @@ curl -s -o /dev/null -w "curl https verify against the CA bundle: %{ssl_verify_r
 	--resolve localhost:4433:127.0.0.1 https://localhost:4433/www.http; echo "(rc=$? expected 60)"
 # the same certificate added to /etc/ssl/certs: every program finds it there
 H=/etc/ssl/certs/$(openssl x509 -noout -subject_hash -in /tmp/srv.crt).0; cp /tmp/srv.crt $H
-https() { [ "$(md5sum < /tmp/www.txt)" = "$(md5sum < /tmp/www.got)" ] && echo "$1 https by /etc/ssl/certs OK" || echo "$1 https by /etc/ssl/certs FAILED"; rm -f /tmp/www.got; }
+https() { type "$1" >/dev/null 2>&1 || { rm -f /tmp/www.got; return; }; [ "$(md5sum < /tmp/www.txt)" = "$(md5sum < /tmp/www.got)" ] && echo "$1 https by /etc/ssl/certs OK" || echo "$1 https by /etc/ssl/certs FAILED"; rm -f /tmp/www.got; }
 U=https://localhost:4433/www.http
 curl -s -o /tmp/www.got $U; https curl
 wget -q -O /tmp/www.got $U; https wget

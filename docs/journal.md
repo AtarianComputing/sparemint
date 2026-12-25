@@ -44,6 +44,15 @@ in Finnish time. Details are in the commit messages and in
   (October 2023) instead of its own (August 2026). Found because the build on MiNT
   has no such file. Fixed; curl, wget and the others that contain it follow.
 - New in mint-gaps.md: `futimes()` of mintlib rounds times to even seconds.
+- The set was built from scratch (283 packages, no failures) and pushed at 20:10
+  after all tests: Falcon 060 in Hatari, every program compared with the last set,
+  install test, upgrade from the published set, and the 68000 set. Updates in it:
+  bzip2, ca-certificates, curl, giflib, libpsl, lynx, opkg, rpm-build-sparemint,
+  tin and wget.
+
+**Open**
+- ncurses contains a link to a README on the build machine, which leads nowhere on
+  an Atari. Corrected for the next set, and `tools/check-paths.py` finds such links.
 
 ## 24 December 2026
 
