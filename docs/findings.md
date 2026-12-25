@@ -364,6 +364,33 @@ also there for the 68000, so a set of programs for the 68000 is possible: about
 - Package names and versions are the same in both sets, so each has its own
   index.
 
+## HTTPS on a 16 MHz Falcon
+
+25 December 2026, Hatari as a Falcon 030 (68882, 14 MB, exact cycles). A real one
+is slower still, because of its disk. Seconds:
+
+| Part | Time |
+| --- | ---: |
+| start curl (`curl --version`) | 6.3 |
+| read all 113 root certificates | 22.1 |
+| find one of them in a folder | 0.3 |
+| X25519: make a key / shared secret | 1.5 / 4.7 |
+| X25519MLKEM768: make a key | 2.7 |
+| P-256: make a key / shared secret | 17.2 / 17.3 |
+| check a signature: RSA 2048 / ECDSA P-256 | 3.2 / 12.8 |
+| encrypt 64 KB: ChaCha20 / AES-128-GCM / AES-256-GCM | 2.8 / 5.2 / 6.6 |
+
+- **The certificates** were the largest part, and curl reads them after it has
+  connected and before it says a word. The server sees a silent connection.
+  ca-certificates has one file for each now, and OpenSSL reads only the one it needs.
+- What remains depends on the server: with an ECDSA certificate the signatures take
+  much longer than with RSA.
+- Most of these numbers contain a program that wakes up every second, because MiNT can stand
+  still while a program only computes. Without it they are a bit lower.
+- Tried without much success: a 64-bit multiplication with the instruction that the 68030 has and
+  the 68060 doesn't. 10 to 20 % faster.
+- To look at: 4 seconds in `curl_global_init()`, 3 in `SSL_CTX_new()`, 1.3 for loading error texts.
+
 ## Building on the Atari itself
 
 23 December 2026, with our gcc 13.5, binutils and make in ARAnyM (256 MB of

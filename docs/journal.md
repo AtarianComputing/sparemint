@@ -28,8 +28,11 @@ in Finnish time. Details are in the commit messages and in
   verified certificate work, nothing freezes. So the cause was the `cas`
   instruction (issue 3).
 - On the Falcon 030 (16 MHz, 14 MB) curl starts now, and HTTPS with a local server
-  works in 46 to 52 seconds (Petr). Public servers close the connection. To do:
-  measure where the time goes, and why plain HTTP takes 14 seconds.
+  works in 46 to 52 seconds (Petr). Public servers close the connection. Measured in
+  Hatari: reading all 113 root certificates takes 22 seconds, in which the server
+  hears nothing. ca-certificates stores each in a file of its own now: 0.3 seconds.
+- lynx never could do https: its configure had left it out without a word. Fixed,
+  and the build stops if it happens again. All other programs that need OpenSSL have it.
 - For EasyMiNT 2: an EasyMiNT 1.9 system made from its original files was replaced
   by SpareMiNT 2 on the same partition while it was running, and brought back
   with every file the same. After a power cut in the middle of a move, e2fsck can
