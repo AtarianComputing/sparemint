@@ -25,7 +25,12 @@ in Finnish time. Details are in the commit messages and in
   gpg-error-config, which is part of rpm-build-sparemint now.
 - For EasyMiNT 2: an EasyMiNT 1.9 system made from its original files was replaced
   by SpareMiNT 2 on the same partition while it was running, and brought back
-  with every file the same. A power cut in the middle was survived as well.
+  with every file the same. After a power cut in the middle of a move, e2fsck can
+  put a folder into lost+found; the script finds it again by its number. A full
+  disk and the old users with their passwords are tested as well.
+- libpsl was built with the list of domain endings of the build computer
+  (October 2023) instead of its own (August 2026). Found because the build on MiNT
+  has no such file. Fixed; curl, wget and the others that contain it follow.
 - New in mint-gaps.md: `futimes()` of mintlib rounds times to even seconds.
 
 ## 24 December 2026
