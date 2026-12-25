@@ -8,10 +8,11 @@ in Finnish time. Details are in the commit messages and in
 ## 25 December 2026
 
 **Done**
-- 34 packages are built on MiNT itself so far, with the same files as the
+- 43 packages are built on MiNT itself so far, with the same files as the
   cross-built ones. New since yesterday evening: dos2unix, diffutils, findutils,
   grep, gawk, m4, nano, rsync and tar, and the libraries zlib, expat, popt and
-  file (libmagic).
+  file (libmagic), and in the evening flex, libassuan, libgcrypt, libksba, libpsl,
+  ncurses (7 hours), newt, readline and xz.
 - Libraries built on MiNT are for all three CPUs now, as in the published
   packages. Before, only the computer's own CPU was built: file stopped with an
   error, and zlib would have made an incomplete package.
@@ -49,8 +50,17 @@ in Finnish time. Details are in the commit messages and in
   install test, upgrade from the published set, and the 68000 set. Updates in it:
   bzip2, ca-certificates, curl, giflib, libpsl, lynx, opkg, rpm-build-sparemint,
   tin and wget.
+- Online at 23:10: 240 packages for 68020 and up, 75 for the 68000. The published
+  packages have the same contents as the tested ones, and all links to the sources
+  work.
 
 **Open**
+- libunistring doesn't build on MiNT yet: at the end of its very long configure, bash
+  can't start another process ("fork: Cannot allocate memory", at 256 MB), and
+  configure carries on with wrong results. Being measured. None of the other build
+  logs has this message.
+- ncurses built on MiNT had two extra files, named after descriptions of terminals.
+  Corrected for the next set.
 - ncurses contains a link to a README on the build machine, which leads nowhere on
   an Atari. Corrected for the next set, and `tools/check-paths.py` finds such links.
 

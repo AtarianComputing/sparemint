@@ -75,6 +75,7 @@ D=%{buildroot}/usr/lib/rpm/macros.d
 mkdir -p $D %{buildroot}/usr/bin
 cp %{S:0} $D/macros.rpmint
 cp %{S:1} $D/macros.sparemint
+chmod 644 $D/macros.*
 sed -i -f %{S:3} $D/macros.rpmint $D/macros.sparemint
 if grep 'expr:.*?' $D/*; then echo "an expression is left" >&2; exit 1; fi
 sed 's/@BUILDTYPE@/%{buildtype}/' %{S:2} > $D/macros.sparemint-native

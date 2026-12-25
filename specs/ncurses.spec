@@ -548,6 +548,9 @@ configured_prefix="%{_rpmint_target_prefix}"
 rmdir %{buildroot}%{_rpmint_installdir} || :
 rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 %endif
+# terminfo.src has rxvt-unicode twice; built on MiNT, tic then also makes files
+# named after the descriptions ("rxvt-unicode terminal (X Window System)")
+find %{buildroot} -path '*/terminfo/*' -name '* *' -exec rm -f {} +
 
 %clean
 [ "%{buildroot}" != "/" ] && rm -rf %{buildroot}
