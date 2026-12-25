@@ -50,4 +50,4 @@ zip                1    Wed Dec 23 2026   Smaller programs: unused functions and
 # 24 Dec 2026: rebuilt with changed libraries (tools/rebuild-bumps.py)
 #
 # 24 Dec 2026: rebuilt with changed libraries (tools/rebuild-bumps.py)
-opkg               5    Thu Dec 24 2026   Rebuild with libarchive
+opkg               6    Fri Dec 25 2026   Rebuild with the current list of domain endings in libpsl

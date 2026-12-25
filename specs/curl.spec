@@ -11,7 +11,7 @@ Name:           cross-mint-%{pkgname}
 Name:           %{pkgname}
 %endif
 Version:        8.24.0
-Release:        4
+Release:        5
 License:        curl
 Group:          Productivity/Networking/Web/Utilities
 
@@ -181,6 +181,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Fri Dec 25 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Rebuild with the current list of domain endings in libpsl
+
 * Thu Dec 24 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Rebuild with libpsl
 

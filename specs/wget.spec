@@ -5,7 +5,7 @@
 Summary:        Retrieve files from the World Wide Web using HTTP and FTP
 Name:           %{crossmint}%{pkgname}
 Version:        1.25.0
-Release:        4
+Release:        5
 License:        GPL-3.0-or-later
 Group:          Applications/Networking
 
@@ -181,6 +181,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Fri Dec 25 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Rebuild with the current list of domain endings in libpsl
+
 * Thu Dec 24 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Rebuild with libpsl
 
