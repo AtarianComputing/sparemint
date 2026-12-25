@@ -19,6 +19,14 @@ in Finnish time. Details are in the commit messages and in
   have. They take the finished ones of their source archives now. xz and libpsl
   leave out translations on the Atari, too.
 - Ten specs asked for packages by names that don't exist here.
+- Built on MiNT overnight: bash, bison, bzip2, curl (3 hours 11 minutes, for
+  all three CPUs), gdbm, giflib, jpeg and libidn2. flex and libassuan failed and are
+  corrected: flex linked a helper program without libintl, and libassuan looks for
+  gpg-error-config, which is part of rpm-build-sparemint now.
+- For EasyMiNT 2: an EasyMiNT 1.9 system made from its original files was replaced
+  by SpareMiNT 2 on the same partition while it was running, and brought back
+  with every file the same. A power cut in the middle was survived as well.
+- New in mint-gaps.md: `futimes()` of mintlib rounds times to even seconds.
 
 ## 24 December 2026
 

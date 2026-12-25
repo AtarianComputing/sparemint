@@ -50,6 +50,7 @@ paging, and most programs work without it.
 | `posix_fadvise()`, `getservbyport_r()` are declared, but missing | rhash: call left out. c-ares: told so | |
 | `fgetwc()`, `ungetwc()`, `fputwc()`... (wide characters to and from files) | util-linux: built without them. mutt: own versions (`patches/mutt`) | |
 | `utimensat()`, `fstatfs()`, `blksize_t` | flac: `utime()` instead. gdbm: `long` | |
+| `futimes()` sets even seconds only, `utime()` is exact | none | After unpacking with tar, `rpm -V` shows a changed time |
 | `/etc/mtab` | coreutils and findutils make the list of drives themselves, from Thorsten Otto's code | `df` crashed until coreutils 9.7-3, because a part of that list was empty |
 | `open()` on `/kern` and `/pipe` (`EACCES`; `opendir()` works) | findutils, coreutils: see `/dev` above | |
 | `/kern/PID/stat` differs from Linux: no terminal number, system time before user time, times in milliseconds, sizes in bytes, one wrong start time for all. `/kern/stat` has an idle time that is not usable | procps-ng: start time from the date of `/kern/PID`, terminal from the link `/kern/PID/fd/-1`, total processor time from `/kern/uptime` | |
