@@ -23,6 +23,10 @@ in Finnish time. Details are in the commit messages and in
   all three CPUs), gdbm, giflib, jpeg, libidn2 and libpng. flex and libassuan failed and are
   corrected: flex linked a helper program without libintl, and libassuan looks for
   gpg-error-config, which is part of rpm-build-sparemint now.
+- **The curl freeze is fixed on real hardware.** Petr tested the second archive on
+  the Falcon 060 (10:03 and 10:13): local HTTP and public HTTPS with TLS 1.3 and a
+  verified certificate work, nothing freezes. So the cause was the `cas`
+  instruction (issue 3).
 - For EasyMiNT 2: an EasyMiNT 1.9 system made from its original files was replaced
   by SpareMiNT 2 on the same partition while it was running, and brought back
   with every file the same. After a power cut in the middle of a move, e2fsck can

@@ -82,6 +82,11 @@ card, tell us in an issue what you'd like to try.
 | Computer | Tested by | Result |
 |---|---|---|
 | Falcon 030, 7.3 MB free | Petr | 153 of 158 programs start. curl, gawk, openssl and sqlite need more memory. 12 checks passed, 9 failed, 2 were skipped |
-| Falcon 060 (CT63) | Petr | All 158 programs start and all 22 checks without a network pass. curl freezes the computer, wget works |
+| Falcon 060 (CT63) | Petr | All 158 programs start and all 22 checks without a network pass. wget works. curl froze the computer |
+| Falcon 060 (CT63, 89 MHz), second archive | Petr | curl is fixed: local HTTP and public HTTPS (TLS 1.3, certificate verified, HTTP/2) work |
 
-Both with the test of 23 December 2026. Smaller programs are in work.
+The first two with the test of 23 December 2026, the third on 25 December. curl
+used an instruction (`cas`) that a 68060 only has for addresses that are a multiple of 4
+([issue 3](https://github.com/AtarianComputing/sparemint/issues/3)).
+The programs in the second archive are smaller, too; the Falcon 030 hasn't
+been tested with it yet.
