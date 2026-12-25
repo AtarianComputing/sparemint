@@ -8,7 +8,7 @@ in Finnish time. Details are in the commit messages and in
 ## 25 December 2026
 
 **Done**
-- 25 packages are built on MiNT itself so far, with the same files as the
+- 34 packages are built on MiNT itself so far, with the same files as the
   cross-built ones. New since yesterday evening: dos2unix, diffutils, findutils,
   grep, gawk, m4, nano, rsync and tar, and the libraries zlib, expat, popt and
   file (libmagic).
@@ -20,7 +20,7 @@ in Finnish time. Details are in the commit messages and in
   leave out translations on the Atari, too.
 - Ten specs asked for packages by names that don't exist here.
 - Built on MiNT overnight: bash, bison, bzip2, curl (3 hours 11 minutes, for
-  all three CPUs), gdbm, giflib, jpeg and libidn2. flex and libassuan failed and are
+  all three CPUs), gdbm, giflib, jpeg, libidn2 and libpng. flex and libassuan failed and are
   corrected: flex linked a helper program without libintl, and libassuan looks for
   gpg-error-config, which is part of rpm-build-sparemint now.
 - For EasyMiNT 2: an EasyMiNT 1.9 system made from its original files was replaced
