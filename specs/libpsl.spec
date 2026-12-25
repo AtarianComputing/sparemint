@@ -9,7 +9,7 @@ Name:           cross-mint-%{pkgname}
 Name:           %{pkgname}
 %endif
 Version:        0.23.3
-Release:        4
+Release:        5
 License:        MIT AND MPL-2.0 AND BSD-3-Clause
 Group:          Development/Libraries/C and C++
 
@@ -66,7 +66,6 @@ CONFIGURE_FLAGS="--host=${TARGET} --prefix=%{_rpmint_target_prefix} ${CONFIGURE_
     --enable-static
     --disable-nls
     --disable-gtk-doc \
-    --with-psl-file=%{_rpmint_target_prefix}/share/publicsuffix/public_suffix_list.dat
     --with-psl-distfile=%{_rpmint_target_prefix}/share/publicsuffix/public_suffix_list.dafsa
 "
 
@@ -140,6 +139,10 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Fri Dec 25 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- With the list of its own source archive (August 2026), not the one of the
+  computer it was built on (October 2023)
+
 * Thu Dec 24 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - psl-make-dafsa: call python3
 
