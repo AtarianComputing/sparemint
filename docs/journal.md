@@ -27,6 +27,9 @@ in Finnish time. Details are in the commit messages and in
   the Falcon 060 (10:03 and 10:13): local HTTP and public HTTPS with TLS 1.3 and a
   verified certificate work, nothing freezes. So the cause was the `cas`
   instruction (issue 3).
+- On the Falcon 030 (16 MHz, 14 MB) curl starts now, and HTTPS with a local server
+  works in 46 to 52 seconds (Petr). Public servers close the connection. To do:
+  measure where the time goes, and why plain HTTP takes 14 seconds.
 - For EasyMiNT 2: an EasyMiNT 1.9 system made from its original files was replaced
   by SpareMiNT 2 on the same partition while it was running, and brought back
   with every file the same. After a power cut in the middle of a move, e2fsck can
