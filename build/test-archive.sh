@@ -20,7 +20,7 @@ done
 mkdir -p "$D/usr/share"
 cp -a "$T/all/bin" "$D/"; cp -a "$T/all/usr/bin" "$D/usr/"
 cp -a "$T/all/usr/share/licenses" "$D/usr/share/" 2>/dev/null || :
-cp "$T/all/etc/ssl/cert.pem" "$D/usr/share/cert.pem"
+cp -r "$T/all/etc/ssl/certs" "$D/usr/share/"; rm -f "$D/usr/share/certs/ca-bundle.crt"
 cp "$REPO/test/hardware/run.sh" "$D/run.sh"; chmod 755 "$D/run.sh"
 # which build this is: a checksum over the package names and versions
 echo "$(basename "$SET") set, $(wc -l < "$T/list") packages, id $(md5sum < "$T/list" | cut -c1-8)" > "$D/VERSION"

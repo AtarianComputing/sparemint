@@ -111,7 +111,7 @@ t "sqlite: 2000 rows" "2668667000|2000 ok " sq
 
 if [ "$1" = net ]; then
 	say "== Network"
-	net() { curl -sS --cacert usr/share/cert.pem https://atariancomputing.github.io/sparemint/ | grep -c '<title>SpareMiNT 2 packages</title>'; }
+	net() { curl -sS --capath usr/share/certs https://atariancomputing.github.io/sparemint/ | grep -c '<title>SpareMiNT 2 packages</title>'; }
 	t "curl: a page over https" 1 net
 fi
 

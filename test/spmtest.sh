@@ -73,8 +73,11 @@ su -s /bin/sh nobody -c id; echo "su rc=$?"
 echo '[ -f /h/inittest.sh ] && /bin/bash /h/inittest.sh &' >> /etc/rc.local
 echo "== network set"
 printf '%-22s ' "tnftp:"; tnftp -? 2>&1 | head -1
-printf '%-22s ' "CA bundle:"; grep -c "BEGIN CERTIFICATE" /etc/ssl/cert.pem
-openssl verify -CAfile /etc/ssl/cert.pem /etc/ssl/cert.pem 2>&1 | tail -1
+printf '%-22s ' "CA bundle:"; grep -c "BEGIN CERTIFICATE" /etc/ssl/ca-bundle.pem
+openssl verify -CAfile /etc/ssl/ca-bundle.pem /etc/ssl/ca-bundle.pem 2>&1 | tail -1
+# each one is found in the folder under its own name, without any option
+[ -e /etc/ssl/cert.pem ] && echo "cert.pem is back: OpenSSL reads all of it each time"
+n=0; for c in $(ls /etc/ssl/certs/*.[0-9] | head -5); do openssl verify $c >/dev/null 2>&1 && n=$((n+1)); done; echo "certificates found by name: $n of 5"
 printf '%-22s ' "ssh -V:"; ssh -V 2>&1
 ls -l /etc/ssh/ssh_host_ed25519_key.pub /var/empty -d
 echo "== sshd over loopback"
@@ -94,7 +97,7 @@ SECONDS=0
 ssh $SO root@127.0.0.1 'echo SSH-OK; id; echo $SSH_CONNECTION'; echo "ssh rc=$? (${SECONDS}s)"
 SECONDS=0
 scp -q $SO /bin/bash root@127.0.0.1:/tmp/bash.copy && [ "$(md5sum < /bin/bash)" = "$(md5sum < /tmp/bash.copy)" ] && echo "scp OK (${SECONDS}s, $(wc -c < /bin/bash) bytes)"
-printf 'cd /tmp\nput /etc/ssl/cert.pem cert.copy\nls -l cert.copy\n' | sftp -q $SO -b - root@127.0.0.1 && [ "$(md5sum < /etc/ssl/cert.pem)" = "$(md5sum < /tmp/cert.copy)" ] && echo "sftp OK"
+printf 'cd /tmp\nput /etc/ssl/ca-bundle.pem cert.copy\nls -l cert.copy\n' | sftp -q $SO -b - root@127.0.0.1 && [ "$(md5sum < /etc/ssl/ca-bundle.pem)" = "$(md5sum < /tmp/cert.copy)" ] && echo "sftp OK"
 echo "-- sshd.log"; cat /tmp/sshd.log
 echo "== psmisc"
 cp /bin/sleep /tmp/spm-a-rather-long-name
@@ -129,8 +132,8 @@ echo "== e2fsprogs"
 # in an image file: create, write and read back, then damage and repair
 cd /tmp && dd if=/dev/zero of=e2.img bs=1k count=2048 2>/dev/null
 mke2fs -q -F e2.img; echo "mke2fs rc=$?"
-debugfs -w -R "write /etc/ssl/cert.pem cert" e2.img >/dev/null 2>&1
-debugfs -R "cat cert" e2.img 2>/dev/null | cmp - /etc/ssl/cert.pem && echo "debugfs OK"
+debugfs -w -R "write /etc/ssl/ca-bundle.pem cert" e2.img >/dev/null 2>&1
+debugfs -R "cat cert" e2.img 2>/dev/null | cmp - /etc/ssl/ca-bundle.pem && echo "debugfs OK"
 e2fsck -fn e2.img >/dev/null 2>&1; echo "e2fsck clean rc=$? (0)"
 debugfs -w -R "clri cert" e2.img >/dev/null 2>&1
 e2fsck -fy e2.img >/tmp/e2.log 2>&1; echo "e2fsck repair rc=$? (1)"
@@ -487,7 +490,7 @@ openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes \
 # -HTTP serves files that hold a whole HTTP response; with Content-Length,
 # curl 8 accepts the end of the connection (-WWW sends none and closes
 # without close_notify, which curl reports as a truncated transfer)
-cp /etc/ssl/cert.pem /tmp/www.txt
+cp /etc/ssl/ca-bundle.pem /tmp/www.txt
 { printf 'HTTP/1.0 200 OK\r\nContent-Length: %d\r\n\r\n' $(wc -c < /tmp/www.txt); cat /tmp/www.txt; } > /tmp/www.http
 cd /tmp   # files are served from the current folder
 openssl s_server -accept 4433 -cert /tmp/srv.crt -key /tmp/srv.key -HTTP </dev/null >/dev/null 2>&1 &
@@ -497,6 +500,15 @@ curl -s --cacert /tmp/srv.crt --resolve localhost:4433:127.0.0.1 \
 	[ "$(md5sum < /tmp/www.txt)" = "$(md5sum < /tmp/www.got)" ] && echo "curl https OK"
 curl -s -o /dev/null -w "curl https verify against the CA bundle: %{ssl_verify_result}\n" \
 	--resolve localhost:4433:127.0.0.1 https://localhost:4433/www.http; echo "(rc=$? expected 60)"
+# the same certificate added to /etc/ssl/certs: every program finds it there
+H=/etc/ssl/certs/$(openssl x509 -noout -subject_hash -in /tmp/srv.crt).0; cp /tmp/srv.crt $H
+https() { [ "$(md5sum < /tmp/www.txt)" = "$(md5sum < /tmp/www.got)" ] && echo "$1 https by /etc/ssl/certs OK" || echo "$1 https by /etc/ssl/certs FAILED"; rm -f /tmp/www.got; }
+U=https://localhost:4433/www.http
+curl -s -o /tmp/www.got $U; https curl
+wget -q -O /tmp/www.got $U; https wget
+lynx -source $U > /tmp/www.got 2>/dev/null; https lynx
+python3 -c 'import sys, urllib.request; sys.stdout.buffer.write(urllib.request.urlopen(sys.argv[1]).read())' $U > /tmp/www.got 2>/dev/null; https python3
+rm -f $H
 # stopping a background job and waiting for it hung bash before bash
 # 4.4.23-2 (docs/findings.md, bash)
 kill $SRV; wait $SRV; echo "s_server stopped (rc=$? expected 143)"

@@ -7,7 +7,7 @@
 Summary:        A web browser for the text screen
 Name:           %{crossmint}%{pkgname}
 Version:        2.9.3
-Release:        3
+Release:        4
 License:        GPL-2.0-only
 Group:          Productivity/Networking/Web/Browsers
 
@@ -85,16 +85,19 @@ do
 
 	CFLAGS="$CPU_CFLAGS $COMMON_CFLAGS" \
 	LDFLAGS="$CPU_CFLAGS $COMMON_CFLAGS ${STACKSIZE} -s" \
+	CPPFLAGS="-DUSE_OPENSSL_INCL=1" LIBS="-lcrypto -lz" \
 	"./configure" ${CONFIGURE_FLAGS} \
 
+
+	# (CPPFLAGS and LIBS: where ssl.h is, and what a static libssl needs. Without
+	# them configure says nothing and leaves https out)
+	grep -q "define USE_SSL 1" lynx_cfg.h || exit 1
 
 	make %{?_smp_mflags}
 	make DESTDIR=%{buildroot}%{_rpmint_sysroot} install
 
-	# the certificates of the ca-certificates package
-	sed -i "s|^#*SSL_CERT_FILE:.*|SSL_CERT_FILE:/etc/ssl/certs/ca-certificates.crt|" \
-		%{buildroot}%{_rpmint_sysroot}/etc/lynx.cfg
-	grep -q "^SSL_CERT_FILE:/etc" %{buildroot}%{_rpmint_sysroot}/etc/lynx.cfg || exit 1
+	# no SSL_CERT_FILE: OpenSSL finds the certificates of ca-certificates itself
+	sed -i "s|^SSL_CERT_FILE:|#&|" %{buildroot}%{_rpmint_sysroot}/etc/lynx.cfg
 
 	# compress manpages
 	%rpmint_gzip_docs
@@ -132,6 +135,10 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Fri Dec 25 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- https works: configure had left it out without a word, and lynx.cfg named a
+  file with certificates that doesn't exist here
+
 * Thu Dec 24 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - telnet links work and brotli is not offered, whatever the build machine has
 
