@@ -5,7 +5,7 @@
 Summary:        A calculator with any number of digits
 Name:           %{crossmint}%{pkgname}
 Version:        1.08.2
-Release:        2
+Release:        3
 License:        GPL-3.0-or-later
 Group:          Productivity/Scientific/Math
 
@@ -66,8 +66,12 @@ do
 
 	CFLAGS="$CPU_CFLAGS $COMMON_CFLAGS" \
 	LDFLAGS="$CPU_CFLAGS $COMMON_CFLAGS ${STACKSIZE} -s" \
+	LIBS="-lncurses" \
 	"./configure" ${CONFIGURE_FLAGS} \
 	--libdir='${exec_prefix}/lib'$multilibdir
+
+	# configure only says "no" if it can't link readline
+	grep -q '^#define READLINE 1' config.h
 
 	make %{?_smp_mflags}
 	make DESTDIR=%{buildroot}%{_rpmint_sysroot} install
@@ -117,6 +121,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Sun Dec 27 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Line editing and history, with readline: configure had left it out
+
 * Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Smaller programs: unused functions and tables are left out
 
