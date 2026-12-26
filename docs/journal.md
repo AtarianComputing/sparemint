@@ -5,6 +5,16 @@ decided, and where the project stood in the evening. Newest day first, times
 in Finnish time. Details are in the commit messages and in
 [findings.md](findings.md); what MiNT lacks is in [mint-gaps.md](mint-gaps.md).
 
+## 27 December 2026
+
+**Done**
+- The install test of the next set stopped at "rsync over ssh", with nothing on the
+  screen. It wasn't the set: rsync's copies over ssh have hung now and then since we
+  added rsync, about one in 15 when repeated. mintlib's `nanosleep()` calculates a wrong time
+  left when a signal ends it (mint-gaps.md), and rsync then waits forever. rsync uses
+  `usleep()` now, and the install test copies 40 times instead of once.
+- The rest of that set passed a complete run: all 167 checks.
+
 ## 26 December 2026
 
 **Done**
