@@ -45,6 +45,12 @@ in Finnish time. Details are in the commit messages and in
   a word. Fixed for the next set, too; the build stops if it happens again.
 - Petr ran the whole second test archive on the Falcon 060: all 158 programs start
   and all 23 checks pass.
+- Petr's final report (issue 3) has the Falcon 030, too: 157 of 158 programs start and 18
+  tests pass (153 and 12 with the first archive). bzip2 and curl ran out of memory. The
+  test script runs in dash instead of bash now, chooses settings that fit the free
+  memory, tells missing memory from wrong results, and lists the running programs, as
+  Petr suggested. In Hatari with 8 to 9 MB free, the old script fails with bzip2 and
+  leaves out xz and zstd, and the new one passes all 23. curl's failure didn't show up there.
 - [Issue 4](https://github.com/AtarianComputing/sparemint/issues/4) is about public
   HTTPS on the Falcon 030: what takes the time, and the new certificates folder.
 

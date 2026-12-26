@@ -11,9 +11,10 @@ afterwards.
 - An Atari with FreeMiNT running, and a command line (TosWin2, or a login)
 - An ext2 partition with 90 MB free. The archive contains links and long
   file names, so a FAT partition won't do
-- 14 MB of memory. Tests that need more are left out
-- Some patience: a fast machine needs a few minutes, a 16 MHz Falcon longer (we
-  don't know yet how long)
+- 14 MB of memory. With so little, bzip2, xz and zstd are tested with smaller
+  settings, and a graphical desktop may leave too little for the big programs
+- Some patience: a Falcon with a 68060 needs 3 minutes, one with 16 MHz about half
+  an hour
 
 ## The test
 
@@ -36,7 +37,8 @@ afterwards.
    sh run.sh net
    ```
 
-You see one line per test, with `OK` or `FAILED` and the time it took:
+You see one line per test, with `OK`, `FAILED` or `NO MEMORY` and the time it took.
+`NO MEMORY` is not a wrong result: the program said that it needs more than was free.
 
 ```
 wc, 20 times                       OK      0.160s
@@ -56,11 +58,12 @@ program is in `work/now`.
 Open a report with one of the
 [forms on GitHub](https://github.com/AtarianComputing/sparemint/issues/new/choose),
 "It works on my machine" or "Something doesn't work", and drag `result.txt`
-into it. It contains the FreeMiNT version, the processor, the amount of memory
-and the test results; no names and no addresses.
+into it. It contains the FreeMiNT version, the processor, the amount of memory,
+the names of the running programs and the test results; no personal names and no
+addresses.
 
-Please add what the file can't know: the computer, accelerator cards, clock
-speed, and whether anything else was running.
+Please add what the file can't know: the computer, accelerator cards, and clock
+speed.
 
 Without a GitHub account you can post the file in the SpareMiNT 2 thread on
 atari-forum.com.
@@ -86,9 +89,10 @@ card, tell us in an issue what you'd like to try.
 | Falcon 060 (CT63, 89 MHz), second archive | Petr | curl is fixed: local HTTP and public HTTPS (TLS 1.3, certificate verified, HTTP/2) work |
 | Falcon 030 (16 MHz, 14 MB), second archive | Petr | curl starts now. HTTP works (14 s), HTTPS with a local server too (TLS 1.2: 46 s, TLS 1.3: 52 s). Public HTTPS servers close the connection after 80 to 150 s |
 | Falcon 060 (CT63e, 88.8 MHz), second archive, all tests | Petr | All 158 programs start and all 23 checks pass, HTTPS included; 175 s |
+| Falcon 030 (15.6 MHz, 14 MB), second archive, all tests | Petr | 157 of 158 programs start, 18 checks pass. curl (together with bash) and bzip2 (blocks of 900 KB) ran out of memory, xz and zstd were skipped; 29 minutes |
 
-The first two with the test of 23 December 2026, the third and fourth on 25, the last on
-26 December. curl
+The first two with the test of 23 December 2026, the third and fourth on 25, the last two
+on 26 December. curl
 used an instruction (`cas`) that a 68060 only has for addresses that are a multiple of 4
 ([issue 3](https://github.com/AtarianComputing/sparemint/issues/3)).
 The programs in the second archive are smaller, too, so that more of them fit into

@@ -4,13 +4,18 @@
 # writes result.txt. With "sh run.sh net" it also fetches a web page.
 cd "$(dirname "$0")" || exit 1
 here=$(pwd)
-[ -n "$SPM_INSIDE" ] || { SPM_INSIDE=1; export SPM_INSIDE; exec "$here/bin/bash" "$here/run.sh" "$@"; }
+# KB of free memory, without starting a program, which would need some itself
+free() {
+	[ -r /kern/meminfo ] && while read -r k v u; do [ "$k" != MemFree: ] || echo "$v"; done < /kern/meminfo
+}
+# In our own dash: it needs much less memory than bash, which counts with 14 MB
+[ -n "$SPM_INSIDE" ] || { SPM_INSIDE=1; SPM_FREE=$(free); export SPM_INSIDE SPM_FREE; exec "$here/bin/dash" "$here/run.sh" "$@"; }
 
 PATH=$here/bin:$here/usr/bin; export PATH
 mkdir -p work; export TMPDIR=$here/work HOME=$here/work LC_ALL=C TERM=vt52
 export OPENSSL_CONF=/dev/null UNIXMODE=/brUs
-R=$here/result.txt W=$here/work TIMEFORMAT=%R
-ok=0 bad=0 skip=0
+R=$here/result.txt W=$here/work
+ok=0 bad=0 skip=0 mem=0 n=0
 say() { echo "$*"; echo "$*" >> "$R"; }
 
 # t NAME EXPECTED COMMAND...: the output must be EXPECTED. The name is on the
@@ -18,9 +23,12 @@ say() { echo "$*"; echo "$*" >> "$R"; }
 t() {
 	name=$1 want=$2; shift 2
 	printf '%-34s ' "$name"; printf '%-34s ' "$name" >> "$R"; sync
-	{ time "$@" > "$W/out" 2> "$W/err" < /dev/null; echo $? > "$W/rc"; } 2> "$W/time"
-	read -r rc < "$W/rc"; sec=$(tail -n 1 "$W/time"); got=$(head -c 300 "$W/out")
+	a=$(date +%s%3N); "$@" > "$W/out" 2> "$W/err" < /dev/null; rc=$?; b=$(date +%s%3N)
+	b=$((b - a)); sec=$((b / 1000)).$(printf %03d $((b % 1000))); got=$(head -c 300 "$W/out")
 	if [ "$got" = "$want" ] && [ "$rc" = 0 ]; then ok=$((ok + 1)); say "OK      ${sec}s"
+	elif grep -qi "$nomem" "$W/err" "$W/out"; then
+		mem=$((mem + 1)); say "NO MEMORY  ${sec}s, $(free) KB free now"
+		say "    messages: $(head -c 400 "$W/err")"
 	else
 		bad=$((bad + 1)); say "FAILED  ${sec}s"
 		say "    exit code $rc, expected: $want"
@@ -28,7 +36,8 @@ t() {
 		[ -s "$W/err" ] && say "    messages: $(head -c 400 "$W/err")"
 	fi
 }
-free() { sed -n 's/^MemFree:[^0-9]*\([0-9]*\).*/\1/p' /kern/meminfo 2>/dev/null; }
+# what programs say when there is not enough memory: not a wrong result
+nomem='insufficient memory\|out of memory\|not enough memory\|memory exhausted\|cannot allocate\|can.t allocate\|allocation error\|couldn.t allocate'
 # needs KB NAME: is there enough memory for the test?
 needs() {
 	f=$(free); [ "${f:-999999}" -ge "$1" ] && return 0
@@ -37,30 +46,43 @@ needs() {
 
 : > "$R"
 say "SpareMiNT 2 hardware test, $(cat VERSION)"
-say "date: $(date '+%Y-%m-%d %H:%M')   free memory: $(free) KB"
+say "date: $(date '+%Y-%m-%d %H:%M')"
+say "free memory: ${SPM_FREE:-?} KB before the test, $(free) KB inside it   STACKSIZE: ${STACKSIZE:-not set}"
 say "system: $(uname -srvm)"
 for f in version cpuinfo meminfo; do
 	[ -r /kern/$f ] && { say "-- /kern/$f"; sed 's/^/  /' /kern/$f >> "$R"; }
 done
+say "-- running programs"
+aes=no
+for d in /kern/[0-9]*; do
+	{ while read -r k v; do [ "$k" = Name: ] || continue
+		echo "  $v" >> "$R"; case $v in XaAES*|AESSYS*|N.AES*|N_AES*) aes=yes;; esac; break
+	done < "$d/status"; } 2>/dev/null
+done
+say "graphical desktop (AES): $aes"
 say ""
 
 say "== Does every program start?"
-crash=
+crash= small=
 for f in bin/* usr/bin/*; do
 	[ -f "$f" ] && [ ! -L "$f" ] || continue
 	p=${f##*/}
 	case $p in run.sh|yes|c_rehash|*.sh|bashbug|zgrep|egrep|fgrep) continue;; esac
 	echo "now: $p" > "$W/now"; sync
-	timeout 60 "$f" --version > "$W/out" 2>&1 < /dev/null; rc=$?
+	# bzip2 shows its version, but then wants to compress something
+	case $p in bzip2|bunzip2|bzcat) o=--help;; *) o=--version;; esac
+	timeout 60 "$f" $o > "$W/out" 2>&1 < /dev/null; rc=$?
 	# 124: too slow; from 128: ended by a crash
-	if [ $rc -ge 124 ] || grep -qi 'requires a 68\|requires a cold\|insufficient memory' "$W/out"; then
-		crash="$crash $p($rc)"; fi
+	if grep -qi "$nomem" "$W/out"; then small="$small $p($rc)"
+	elif [ $rc -ge 124 ] || grep -qi 'requires a 68\|requires a cold' "$W/out"; then crash="$crash $p($rc)"; fi
 	n=$((n + 1))
 done
-if [ -z "$crash" ]; then ok=$((ok + 1)); say "$n programs started                OK"
-else bad=$((bad + 1)); say "$n programs started, FAILED:$crash"; fi
+if [ -n "$crash" ]; then bad=$((bad + 1)); say "$n programs started, FAILED:$crash"
+elif [ -z "$small" ]; then ok=$((ok + 1)); say "$n programs started                OK"; fi
+[ -z "$small" ] || { mem=$((mem + 1)); say "$n programs started, NO MEMORY for:$small"; }
 
 say "== Text and files"
+t "bash" "3 6 sub a-b 20" bash -c 'a=(1 2 3); s=0; for i in "${a[@]}"; do ((s += i)); done; x=a.b; echo ${#a[@]} $s $(echo sub) ${x/./-} $( (exit 5) || { for i in {1..20}; do :; done; echo $i; })'
 seq 1 20000 > work/numbers
 awk 'BEGIN { x = 1; for (i = 0; i < 5000; i++) { x = (x * 16807) % 2147483647; print x } }' > work/random
 wc20() { for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do wc -l work/numbers || return; done | sort -u; }
@@ -92,9 +114,14 @@ say "== Compression"
 S=$(sha256sum < work/numbers)
 z() { "$@" < work/numbers > work/z && "$1" -dc < work/z | sha256sum; }
 t "gzip" "$S" z gzip -9
-t "bzip2" "$S" z bzip2
-needs 16000 xz && t "xz" "$S" z xz -1
-needs 16000 zstd && t "zstd" "$S" z zstd -q
+# bzip2 needs 7.5 MB with its usual blocks of 900 KB, 4.5 MB with 500 KB and
+# 1.3 MB with 100 KB; xz and zstd have smaller settings, too
+f=$(free); f=${f:-999999} b=-9 x=-1 s=-3
+[ "$f" -ge 16000 ] || { b=-5 x=-0 s=-1; }
+[ "$f" -ge 7000 ] || b=-1
+t "bzip2 $b" "$S" z bzip2 $b
+needs 5000 xz && t "xz $x" "$S" z xz $x
+needs 5000 zstd && t "zstd $s" "$S" z zstd -q $s
 tr1() { tar czf work/t.tgz usr/share && mkdir -p work/x && tar xzf work/t.tgz -C work/x && diff -r usr/share work/x/usr/share && echo same; }
 t "tar" same tr1
 
@@ -116,7 +143,7 @@ if [ "$1" = net ]; then
 fi
 
 say ""
-say "result: $ok OK, $bad failed, $skip skipped"
+say "result: $ok OK, $bad failed, $mem without enough memory, $skip skipped"
 say "free memory at the end: $(free) KB"
 sync; rm -rf work
 echo

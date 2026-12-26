@@ -109,13 +109,13 @@ esac
 # "name  OK  1.5s"; when MiNT stopped the program, its message comes after the
 # name, and the result is on the next line
 tr -d '\033\r' < "$T/log" | awk '
-	/^[^ ].*[^ ]  +(OK|FAILED|skipped)( |$)/ { print; name = ""; next }
-	/^(OK|FAILED|skipped)( |$)/ { print name "  " $0; name = ""; next }
+	/^[^ ].*[^ ]  +(OK|FAILED|NO MEMORY|skipped)( |$)/ { print; name = ""; next }
+	/^(OK|FAILED|NO MEMORY|skipped)( |$)/ { print name "  " $0; name = ""; next }
 	/^[^ ].* pid [0-9]+ \(/ { name = $0; sub(/ +pid [0-9]+ \(.*/, "", name) }
 	{ print }' > "$T/log.txt"
-grep -aE '^[0-9]+ (OK|FAILED) |  (OK|FAILED|skipped)( |$)|^result:' "$T/log.txt" || :
+grep -aE '^[0-9]+ (OK|FAILED) |  (OK|FAILED|NO MEMORY|skipped)( |$)|NO MEMORY for:|^result:' "$T/log.txt" || :
 grep -aq '^[0-9]* END' "$T/log.txt" || { echo "NOT FINISHED after ${i}s: frozen? See $T/log"; exit 1; }
-if grep -aE '^[0-9]+ FAILED |  FAILED( |$)' "$T/log.txt" | grep -avE "$KNOWN" > "$T/new"; then
+if grep -aE '^[0-9]+ FAILED |  (FAILED|NO MEMORY)( |$)|(FAILED|NO MEMORY for):' "$T/log.txt" | grep -avE "$KNOWN" > "$T/new"; then
 	echo "NEW FAILURES:"; cat "$T/new"; exit 1
 fi
 echo "only the known failures (${i}s)"
