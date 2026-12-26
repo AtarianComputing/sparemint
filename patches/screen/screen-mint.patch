@@ -1,6 +1,23 @@
 --- a/tty.c
 +++ b/tty.c
-@@ -873,7 +873,11 @@
+@@ -616,8 +616,16 @@
+ 
+ void brktty(int fd)
+ {
++#ifdef __MINT__
++	/* mintlib's setsid() gives up when it can't open /dev/tty, which is so
++	 * in a process without a terminal. The shell in the window would then
++	 * not own its terminal, and stop at once. */
++	if (separate_sids && setsid() < 0)
++		setpgid(0, 0);
++#else
+ 	if (separate_sids)
+ 		setsid();	/* will break terminal affiliation */
++#endif
+ 
+ 	ioctl(fd, TIOCSCTTY, NULL);
+ }
+@@ -873,7 +881,11 @@
  	SetMode(&new1, &new2, 0, 0);
  	SetTTY(consredirfd[1], &new2);
  	if (UserContext() == 1)

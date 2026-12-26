@@ -5,7 +5,7 @@
 Summary:        Several terminals in one, which keep running
 Name:           %{crossmint}%{pkgname}
 Version:        5.0.4
-Release:        2
+Release:        3
 License:        GPL-3.0-or-later
 Group:          System/Base
 
@@ -125,6 +125,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Sun Dec 27 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Shells work in it: they stopped at once, because they did not own their terminal
+
 * Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Smaller programs: unused functions and tables are left out
 
