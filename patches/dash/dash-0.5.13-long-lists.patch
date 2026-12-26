@@ -1,0 +1,114 @@
+A long list of commands must not need a deep stack.
+
+"a; b; c" was stored as ((a b) c), and evaltree(), calcsize() and copynode()
+called themselves once for every command. A function of 5000 commands then
+overflowed the stack of 128 KB on MiNT (configure of libunistring: bus error).
+Linux only has a bigger stack: with 512 KB, 20000 commands crash there, too.
+Now it is (a (b c)), and lists are handled in loops.
+
+--- a/src/eval.c
++++ b/src/eval.c
+@@ -222,6 +222,7 @@
+ 	if (nflag)
+ 		goto out;
+ 
++next:
+ 	if (n == NULL) {
+ 		TRACE(("evaltree(NULL) called\n"));
+ 		goto out;
+@@ -300,7 +301,7 @@
+ 			break;
+ 		n = n->nbinary.ch2;
+ evaln:
+-		evalfn = evaltree;
++		goto next;
+ calleval:
+ 		status = evalfn(n, flags);
+ 		break;
+--- a/src/jobs.c
++++ b/src/jobs.c
+@@ -1279,6 +1279,7 @@
+ 	const char *p;
+ 	char s[2];
+ 
++next:
+ 	if (!n)
+ 		return;
+ 	switch (n->type) {
+@@ -1317,8 +1318,7 @@
+ 		cmdputs("!");
+ 		n = n->nnot.com;
+ donode:
+-		cmdtxt(n);
+-		break;
++		goto next;
+ 	case NIF:
+ 		cmdputs("if ");
+ 		cmdtxt(n->nif.test);
+--- a/src/nodes.c.pat
++++ b/src/nodes.c.pat
+@@ -89,6 +89,12 @@
+ 
+ static void calcsize(union node *n)
+ {
++	/* the commands of a list, without recursion */
++	while (n && n->type == NSEMI) {
++		funcblocksize += nodesize[NSEMI];
++		calcsize(n->nbinary.ch1);
++		n = n->nbinary.ch2;
++	}
+ 	%CALCSIZE
+ }
+ 
+@@ -108,6 +114,23 @@
+ static union node *copynode(union node *n)
+ {
+ 	union node *new;
++	union node *first;
++	union node **link = &first;
++
++	/* the commands of a list, without recursion */
++	while (n && n->type == NSEMI) {
++		new = funcblock;
++		funcblock = (char *) funcblock + nodesize[NSEMI];
++		new->type = NSEMI;
++		*link = new;
++		link = &new->nbinary.ch2;
++		new->nbinary.ch1 = copynode(n->nbinary.ch1);
++		n = n->nbinary.ch2;
++	}
++	if (link != &first) {
++		*link = copynode(n);
++		return first;
++	}
+ 
+ 	%COPY
+ 	return new;
+--- a/src/parser.c
++++ b/src/parser.c
+@@ -174,6 +174,7 @@
+ {
+ 	int chknl = nlflag & 1 ? 0 : CHKNL;
+ 	union node *n1, *n2, *n3;
++	union node **last = &n1;
+ 	int tok;
+ 
+ 	n1 = NULL;
+@@ -221,9 +222,15 @@
+ 		else {
+ 			n3 = (union node *)stalloc(sizeof (struct nbinary));
+ 			n3->type = NSEMI;
+-			n3->nbinary.ch1 = n1;
++			/*
++			 * "a; b; c" is (a (b c)), not ((a b) c): the rest
++			 * of the list can be handled in a loop, without
++			 * needing more stack for every command.
++			 */
++			n3->nbinary.ch1 = *last;
+ 			n3->nbinary.ch2 = n2;
+-			n1 = n3;
++			*last = n3;
++			last = &n3->nbinary.ch2;
+ 		}
+ 		switch (tok) {
+ 		case TEOF:

@@ -5,6 +5,20 @@ decided, and where the project stood in the evening. Newest day first, times
 in Finnish time. Details are in the commit messages and in
 [findings.md](findings.md); what MiNT lacks is in [mint-gaps.md](mint-gaps.md).
 
+## 26 December 2026
+
+**Done**
+- libunistring is built on MiNT, too, with the same files: 44 packages. It works
+  only when the machine has just been started. bash grows to 37 MB while it runs
+  that configure, and every process it starts needs a copy of that memory.
+- dash crashed in functions with thousands of commands ("Bus Error"), because it
+  needed more stack for every command. Found with the same configure. Such lists
+  are handled in a loop now; 20000 commands work with the small stack.
+- Petr ran the whole second test archive on the Falcon 060: all 158 programs start
+  and all 23 checks pass.
+- [Issue 4](https://github.com/AtarianComputing/sparemint/issues/4) is about public
+  HTTPS on the Falcon 030: what takes the time, and the new certificates folder.
+
 ## 25 December 2026
 
 **Done**
@@ -55,10 +69,10 @@ in Finnish time. Details are in the commit messages and in
   work.
 
 **Open**
-- libunistring doesn't build on MiNT yet: at the end of its very long configure, bash
-  can't start another process ("fork: Cannot allocate memory", at 256 MB), and
-  configure carries on with wrong results. Being measured. None of the other build
-  logs has this message.
+- libunistring didn't build on MiNT: at the end of its very long configure, bash
+  couldn't start another process ("fork: Cannot allocate memory", at 256 MB), and
+  configure carried on with wrong results. None of the other build logs has this
+  message. (Solved on the 26th.)
 - ncurses built on MiNT had two extra files, named after descriptions of terminals.
   Corrected for the next set.
 - ncurses contains a link to a README on the build machine, which leads nowhere on

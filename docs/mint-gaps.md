@@ -71,7 +71,7 @@ paging, and most programs work without it.
 | `st_mtim`, `st_atim`, `st_ctim` hold only the nanoseconds; the seconds are in `st_mtime` etc. | nano: `patches/nano`. openssh, sudo: `ac_cv_member_struct_stat_st_mtim=no`. libarchive: bsdunzip uses `st_mtime` |
 | The toolchain has no thread-local storage | pixman: `PIXMAN_NO_TLS`. e2fsprogs: `--disable-tls`. libgcrypt, gdbm: ordinary variables |
 | The toolchain has no stack protector library | sudo, lame: `--disable-hardening`. flac: `--disable-stack-smash-protection`. mksh: built without it |
-| A program's stack has a fixed size, 64 KB unless it asks for more, and going over it overwrites other memory. Linux gives 8 MB | Every program with the default gets 256 KB (`build/macros.sparemint`); lame and pkgconf need 512 KB. 1 MB or more needs a higher `TPA_INITIALMEM` in mint.cnf |
+| A program's stack has a fixed size, 64 KB unless it asks for more, and going over it overwrites other memory. Linux gives 8 MB | Every program with the default gets 256 KB (`build/macros.sparemint`); lame and pkgconf need 512 KB. dash: long lists of commands in a loop instead of deeper and deeper calls (`patches/dash/dash-0.5.13-long-lists.patch`). 1 MB or more needs a higher `TPA_INITIALMEM` in mint.cnf |
 | `readdir()` does not tell file types (`d_type`) | dash: looks at every entry |
 | bash without job control (`--enable-minimal-config`) mixes up exit statuses of subshells. Not a MiNT problem, but only we shipped it as `/bin/sh` | bash: `sh` is built with job control |
 | The time of a symbolic link can't be set | cpio: no message about it |
