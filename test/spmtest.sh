@@ -351,6 +351,16 @@ cmp send.c in/send.c && echo "sz and rz OK"
 TERM=vt100 screen -d -m -S t1 sh -c 'echo $STY > /tmp/e2/sty; sleep 20'; sleep 4
 screen -ls | grep -q 't1.*Detached' && grep -q t1 sty && echo "screen OK"
 screen -S t1 -X quit; sleep 1; ! screen -ls | grep -q 't1' && echo "screen quit OK"
+key() { screen -S sh -p 0 -X stuff "$1"; sleep ${2:-4}; }
+for b in bash sh dash; do rm -f shell.out; screen -d -m -S sh $b; sleep 6; key $'echo $((6*7)) > /tmp/e2/shell.out; echo tty > /dev/tty\r'
+[ "$(cat shell.out)" = 42 ] && echo "$b in screen OK"; screen -S sh -X quit; sleep 1; done
+printf 'trap - INT\nwhile :; do :; done\n' > loop.sh; rm -f alive; screen -d -m -S sh bash; sleep 6; key $'. /tmp/e2/loop.sh\r'; key $'\003'; key $'echo yes > /tmp/e2/alive\r'
+[ "$(cat alive)" = yes ] && echo "Ctrl-C in a sourced file OK"; screen -S sh -X quit; sleep 1
+screen -d -m -S sh bc -q; sleep 4; key 6; key $'*7\r'; key $'\020\r'; screen -S sh -p 0 -X hardcopy /tmp/e2/bc.out; sleep 1; [ "$(grep -c '^42' bc.out)" = 2 ] && echo "bc line editing OK"; screen -S sh -X quit
+echo "== here-documents of all sizes"
+for b in bash sh dash; do r=; for n in 100 4097 8193 65536 65537; do r="$r $(timeout 60 $b -c "x=\$(head -c $((n-1)) /dev/zero | tr '\\0' a); cat <<X
+\$x
+X" | wc -c | tr -d ' ')"; done; [ "$r" = " 100 4097 8193 65536 65537" ] && echo "$b here-documents OK"; done
 echo "== dash: subshells, a function of 5000 commands"
 [ "$(dash -c 'i=0; while [ $i -lt 5 ]; do (/bin/true; expr a : "\(a\)"); i=$((i+1)); done' 2>&1 | tr -d '\n')" = aaaaa ] && echo "dash subshells OK"
 [ "$(dash -c 'x=$(seq 3000); (sleep 1; :) & cat <<X

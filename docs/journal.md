@@ -36,6 +36,13 @@ in Finnish time. Details are in the commit messages and in
   differences in those tests come from the test machine or from things MiNT doesn't have.
 - Found on the way: our bash is called 4.4.23, but the last official patch, 23, is not
   applied. The spec was like that in RPMint. It comes with the set after this one.
+- Shells didn't work inside screen at all, for two reasons. mintlib's `setsid()` gives
+  up in a process without a terminal, so the shell didn't own its window and MiNT
+  stopped it. And `select()` can wake up early, which readline 8.3 (new here since 22
+  December) takes for a timeout: bash ended at its first prompt. The install test only
+  ran `sleep` and editors in screen. Both are fixed for the next set, with a test.
+- bc had no line editing: its configure couldn't link readline and left it out without
+  a word. Fixed for the next set, too; the build stops if it happens again.
 - Petr ran the whole second test archive on the Falcon 060: all 158 programs start
   and all 23 checks pass.
 - [Issue 4](https://github.com/AtarianComputing/sparemint/issues/4) is about public
