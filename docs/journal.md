@@ -31,6 +31,9 @@ in Finnish time. Details are in the commit messages and in
   FreeBSD, and all sizes work. People building bash for the Hurd had the same. The
   same configure needs 452 seconds and 3.1 MB with mintlib's allocator, and 499 seconds
   and 5.9 MB with bash's own. So 5.3 doesn't have 4.4's memory problem.
+- bash 5.3's own tests showed a fault in mintlib: `printf("%F")` prints like `%G`, a wrong
+  number without a message. bash and dash are affected (mint-gaps.md). The other
+  differences in those tests come from the test machine or from things MiNT doesn't have.
 - Found on the way: our bash is called 4.4.23, but the last official patch, 23, is not
   applied. The spec was like that in RPMint. It comes with the set after this one.
 - Petr ran the whole second test archive on the Falcon 060: all 158 programs start
