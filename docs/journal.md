@@ -45,6 +45,13 @@ in Finnish time. Details are in the commit messages and in
   a word. Fixed for the next set, too; the build stops if it happens again.
 - Petr ran the whole second test archive on the Falcon 060: all 158 programs start
   and all 23 checks pass.
+- The set with bash's own allocator, the dash fixes and libunistring was pushed at 20:00
+  and online at 22:05: 240 packages for 68020 and up, 75 for the 68000, the same
+  contents as the tested ones.
+- The second ncurses build on MiNT ended after 6 hours 50 minutes with "FATAL ERROR. You must
+  reboot the system": the kernel stops if two processes end at the same moment
+  (mint-gaps.md). The memory log that ran beside it started many short programs and made
+  that more likely. It runs again with a log that doesn't.
 - Petr's final report (issue 3) has the Falcon 030, too: 157 of 158 programs start and 18
   tests pass (153 and 12 with the first archive). bzip2 and curl ran out of memory. The
   test script runs in dash instead of bash now, chooses settings that fit the free
