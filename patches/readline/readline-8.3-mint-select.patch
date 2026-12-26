@@ -1,0 +1,18 @@
+--- a/input.c
++++ b/input.c
+@@ -878,8 +878,15 @@
+       sigprocmask (SIG_BLOCK, (sigset_t *)NULL, &empty_set);
+       result = _rl_timeout_select (fd + 1, &readfds, NULL, NULL, NULL, &empty_set);
+ #  endif /* HANDLE_SIGNALS */
++#  if defined (__MINT__)
++      /* MiNT's select() can wake up early and return 0 without a timeout.
++	 Wait again: _rl_timeout_select checks a real timeout first. */
++      if (result == 0)
++	continue;
++#  else
+       if (result == 0)
+         _rl_timeout_handle ();		/* check the timeout */
++#  endif
+ #endif
+       if (result >= 0)
+ 	result = read (fd, &c, sizeof (unsigned char));

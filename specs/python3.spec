@@ -7,7 +7,7 @@
 Summary:        Python Interpreter
 Name:           %{crossmint}%{pkgname}
 Version:        3.11.8
-Release:        3
+Release:        4
 License:        Python-2.0
 Group:          Development/Languages/Python
 
@@ -313,6 +313,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Sun Dec 27 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Rebuild with readline 8.3-2: input could end at once at the first prompt
+
 * Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Smaller programs: unused functions and tables are left out
 

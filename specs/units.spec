@@ -5,7 +5,7 @@
 Summary:        Convert between units
 Name:           %{crossmint}%{pkgname}
 Version:        2.27
-Release:        2
+Release:        3
 License:        GPL-3.0-or-later
 Group:          Productivity/Scientific/Math
 
@@ -120,6 +120,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Sun Dec 27 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Rebuild with readline 8.3-2: input could end at once at the first prompt
+
 * Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Smaller programs: unused functions and tables are left out
 

@@ -5,7 +5,7 @@
 Summary:        The Readline Library
 Name:           %{crossmint}%{pkgname}
 Version:        8.3
-Release:        1
+Release:        2
 License:        GPL-3.0-or-later
 Group:          System/Shells
 
@@ -18,6 +18,8 @@ BuildRoot:      %{_tmppath}/%{name}-root
 
 Source0: https://ftp.gnu.org/gnu/readline/readline-%{version}.tar.gz
 Source1: patches/automake/mintelf-config.sub
+# MiNT's select() can return 0 without a timeout: the program saw an end of file
+Patch0: patches/readline/readline-8.3-mint-select.patch
 
 %rpmint_essential
 BuildRequires:  autoconf
@@ -39,6 +41,7 @@ csh-like history expansion on previous commands.
 
 %prep
 %setup -q -n %{pkgname}-%{version}
+%patch0 -p1
 cp %{S:1} support/config.sub
 
 %build
@@ -133,6 +136,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Sun Dec 27 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- bash and others could end at once at their first prompt, for example inside screen
+
 * Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Update to 8.3 (was 7.0)
 

@@ -5,7 +5,7 @@
 Summary:        Embeddable SQL Database Engine
 Name:           %{crossmint}%{pkgname}
 Version:        3.55.0
-Release:        3
+Release:        4
 License:        Public-Domain
 Group:          Productivity/Databases/Servers
 
@@ -143,6 +143,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Sun Dec 27 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Rebuild with readline 8.3-2: input could end at once at the first prompt
+
 * Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Smaller programs: unused functions and tables are left out
 
