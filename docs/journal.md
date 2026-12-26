@@ -25,6 +25,14 @@ in Finnish time. Details are in the commit messages and in
   allocator, which wastes memory with growing texts. A test version with bash's own
   allocator needs 410 seconds and 5.5 MB. bash's own test suite gives the same results
   with both, so the next set has it.
+- bash 5.3 on MiNT (branch `bash5`, not in the set). Its here-documents hung: newer
+  versions of bash write them into a pipe when they fit, and the build measures the
+  pipe size on the PC (65536 bytes; MiNT's `pipe()` holds 8191). Set to 4096 like on
+  FreeBSD, and all sizes work. People building bash for the Hurd had the same. The
+  same configure needs 452 seconds and 3.1 MB with mintlib's allocator, and 499 seconds
+  and 5.9 MB with bash's own. So 5.3 doesn't have 4.4's memory problem.
+- Found on the way: our bash is called 4.4.23, but the last official patch, 23, is not
+  applied. The spec was like that in RPMint. It comes with the set after this one.
 - Petr ran the whole second test archive on the Falcon 060: all 158 programs start
   and all 23 checks pass.
 - [Issue 4](https://github.com/AtarianComputing/sparemint/issues/4) is about public
