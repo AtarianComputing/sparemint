@@ -152,6 +152,9 @@ rsync -a a/ b/ && diff -r a b && [ -L b/link ] && echo "rsync local OK"
 echo changed-one > a/one; rm a/two
 rsync -ai --delete a/ b/; diff -r a b && [ ! -e b/two ] && echo "rsync update OK"
 rsync -a -e "ssh $SO" a/ root@127.0.0.1:/tmp/rs/c/ && diff -r a c && echo "rsync ssh OK"
+# with mintlib's nanosleep() about one copy in 15 never ended
+r=0; for i in $(seq 40); do timeout 60 rsync -a --delete -e "ssh $SO" a/ root@127.0.0.1:/tmp/rs/c/ || r="$r $i"; done
+[ "$r" = 0 ] && echo "rsync ssh 40 times OK" || echo "rsync ssh: failed or hung in run$r"
 n=$(printf 'm\204kr\224'); echo x > "a/$n"
 rsync -a --iconv=ATARIST,UTF-8 a/ -e "ssh $SO" root@127.0.0.1:/tmp/rs/d/ 2>&1 | head -3
 [ -e "d/$(printf 'm\303\244kr\303\266')" ] && echo "rsync iconv OK"

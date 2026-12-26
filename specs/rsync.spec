@@ -5,7 +5,7 @@
 Summary:        Fast file copying and synchronizing, locally or over a network
 Name:           %{crossmint}%{pkgname}
 Version:        3.5.2
-Release:        3
+Release:        4
 License:        GPL-3.0-or-later
 Group:          Productivity/Networking/Other
 
@@ -55,6 +55,10 @@ CONFIGURE_FLAGS="--host=${TARGET} --prefix=%{_rpmint_target_prefix} ${CONFIGURE_
 	--with-included-zlib=yes
 "
 STACKSIZE="-Wl,-stack,64k"
+
+# mintlib's nanosleep() can wait forever when a signal ends it early: rsync hung
+# at the end of a copy over ssh, about once in 15 times. With usleep() it doesn't.
+export ac_cv_func_nanosleep=no
 
 #
 # there are no libraries in this package, so we
@@ -113,6 +117,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Sun Dec 27 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Fix copies over ssh that sometimes never ended (nanosleep in mintlib)
+
 * Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Smaller programs: unused functions and tables are left out
 
