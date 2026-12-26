@@ -20,6 +20,7 @@ Source0: http://gondor.apana.org.au/~herbert/dash/files/dash-%{version}.tar.gz
 Source1: patches/automake/mintelf-config.sub
 Patch0: patches/dash/dash-0.5.13-mint.patch
 Patch1: patches/dash/dash-0.5.13-long-lists.patch
+Patch2: patches/dash/dash-0.5.13-mint-vfork.patch
 
 
 %rpmint_essential
@@ -38,6 +39,7 @@ possible without sacrificing speed where possible.
 %setup -q -n %{pkgname}-%{version}
 %patch0 -p1
 %patch1 -p1
+%patch2 -p1
 sed -i '/^#include <sys\/mman.h>/d' src/redir.c
 # MiNT's readdir() does not tell file types: look at every entry
 sed -i '/if (c \&\& dp->d_type != DT_DIR/,/goto check_int;/d' src/expand.c
@@ -137,6 +139,7 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 %changelog
 * Sat Dec 26 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Subshells no longer crash: no vfork() in them (a kernel bug)
 - Functions with thousands of commands no longer overflow the stack
 
 * Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>

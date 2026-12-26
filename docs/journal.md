@@ -14,6 +14,10 @@ in Finnish time. Details are in the commit messages and in
 - dash crashed in functions with thousands of commands ("Bus Error"), because it
   needed more stack for every command. Found with the same configure. Such lists
   are handled in a loop now; 20000 commands work with the small stack.
+- A second, worse bug in dash: every subshell that runs a program and then another
+  command, such as `(true; true)`, crashed. It is the kernel's `vfork()` bug from
+  mint-gaps.md. dash uses `fork()` there now. bash, mksh, zsh and tcsh passed the same
+  test. The install test only ran one script with dash; it tests subshells now.
 - Petr ran the whole second test archive on the Falcon 060: all 158 programs start
   and all 23 checks pass.
 - [Issue 4](https://github.com/AtarianComputing/sparemint/issues/4) is about public
