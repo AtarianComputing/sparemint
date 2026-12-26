@@ -8,7 +8,7 @@
 Summary:        The GNU Bourne-Again Shell
 Name:           %{crossmint}%{pkgname}
 Version:        %{baseversion}%{patchlevel}
-Release:        7
+Release:        8
 License:        GPL-3.0-or-later
 Group:          System/Shells
 
@@ -69,6 +69,8 @@ Patch41:        patches/bash/bash-4.4-mint.patch
 Patch42:        patches/bash/bash-cross-comp.patch
 # SpareMiNT: cap CHILD_MAX, MiNT reports unlimited (endless loop in bgp_resize)
 Patch43:        patches/bash/bash-4.4-childmax.patch
+# official patch 23: the package was called 4.4.23 without it
+Patch44:        patches/bash/bash-4.4-patches/bash44-023
 
 %rpmint_essential
 BuildRequires:  %{crossmint}readline
@@ -124,6 +126,7 @@ Again shell.
 %patch19 -p1
 %patch20 -p1
 %patch21 -p1
+%patch44 -p1
 %patch22 -p1
 %patch23 -p1
 %patch24 -p1
@@ -410,6 +413,9 @@ fi
 
 
 %changelog
+* Sun Dec 27 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Official patch 23 was missing: Ctrl-C while a file is being sourced no longer ends the shell
+
 * Sat Dec 26 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Uses its own memory allocator: much less memory, long scripts are up to three times faster
 
