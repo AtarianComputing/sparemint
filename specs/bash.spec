@@ -8,7 +8,7 @@
 Summary:        The GNU Bourne-Again Shell
 Name:           %{crossmint}%{pkgname}
 Version:        %{baseversion}%{patchlevel}
-Release:        6
+Release:        7
 License:        GPL-3.0-or-later
 Group:          System/Shells
 
@@ -166,7 +166,10 @@ COMMON_CFLAGS+=" -DIMPORT_FUNCTIONS_DEF=0"
 COMMON_CFLAGS+=" -fcommon"
 STACKSIZE="-Wl,-stack,256k"
 
-SYSMALLOC="--without-gnu-malloc --without-bash-malloc"
+# bash's own allocator (its default): with mintlib's, texts that grow bit by bit
+# waste a lot of memory. configure of libunistring: 41 MB and 20 minutes,
+# with this 5.5 MB and 7 minutes
+SYSMALLOC="--with-bash-malloc=yes"
 READLINE="--with-installed-readline"
 
 COMMON_CONFIGURE_FLAGS="--host=${TARGET} --prefix=%{_rpmint_target_prefix} ${CONFIGURE_FLAGS_AMIGAOS}
@@ -407,6 +410,9 @@ fi
 
 
 %changelog
+* Sat Dec 26 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Uses its own memory allocator: much less memory, long scripts are up to three times faster
+
 * Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Smaller programs: unused functions and tables are left out
 

@@ -23,7 +23,8 @@ in Finnish time. Details are in the commit messages and in
 - libunistring's configure, 526 checks, on MiNT: bash 1193 seconds and 40 MB, dash 348
   seconds and 1.7 MB, with the same results. bash is slow because it uses mintlib's
   allocator, which wastes memory with growing texts. A test version with bash's own
-  allocator needs 410 seconds and 5.5 MB. Not decided yet.
+  allocator needs 410 seconds and 5.5 MB. bash's own test suite gives the same results
+  with both, so the next set has it.
 - Petr ran the whole second test archive on the Falcon 060: all 158 programs start
   and all 23 checks pass.
 - [Issue 4](https://github.com/AtarianComputing/sparemint/issues/4) is about public
