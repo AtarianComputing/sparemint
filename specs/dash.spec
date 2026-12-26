@@ -139,7 +139,7 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 %changelog
 * Sat Dec 26 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
-- Subshells no longer crash: no vfork() in them (a kernel bug)
+- Subshells and long here-documents no longer crash: no vfork() (a kernel bug)
 - Functions with thousands of commands no longer overflow the stack
 
 * Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>

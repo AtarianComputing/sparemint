@@ -352,7 +352,10 @@ TERM=vt100 screen -d -m -S t1 sh -c 'echo $STY > /tmp/e2/sty; sleep 20'; sleep 4
 screen -ls | grep -q 't1.*Detached' && grep -q t1 sty && echo "screen OK"
 screen -S t1 -X quit; sleep 1; ! screen -ls | grep -q 't1' && echo "screen quit OK"
 echo "== dash: subshells, a function of 5000 commands"
-[ "$(dash -c 'i=0; while [ $i -lt 20 ]; do (/bin/true; expr a : "\(a\)") | tr -d "\n"; i=$((i+1)); done' 2>&1)" = aaaaaaaaaaaaaaaaaaaa ] && echo "dash subshells OK"
+[ "$(dash -c 'i=0; while [ $i -lt 5 ]; do (/bin/true; expr a : "\(a\)"); i=$((i+1)); done' 2>&1 | tr -d '\n')" = aaaaa ] && echo "dash subshells OK"
+[ "$(dash -c 'x=$(seq 3000); (sleep 1; :) & cat <<X
+$x
+X' | wc -c)" = $(($(seq 3000 | wc -c))) ] && echo "dash here-document OK"
 [ "$({ echo 'f() {'; i=0; while [ $i -lt 5000 ]; do echo "if test \"x\$a$i\" = x; then b=$i; fi"; i=$((i+1)); done; echo '}; f; echo $b'; } | dash)" = 4999 ] && echo "dash OK"
 echo "== zsh, joe, hexedit, diffstat, gperf, dos2unix"
 rm -rf /tmp/e3; mkdir -p /tmp/e3/sub; cd /tmp/e3; touch sub/x.c y.c

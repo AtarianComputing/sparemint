@@ -1,10 +1,11 @@
-MiNT: no vfork() in subshells.
+MiNT: fork() instead of vfork().
 
-When a process that was just made with fork() calls vfork() while its parent
-waits, the parent continues with a wrong stack and dies with "Bus Error" (a
-kernel bug, see docs/mint-gaps.md). dash did that in every subshell with more
-than one command, "(true; true)", and in many command substitutions. The first
-shell still uses vfork(), which is faster.
+When a process calls vfork() while a copy of it made with fork() is still
+running (its child or its waiting parent), one of them continues with a wrong
+stack and dies with "Bus Error" (a kernel bug, see docs/mint-gaps.md). dash did
+that in every subshell with more than one command, "(true; true)", after
+starting a subshell in the background, and with here-documents longer than a
+pipe holds, which a child writes.
 
 --- a/src/jobs.c
 +++ b/src/jobs.c
@@ -13,8 +14,8 @@ shell still uses vfork(), which is faster.
  	vforked = mypid;
  
 -	pid = vfork();
-+	/* MiNT: vfork() in a new child breaks the waiting parent */
-+	pid = shlvl ? fork() : vfork();
++	/* MiNT: vfork() is not safe while a forked copy is running */
++	pid = fork();
  
  	if (!pid) {
  		forkchild(jp, n, FORK_FG);
