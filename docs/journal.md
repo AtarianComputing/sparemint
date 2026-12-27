@@ -14,6 +14,10 @@ in Finnish time. Details are in the commit messages and in
   left when a signal ends it (mint-gaps.md), and rsync then waits forever. rsync uses
   `usleep()` now, and the install test copies 40 times instead of once.
 - The rest of that set passed a complete run: all 167 checks.
+- Built again with the fixed rsync: 283 packages, none failed. All 168 checks of the
+  install test pass, the 40 copies included; so do the upgrade from the published set
+  (240 packages), the 68000 set (67 checks) and the Falcon with a 68060 in Hatari (20,
+  and the three known failures there). Pushed in the morning.
 
 ## 26 December 2026
 
