@@ -18,6 +18,10 @@ in Finnish time. Details are in the commit messages and in
   install test pass, the 40 copies included; so do the upgrade from the published set
   (240 packages), the 68000 set (67 checks) and the Falcon with a 68060 in Hatari (20,
   and the three known failures there). Pushed in the morning.
+- Online at 06:25: 240 and 75 packages, the downloaded ones are the same as the tested ones.
+- The native ncurses build stopped again after 7 hours with "In changedrv() called from
+  terminate", like the day before and again in `cp`, while it copied the finished files.
+  That copy alone, 15 times on the same disk, works. Not explained yet.
 
 ## 26 December 2026
 
