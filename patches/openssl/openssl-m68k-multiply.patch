@@ -1,0 +1,858 @@
+Fast multiplication for 68020 to 68060.
+
+Our 68020 packages must also run on a 68060, which has no 32 x 32 = 64 bit
+multiplication. For -m68020-60 GCC therefore calls __muldi3 for every word of a
+large number: 64 words took 1200 microseconds on a Falcon 030 in Hatari, now 125.
+The processor is asked once, when the program runs.
+
+- crypto/bn/bn_m68k.h: the inner loops for RSA and elliptic curves
+- crypto/ec/m68k_mul64.h: the same for X25519 and Ed25519; curve25519.c calls it
+- crypto/ml_kem/ml_kem.c: the division step without 64 bit products. The result
+  is the same for every possible input (all 2^25 tried)
+
+--- a/crypto/bn/bn_asm.c
++++ b/crypto/bn/bn_asm.c
+@@ -12,6 +12,12 @@
+ #include "internal/cryptlib.h"
+ #include "bn_local.h"
+ 
++#if defined(__MINT__) && defined(__mc68020__) && !defined(__mcoldfire__)
++#include "bn_m68k.h"
++#define BN_M68K
++#endif
++
++#ifndef BN_M68K
+ #if defined(BN_LLONG) || defined(BN_UMULT_HIGH)
+ 
+ BN_ULONG bn_mul_add_words(BN_ULONG *rp, const BN_ULONG *ap, int num,
+@@ -192,6 +198,7 @@
+ 
+ #endif /* !(defined(BN_LLONG) || \
+         * defined(BN_UMULT_HIGH)) */
++#endif /* !BN_M68K */
+ 
+ #if defined(BN_LLONG) && defined(BN_DIV2W)
+ 
+@@ -267,6 +274,8 @@
+ }
+ #endif /* !defined(BN_LLONG) && defined(BN_DIV2W) */
+ 
++#ifndef BN_M68K
++
+ #ifdef BN_LLONG
+ BN_ULONG bn_add_words(BN_ULONG *r, const BN_ULONG *a, const BN_ULONG *b,
+     int n)
+@@ -1079,3 +1088,4 @@
+ #endif
+ 
+ #endif /* !BN_MUL_COMBA */
++#endif /* !BN_M68K */
+--- a/crypto/bn/bn_m68k.h
++++ b/crypto/bn/bn_m68k.h
+@@ -0,0 +1,238 @@
++/*
++ * Inner loops for 68020 to 68060. Included by bn_asm.c.
++ *
++ * A 68020, 68030 and 68040 multiply 32 by 32 bits with one instruction and
++ * keep all 64 bits; a 68060 doesn't have that instruction. Compiled for
++ * -m68020-60 GCC therefore calls __muldi3 for every single word, which takes
++ * several times as long. Here both variants exist, and the processor decides
++ * when the program runs.
++ */
++#include <mint/cookie.h>
++
++static signed char m68k_type; /* 0: not known yet, 1: 68020-68040, 2: 68060 */
++
++static int m68k_find_type(void)
++{
++    long v = 0;
++
++    m68k_type = Getcookie(C__CPU, &v) == C_FOUND && v >= 60 ? 2 : 1;
++    return m68k_type;
++}
++#define M68K_IS_060() ((m68k_type ? m68k_type : m68k_find_type()) == 2)
++
++/* hi:lo = a * b */
++#define M68K_MUL_020(hi, lo, a, b) \
++    __asm__("mulu%.l %3,%0:%1" : "=d"(hi), "=d"(lo) : "1"(a), "dm"(b) : "cc")
++
++#define M68K_MUL_060(hi, lo, a, b)                                          \
++    do {                                                                    \
++        BN_ULONG t1_, t2_, a_ = (a), b_ = (b);                              \
++        __asm__("move%.l %4,%1\n\tmove%.l %4,%0\n\tswap %0\n\t"             \
++                "move%.l %0,%2\n\tmove%.l %5,%3\n\tswap %3\n\t"             \
++                "mulu%.w %5,%2\n\t"  /* ah * bl */                          \
++                "mulu%.w %3,%0\n\t"  /* ah * bh */                          \
++                "mulu%.w %1,%3\n\t"  /* al * bh */                          \
++                "mulu%.w %5,%1\n\t"  /* al * bl */                          \
++                "add%.l %3,%2\n\tmoveq #0,%3\n\taddx%.l %3,%3\n\t"          \
++                "swap %3\n\tswap %2\n\tmove%.w %2,%3\n\tclr%.w %2\n\t"      \
++                "add%.l %2,%1\n\taddx%.l %3,%0"                             \
++                : "=&d"(hi), "=&d"(lo), "=&d"(t1_), "=&d"(t2_)              \
++                : "d"(a_), "d"(b_) : "cc");                                 \
++    } while (0)
++
++/* c:lo = lo + c + hi:0, the end of each step; the result fits */
++#define M68K_ADDC(hi, lo, x) \
++    __asm__("add%.l %2,%1\n\taddx%.l %3,%0"                                 \
++            : "+d"(hi), "+d"(lo) : "d"(x), "d"(0) : "cc")
++/* c2:c1:c0 += hi:lo */
++#define M68K_ADD3(c0, c1, c2, hi, lo) \
++    __asm__("add%.l %4,%0\n\taddx%.l %3,%1\n\taddx%.l %5,%2"                \
++            : "+d"(c0), "+d"(c1), "+d"(c2) : "d"(hi), "d"(lo), "d"(0) : "cc")
++
++#define M68K_FUNCTIONS(NAME, MUL)                                           \
++static BN_ULONG NAME##_mul_add_words(BN_ULONG *rp, const BN_ULONG *ap,      \
++    int num, BN_ULONG w)                                                    \
++{                                                                           \
++    BN_ULONG c = 0, hi, lo;                                                 \
++                                                                            \
++    do {                                                                    \
++        MUL(hi, lo, *ap++, w);                                              \
++        M68K_ADDC(hi, lo, c);                                               \
++        M68K_ADDC(hi, lo, *rp);                                             \
++        *rp++ = lo;                                                         \
++        c = hi;                                                             \
++    } while (--num);                                                        \
++    return c;                                                               \
++}                                                                           \
++static BN_ULONG NAME##_mul_words(BN_ULONG *rp, const BN_ULONG *ap,          \
++    int num, BN_ULONG w)                                                    \
++{                                                                           \
++    BN_ULONG c = 0, hi, lo;                                                 \
++                                                                            \
++    do {                                                                    \
++        MUL(hi, lo, *ap++, w);                                              \
++        M68K_ADDC(hi, lo, c);                                               \
++        *rp++ = lo;                                                         \
++        c = hi;                                                             \
++    } while (--num);                                                        \
++    return c;                                                               \
++}                                                                           \
++static void NAME##_sqr_words(BN_ULONG *r, const BN_ULONG *a, int n)         \
++{                                                                           \
++    BN_ULONG hi, lo, x;                                                     \
++                                                                            \
++    do {                                                                    \
++        x = *a++;                                                           \
++        MUL(hi, lo, x, x);                                                  \
++        *r++ = lo;                                                          \
++        *r++ = hi;                                                          \
++    } while (--n);                                                          \
++}                                                                           \
++/* one result word after the other: all products a[i] * b[k - i] */         \
++static void NAME##_mul_comba(BN_ULONG *r, const BN_ULONG *a,                \
++    const BN_ULONG *b, int n)                                               \
++{                                                                           \
++    BN_ULONG c0 = 0, c1 = 0, c2 = 0, hi, lo;                                \
++    const BN_ULONG *p, *q;                                                  \
++    int k, i;                                                               \
++                                                                            \
++    for (k = 0; k < 2 * n - 1; k++) {                                       \
++        i = k < n ? 0 : k - n + 1;                                          \
++        p = a + i;                                                          \
++        q = b + (k - i) + 1;                                                \
++        i = k < n ? k + 1 : 2 * n - 1 - k;                                  \
++        do {                                                                \
++            MUL(hi, lo, *p++, *--q);                                        \
++            M68K_ADD3(c0, c1, c2, hi, lo);                                  \
++        } while (--i);                                                      \
++        *r++ = c0;                                                          \
++        c0 = c1;                                                            \
++        c1 = c2;                                                            \
++        c2 = 0;                                                             \
++    }                                                                       \
++    *r = c0;                                                                \
++}                                                                           \
++static void NAME##_sqr_comba(BN_ULONG *r, const BN_ULONG *a, int n)         \
++{                                                                           \
++    BN_ULONG c0 = 0, c1 = 0, c2 = 0, hi, lo;                                \
++    const BN_ULONG *p, *q;                                                  \
++    int k, i;                                                               \
++                                                                            \
++    for (k = 0; k < 2 * n - 1; k++) {                                       \
++        i = k < n ? 0 : k - n + 1;                                          \
++        p = a + i;                                                          \
++        q = a + (k - i) + 1;                                                \
++        i = (k < n ? k + 1 : 2 * n - 1 - k) >> 1;                           \
++        while (i--) { /* a[i] * a[k - i] is there twice */                  \
++            MUL(hi, lo, *p++, *--q);                                        \
++            M68K_ADD3(c0, c1, c2, hi, lo);                                  \
++            M68K_ADD3(c0, c1, c2, hi, lo);                                  \
++        }                                                                   \
++        if (!(k & 1)) {                                                     \
++            lo = *p;                                                        \
++            MUL(hi, lo, lo, lo);                                            \
++            M68K_ADD3(c0, c1, c2, hi, lo);                                  \
++        }                                                                   \
++        *r++ = c0;                                                          \
++        c0 = c1;                                                            \
++        c1 = c2;                                                            \
++        c2 = 0;                                                             \
++    }                                                                       \
++    *r = c0;                                                                \
++}
++
++M68K_FUNCTIONS(m020, M68K_MUL_020)
++M68K_FUNCTIONS(m060, M68K_MUL_060)
++
++BN_ULONG bn_mul_add_words(BN_ULONG *rp, const BN_ULONG *ap, int num,
++    BN_ULONG w)
++{
++    if (num <= 0)
++        return 0;
++    return M68K_IS_060() ? m060_mul_add_words(rp, ap, num, w)
++                         : m020_mul_add_words(rp, ap, num, w);
++}
++
++BN_ULONG bn_mul_words(BN_ULONG *rp, const BN_ULONG *ap, int num, BN_ULONG w)
++{
++    if (num <= 0)
++        return 0;
++    return M68K_IS_060() ? m060_mul_words(rp, ap, num, w)
++                         : m020_mul_words(rp, ap, num, w);
++}
++
++void bn_sqr_words(BN_ULONG *r, const BN_ULONG *a, int n)
++{
++    if (n <= 0)
++        return;
++    if (M68K_IS_060())
++        m060_sqr_words(r, a, n);
++    else
++        m020_sqr_words(r, a, n);
++}
++
++void bn_mul_comba8(BN_ULONG *r, BN_ULONG *a, BN_ULONG *b)
++{
++    if (M68K_IS_060())
++        m060_mul_comba(r, a, b, 8);
++    else
++        m020_mul_comba(r, a, b, 8);
++}
++
++void bn_mul_comba4(BN_ULONG *r, BN_ULONG *a, BN_ULONG *b)
++{
++    if (M68K_IS_060())
++        m060_mul_comba(r, a, b, 4);
++    else
++        m020_mul_comba(r, a, b, 4);
++}
++
++void bn_sqr_comba8(BN_ULONG *r, const BN_ULONG *a)
++{
++    if (M68K_IS_060())
++        m060_sqr_comba(r, a, 8);
++    else
++        m020_sqr_comba(r, a, 8);
++}
++
++void bn_sqr_comba4(BN_ULONG *r, const BN_ULONG *a)
++{
++    if (M68K_IS_060())
++        m060_sqr_comba(r, a, 4);
++    else
++        m020_sqr_comba(r, a, 4);
++}
++
++/* r = a + b, r = a - b: the carry stays in X from word to word */
++#define M68K_ADDSUB(OP)                                                     \
++    BN_ULONG x, y, c;                                                       \
++                                                                            \
++    if (n <= 0)                                                             \
++        return 0;                                                           \
++    n--;                                                                    \
++    __asm__("moveq #0,%2\n\tadd%.l %2,%2\n" /* X = 0 */                     \
++            "1:\tmove%.l (%4)+,%0\n\tmove%.l (%5)+,%1\n\t"                  \
++            OP "%.l %1,%0\n\tmove%.l %0,(%6)+\n\t"                          \
++            "dbra %3,1b\n\taddx%.l %2,%2"                                   \
++            : "=&d"(x), "=&d"(y), "=&d"(c), "+d"(n), "+a"(a), "+a"(b),      \
++              "+a"(r) : : "cc", "memory");                                  \
++    return c
++
++BN_ULONG bn_add_words(BN_ULONG *r, const BN_ULONG *a, const BN_ULONG *b,
++    int n)
++{
++    M68K_ADDSUB("addx");
++}
++
++BN_ULONG bn_sub_words(BN_ULONG *r, const BN_ULONG *a, const BN_ULONG *b,
++    int n)
++{
++    M68K_ADDSUB("subx");
++}
++
++/* 0: there is no Montgomery multiplication in one piece */
++int bn_mul_mont(BN_ULONG *rp, const BN_ULONG *ap, const BN_ULONG *bp,
++    const BN_ULONG *np, const BN_ULONG *n0, int num)
++{
++    return 0;
++}
+--- a/crypto/ec/curve25519.c
++++ b/crypto/ec/curve25519.c
+@@ -801,6 +801,8 @@
+  */
+ typedef int32_t fe[10];
+ 
++#include "m68k_mul64.h"
++
+ static const int64_t kBottom21Bits = 0x1fffffLL;
+ static const int64_t kBottom25Bits = 0x1ffffffLL;
+ static const int64_t kBottom26Bits = 0x3ffffffLL;
+@@ -1138,106 +1140,106 @@
+     int32_t f5_2 = 2 * f5;
+     int32_t f7_2 = 2 * f7;
+     int32_t f9_2 = 2 * f9;
+-    int64_t f0g0 = f0 * (int64_t)g0;
+-    int64_t f0g1 = f0 * (int64_t)g1;
+-    int64_t f0g2 = f0 * (int64_t)g2;
+-    int64_t f0g3 = f0 * (int64_t)g3;
+-    int64_t f0g4 = f0 * (int64_t)g4;
+-    int64_t f0g5 = f0 * (int64_t)g5;
+-    int64_t f0g6 = f0 * (int64_t)g6;
+-    int64_t f0g7 = f0 * (int64_t)g7;
+-    int64_t f0g8 = f0 * (int64_t)g8;
+-    int64_t f0g9 = f0 * (int64_t)g9;
+-    int64_t f1g0 = f1 * (int64_t)g0;
+-    int64_t f1g1_2 = f1_2 * (int64_t)g1;
+-    int64_t f1g2 = f1 * (int64_t)g2;
+-    int64_t f1g3_2 = f1_2 * (int64_t)g3;
+-    int64_t f1g4 = f1 * (int64_t)g4;
+-    int64_t f1g5_2 = f1_2 * (int64_t)g5;
+-    int64_t f1g6 = f1 * (int64_t)g6;
+-    int64_t f1g7_2 = f1_2 * (int64_t)g7;
+-    int64_t f1g8 = f1 * (int64_t)g8;
+-    int64_t f1g9_38 = f1_2 * (int64_t)g9_19;
+-    int64_t f2g0 = f2 * (int64_t)g0;
+-    int64_t f2g1 = f2 * (int64_t)g1;
+-    int64_t f2g2 = f2 * (int64_t)g2;
+-    int64_t f2g3 = f2 * (int64_t)g3;
+-    int64_t f2g4 = f2 * (int64_t)g4;
+-    int64_t f2g5 = f2 * (int64_t)g5;
+-    int64_t f2g6 = f2 * (int64_t)g6;
+-    int64_t f2g7 = f2 * (int64_t)g7;
+-    int64_t f2g8_19 = f2 * (int64_t)g8_19;
+-    int64_t f2g9_19 = f2 * (int64_t)g9_19;
+-    int64_t f3g0 = f3 * (int64_t)g0;
+-    int64_t f3g1_2 = f3_2 * (int64_t)g1;
+-    int64_t f3g2 = f3 * (int64_t)g2;
+-    int64_t f3g3_2 = f3_2 * (int64_t)g3;
+-    int64_t f3g4 = f3 * (int64_t)g4;
+-    int64_t f3g5_2 = f3_2 * (int64_t)g5;
+-    int64_t f3g6 = f3 * (int64_t)g6;
+-    int64_t f3g7_38 = f3_2 * (int64_t)g7_19;
+-    int64_t f3g8_19 = f3 * (int64_t)g8_19;
+-    int64_t f3g9_38 = f3_2 * (int64_t)g9_19;
+-    int64_t f4g0 = f4 * (int64_t)g0;
+-    int64_t f4g1 = f4 * (int64_t)g1;
+-    int64_t f4g2 = f4 * (int64_t)g2;
+-    int64_t f4g3 = f4 * (int64_t)g3;
+-    int64_t f4g4 = f4 * (int64_t)g4;
+-    int64_t f4g5 = f4 * (int64_t)g5;
+-    int64_t f4g6_19 = f4 * (int64_t)g6_19;
+-    int64_t f4g7_19 = f4 * (int64_t)g7_19;
+-    int64_t f4g8_19 = f4 * (int64_t)g8_19;
+-    int64_t f4g9_19 = f4 * (int64_t)g9_19;
+-    int64_t f5g0 = f5 * (int64_t)g0;
+-    int64_t f5g1_2 = f5_2 * (int64_t)g1;
+-    int64_t f5g2 = f5 * (int64_t)g2;
+-    int64_t f5g3_2 = f5_2 * (int64_t)g3;
+-    int64_t f5g4 = f5 * (int64_t)g4;
+-    int64_t f5g5_38 = f5_2 * (int64_t)g5_19;
+-    int64_t f5g6_19 = f5 * (int64_t)g6_19;
+-    int64_t f5g7_38 = f5_2 * (int64_t)g7_19;
+-    int64_t f5g8_19 = f5 * (int64_t)g8_19;
+-    int64_t f5g9_38 = f5_2 * (int64_t)g9_19;
+-    int64_t f6g0 = f6 * (int64_t)g0;
+-    int64_t f6g1 = f6 * (int64_t)g1;
+-    int64_t f6g2 = f6 * (int64_t)g2;
+-    int64_t f6g3 = f6 * (int64_t)g3;
+-    int64_t f6g4_19 = f6 * (int64_t)g4_19;
+-    int64_t f6g5_19 = f6 * (int64_t)g5_19;
+-    int64_t f6g6_19 = f6 * (int64_t)g6_19;
+-    int64_t f6g7_19 = f6 * (int64_t)g7_19;
+-    int64_t f6g8_19 = f6 * (int64_t)g8_19;
+-    int64_t f6g9_19 = f6 * (int64_t)g9_19;
+-    int64_t f7g0 = f7 * (int64_t)g0;
+-    int64_t f7g1_2 = f7_2 * (int64_t)g1;
+-    int64_t f7g2 = f7 * (int64_t)g2;
+-    int64_t f7g3_38 = f7_2 * (int64_t)g3_19;
+-    int64_t f7g4_19 = f7 * (int64_t)g4_19;
+-    int64_t f7g5_38 = f7_2 * (int64_t)g5_19;
+-    int64_t f7g6_19 = f7 * (int64_t)g6_19;
+-    int64_t f7g7_38 = f7_2 * (int64_t)g7_19;
+-    int64_t f7g8_19 = f7 * (int64_t)g8_19;
+-    int64_t f7g9_38 = f7_2 * (int64_t)g9_19;
+-    int64_t f8g0 = f8 * (int64_t)g0;
+-    int64_t f8g1 = f8 * (int64_t)g1;
+-    int64_t f8g2_19 = f8 * (int64_t)g2_19;
+-    int64_t f8g3_19 = f8 * (int64_t)g3_19;
+-    int64_t f8g4_19 = f8 * (int64_t)g4_19;
+-    int64_t f8g5_19 = f8 * (int64_t)g5_19;
+-    int64_t f8g6_19 = f8 * (int64_t)g6_19;
+-    int64_t f8g7_19 = f8 * (int64_t)g7_19;
+-    int64_t f8g8_19 = f8 * (int64_t)g8_19;
+-    int64_t f8g9_19 = f8 * (int64_t)g9_19;
+-    int64_t f9g0 = f9 * (int64_t)g0;
+-    int64_t f9g1_38 = f9_2 * (int64_t)g1_19;
+-    int64_t f9g2_19 = f9 * (int64_t)g2_19;
+-    int64_t f9g3_38 = f9_2 * (int64_t)g3_19;
+-    int64_t f9g4_19 = f9 * (int64_t)g4_19;
+-    int64_t f9g5_38 = f9_2 * (int64_t)g5_19;
+-    int64_t f9g6_19 = f9 * (int64_t)g6_19;
+-    int64_t f9g7_38 = f9_2 * (int64_t)g7_19;
+-    int64_t f9g8_19 = f9 * (int64_t)g8_19;
+-    int64_t f9g9_38 = f9_2 * (int64_t)g9_19;
++    int64_t f0g0 = M64(f0, g0);
++    int64_t f0g1 = M64(f0, g1);
++    int64_t f0g2 = M64(f0, g2);
++    int64_t f0g3 = M64(f0, g3);
++    int64_t f0g4 = M64(f0, g4);
++    int64_t f0g5 = M64(f0, g5);
++    int64_t f0g6 = M64(f0, g6);
++    int64_t f0g7 = M64(f0, g7);
++    int64_t f0g8 = M64(f0, g8);
++    int64_t f0g9 = M64(f0, g9);
++    int64_t f1g0 = M64(f1, g0);
++    int64_t f1g1_2 = M64(f1_2, g1);
++    int64_t f1g2 = M64(f1, g2);
++    int64_t f1g3_2 = M64(f1_2, g3);
++    int64_t f1g4 = M64(f1, g4);
++    int64_t f1g5_2 = M64(f1_2, g5);
++    int64_t f1g6 = M64(f1, g6);
++    int64_t f1g7_2 = M64(f1_2, g7);
++    int64_t f1g8 = M64(f1, g8);
++    int64_t f1g9_38 = M64(f1_2, g9_19);
++    int64_t f2g0 = M64(f2, g0);
++    int64_t f2g1 = M64(f2, g1);
++    int64_t f2g2 = M64(f2, g2);
++    int64_t f2g3 = M64(f2, g3);
++    int64_t f2g4 = M64(f2, g4);
++    int64_t f2g5 = M64(f2, g5);
++    int64_t f2g6 = M64(f2, g6);
++    int64_t f2g7 = M64(f2, g7);
++    int64_t f2g8_19 = M64(f2, g8_19);
++    int64_t f2g9_19 = M64(f2, g9_19);
++    int64_t f3g0 = M64(f3, g0);
++    int64_t f3g1_2 = M64(f3_2, g1);
++    int64_t f3g2 = M64(f3, g2);
++    int64_t f3g3_2 = M64(f3_2, g3);
++    int64_t f3g4 = M64(f3, g4);
++    int64_t f3g5_2 = M64(f3_2, g5);
++    int64_t f3g6 = M64(f3, g6);
++    int64_t f3g7_38 = M64(f3_2, g7_19);
++    int64_t f3g8_19 = M64(f3, g8_19);
++    int64_t f3g9_38 = M64(f3_2, g9_19);
++    int64_t f4g0 = M64(f4, g0);
++    int64_t f4g1 = M64(f4, g1);
++    int64_t f4g2 = M64(f4, g2);
++    int64_t f4g3 = M64(f4, g3);
++    int64_t f4g4 = M64(f4, g4);
++    int64_t f4g5 = M64(f4, g5);
++    int64_t f4g6_19 = M64(f4, g6_19);
++    int64_t f4g7_19 = M64(f4, g7_19);
++    int64_t f4g8_19 = M64(f4, g8_19);
++    int64_t f4g9_19 = M64(f4, g9_19);
++    int64_t f5g0 = M64(f5, g0);
++    int64_t f5g1_2 = M64(f5_2, g1);
++    int64_t f5g2 = M64(f5, g2);
++    int64_t f5g3_2 = M64(f5_2, g3);
++    int64_t f5g4 = M64(f5, g4);
++    int64_t f5g5_38 = M64(f5_2, g5_19);
++    int64_t f5g6_19 = M64(f5, g6_19);
++    int64_t f5g7_38 = M64(f5_2, g7_19);
++    int64_t f5g8_19 = M64(f5, g8_19);
++    int64_t f5g9_38 = M64(f5_2, g9_19);
++    int64_t f6g0 = M64(f6, g0);
++    int64_t f6g1 = M64(f6, g1);
++    int64_t f6g2 = M64(f6, g2);
++    int64_t f6g3 = M64(f6, g3);
++    int64_t f6g4_19 = M64(f6, g4_19);
++    int64_t f6g5_19 = M64(f6, g5_19);
++    int64_t f6g6_19 = M64(f6, g6_19);
++    int64_t f6g7_19 = M64(f6, g7_19);
++    int64_t f6g8_19 = M64(f6, g8_19);
++    int64_t f6g9_19 = M64(f6, g9_19);
++    int64_t f7g0 = M64(f7, g0);
++    int64_t f7g1_2 = M64(f7_2, g1);
++    int64_t f7g2 = M64(f7, g2);
++    int64_t f7g3_38 = M64(f7_2, g3_19);
++    int64_t f7g4_19 = M64(f7, g4_19);
++    int64_t f7g5_38 = M64(f7_2, g5_19);
++    int64_t f7g6_19 = M64(f7, g6_19);
++    int64_t f7g7_38 = M64(f7_2, g7_19);
++    int64_t f7g8_19 = M64(f7, g8_19);
++    int64_t f7g9_38 = M64(f7_2, g9_19);
++    int64_t f8g0 = M64(f8, g0);
++    int64_t f8g1 = M64(f8, g1);
++    int64_t f8g2_19 = M64(f8, g2_19);
++    int64_t f8g3_19 = M64(f8, g3_19);
++    int64_t f8g4_19 = M64(f8, g4_19);
++    int64_t f8g5_19 = M64(f8, g5_19);
++    int64_t f8g6_19 = M64(f8, g6_19);
++    int64_t f8g7_19 = M64(f8, g7_19);
++    int64_t f8g8_19 = M64(f8, g8_19);
++    int64_t f8g9_19 = M64(f8, g9_19);
++    int64_t f9g0 = M64(f9, g0);
++    int64_t f9g1_38 = M64(f9_2, g1_19);
++    int64_t f9g2_19 = M64(f9, g2_19);
++    int64_t f9g3_38 = M64(f9_2, g3_19);
++    int64_t f9g4_19 = M64(f9, g4_19);
++    int64_t f9g5_38 = M64(f9_2, g5_19);
++    int64_t f9g6_19 = M64(f9, g6_19);
++    int64_t f9g7_38 = M64(f9_2, g7_19);
++    int64_t f9g8_19 = M64(f9, g8_19);
++    int64_t f9g9_38 = M64(f9_2, g9_19);
+     int64_t h0 = f0g0 + f1g9_38 + f2g8_19 + f3g7_38 + f4g6_19 + f5g5_38 + f6g4_19 + f7g3_38 + f8g2_19 + f9g1_38;
+     int64_t h1 = f0g1 + f1g0 + f2g9_19 + f3g8_19 + f4g7_19 + f5g6_19 + f6g5_19 + f7g4_19 + f8g3_19 + f9g2_19;
+     int64_t h2 = f0g2 + f1g1_2 + f2g0 + f3g9_38 + f4g8_19 + f5g7_38 + f6g6_19 + f7g5_38 + f8g4_19 + f9g3_38;
+@@ -1381,61 +1383,61 @@
+     int32_t f7_38 = 38 * f7; /* 1.959375*2^30 */
+     int32_t f8_19 = 19 * f8; /* 1.959375*2^30 */
+     int32_t f9_38 = 38 * f9; /* 1.959375*2^30 */
+-    int64_t f0f0 = f0 * (int64_t)f0;
+-    int64_t f0f1_2 = f0_2 * (int64_t)f1;
+-    int64_t f0f2_2 = f0_2 * (int64_t)f2;
+-    int64_t f0f3_2 = f0_2 * (int64_t)f3;
+-    int64_t f0f4_2 = f0_2 * (int64_t)f4;
+-    int64_t f0f5_2 = f0_2 * (int64_t)f5;
+-    int64_t f0f6_2 = f0_2 * (int64_t)f6;
+-    int64_t f0f7_2 = f0_2 * (int64_t)f7;
+-    int64_t f0f8_2 = f0_2 * (int64_t)f8;
+-    int64_t f0f9_2 = f0_2 * (int64_t)f9;
+-    int64_t f1f1_2 = f1_2 * (int64_t)f1;
+-    int64_t f1f2_2 = f1_2 * (int64_t)f2;
+-    int64_t f1f3_4 = f1_2 * (int64_t)f3_2;
+-    int64_t f1f4_2 = f1_2 * (int64_t)f4;
+-    int64_t f1f5_4 = f1_2 * (int64_t)f5_2;
+-    int64_t f1f6_2 = f1_2 * (int64_t)f6;
+-    int64_t f1f7_4 = f1_2 * (int64_t)f7_2;
+-    int64_t f1f8_2 = f1_2 * (int64_t)f8;
+-    int64_t f1f9_76 = f1_2 * (int64_t)f9_38;
+-    int64_t f2f2 = f2 * (int64_t)f2;
+-    int64_t f2f3_2 = f2_2 * (int64_t)f3;
+-    int64_t f2f4_2 = f2_2 * (int64_t)f4;
+-    int64_t f2f5_2 = f2_2 * (int64_t)f5;
+-    int64_t f2f6_2 = f2_2 * (int64_t)f6;
+-    int64_t f2f7_2 = f2_2 * (int64_t)f7;
+-    int64_t f2f8_38 = f2_2 * (int64_t)f8_19;
+-    int64_t f2f9_38 = f2 * (int64_t)f9_38;
+-    int64_t f3f3_2 = f3_2 * (int64_t)f3;
+-    int64_t f3f4_2 = f3_2 * (int64_t)f4;
+-    int64_t f3f5_4 = f3_2 * (int64_t)f5_2;
+-    int64_t f3f6_2 = f3_2 * (int64_t)f6;
+-    int64_t f3f7_76 = f3_2 * (int64_t)f7_38;
+-    int64_t f3f8_38 = f3_2 * (int64_t)f8_19;
+-    int64_t f3f9_76 = f3_2 * (int64_t)f9_38;
+-    int64_t f4f4 = f4 * (int64_t)f4;
+-    int64_t f4f5_2 = f4_2 * (int64_t)f5;
+-    int64_t f4f6_38 = f4_2 * (int64_t)f6_19;
+-    int64_t f4f7_38 = f4 * (int64_t)f7_38;
+-    int64_t f4f8_38 = f4_2 * (int64_t)f8_19;
+-    int64_t f4f9_38 = f4 * (int64_t)f9_38;
+-    int64_t f5f5_38 = f5 * (int64_t)f5_38;
+-    int64_t f5f6_38 = f5_2 * (int64_t)f6_19;
+-    int64_t f5f7_76 = f5_2 * (int64_t)f7_38;
+-    int64_t f5f8_38 = f5_2 * (int64_t)f8_19;
+-    int64_t f5f9_76 = f5_2 * (int64_t)f9_38;
+-    int64_t f6f6_19 = f6 * (int64_t)f6_19;
+-    int64_t f6f7_38 = f6 * (int64_t)f7_38;
+-    int64_t f6f8_38 = f6_2 * (int64_t)f8_19;
+-    int64_t f6f9_38 = f6 * (int64_t)f9_38;
+-    int64_t f7f7_38 = f7 * (int64_t)f7_38;
+-    int64_t f7f8_38 = f7_2 * (int64_t)f8_19;
+-    int64_t f7f9_76 = f7_2 * (int64_t)f9_38;
+-    int64_t f8f8_19 = f8 * (int64_t)f8_19;
+-    int64_t f8f9_38 = f8 * (int64_t)f9_38;
+-    int64_t f9f9_38 = f9 * (int64_t)f9_38;
++    int64_t f0f0 = M64(f0, f0);
++    int64_t f0f1_2 = M64(f0_2, f1);
++    int64_t f0f2_2 = M64(f0_2, f2);
++    int64_t f0f3_2 = M64(f0_2, f3);
++    int64_t f0f4_2 = M64(f0_2, f4);
++    int64_t f0f5_2 = M64(f0_2, f5);
++    int64_t f0f6_2 = M64(f0_2, f6);
++    int64_t f0f7_2 = M64(f0_2, f7);
++    int64_t f0f8_2 = M64(f0_2, f8);
++    int64_t f0f9_2 = M64(f0_2, f9);
++    int64_t f1f1_2 = M64(f1_2, f1);
++    int64_t f1f2_2 = M64(f1_2, f2);
++    int64_t f1f3_4 = M64(f1_2, f3_2);
++    int64_t f1f4_2 = M64(f1_2, f4);
++    int64_t f1f5_4 = M64(f1_2, f5_2);
++    int64_t f1f6_2 = M64(f1_2, f6);
++    int64_t f1f7_4 = M64(f1_2, f7_2);
++    int64_t f1f8_2 = M64(f1_2, f8);
++    int64_t f1f9_76 = M64(f1_2, f9_38);
++    int64_t f2f2 = M64(f2, f2);
++    int64_t f2f3_2 = M64(f2_2, f3);
++    int64_t f2f4_2 = M64(f2_2, f4);
++    int64_t f2f5_2 = M64(f2_2, f5);
++    int64_t f2f6_2 = M64(f2_2, f6);
++    int64_t f2f7_2 = M64(f2_2, f7);
++    int64_t f2f8_38 = M64(f2_2, f8_19);
++    int64_t f2f9_38 = M64(f2, f9_38);
++    int64_t f3f3_2 = M64(f3_2, f3);
++    int64_t f3f4_2 = M64(f3_2, f4);
++    int64_t f3f5_4 = M64(f3_2, f5_2);
++    int64_t f3f6_2 = M64(f3_2, f6);
++    int64_t f3f7_76 = M64(f3_2, f7_38);
++    int64_t f3f8_38 = M64(f3_2, f8_19);
++    int64_t f3f9_76 = M64(f3_2, f9_38);
++    int64_t f4f4 = M64(f4, f4);
++    int64_t f4f5_2 = M64(f4_2, f5);
++    int64_t f4f6_38 = M64(f4_2, f6_19);
++    int64_t f4f7_38 = M64(f4, f7_38);
++    int64_t f4f8_38 = M64(f4_2, f8_19);
++    int64_t f4f9_38 = M64(f4, f9_38);
++    int64_t f5f5_38 = M64(f5, f5_38);
++    int64_t f5f6_38 = M64(f5_2, f6_19);
++    int64_t f5f7_76 = M64(f5_2, f7_38);
++    int64_t f5f8_38 = M64(f5_2, f8_19);
++    int64_t f5f9_76 = M64(f5_2, f9_38);
++    int64_t f6f6_19 = M64(f6, f6_19);
++    int64_t f6f7_38 = M64(f6, f7_38);
++    int64_t f6f8_38 = M64(f6_2, f8_19);
++    int64_t f6f9_38 = M64(f6, f9_38);
++    int64_t f7f7_38 = M64(f7, f7_38);
++    int64_t f7f8_38 = M64(f7_2, f8_19);
++    int64_t f7f9_76 = M64(f7_2, f9_38);
++    int64_t f8f8_19 = M64(f8, f8_19);
++    int64_t f8f9_38 = M64(f8, f9_38);
++    int64_t f9f9_38 = M64(f9, f9_38);
+     int64_t h0 = f0f0 + f1f9_76 + f2f8_38 + f3f7_76 + f4f6_38 + f5f5_38;
+     int64_t h1 = f0f1_2 + f2f9_38 + f3f8_38 + f4f7_38 + f5f6_38;
+     int64_t h2 = f0f2_2 + f1f1_2 + f3f9_76 + f4f8_38 + f5f7_76 + f6f6_19;
+@@ -1714,61 +1716,61 @@
+     int32_t f7_38 = 38 * f7; /* 1.959375*2^30 */
+     int32_t f8_19 = 19 * f8; /* 1.959375*2^30 */
+     int32_t f9_38 = 38 * f9; /* 1.959375*2^30 */
+-    int64_t f0f0 = f0 * (int64_t)f0;
+-    int64_t f0f1_2 = f0_2 * (int64_t)f1;
+-    int64_t f0f2_2 = f0_2 * (int64_t)f2;
+-    int64_t f0f3_2 = f0_2 * (int64_t)f3;
+-    int64_t f0f4_2 = f0_2 * (int64_t)f4;
+-    int64_t f0f5_2 = f0_2 * (int64_t)f5;
+-    int64_t f0f6_2 = f0_2 * (int64_t)f6;
+-    int64_t f0f7_2 = f0_2 * (int64_t)f7;
+-    int64_t f0f8_2 = f0_2 * (int64_t)f8;
+-    int64_t f0f9_2 = f0_2 * (int64_t)f9;
+-    int64_t f1f1_2 = f1_2 * (int64_t)f1;
+-    int64_t f1f2_2 = f1_2 * (int64_t)f2;
+-    int64_t f1f3_4 = f1_2 * (int64_t)f3_2;
+-    int64_t f1f4_2 = f1_2 * (int64_t)f4;
+-    int64_t f1f5_4 = f1_2 * (int64_t)f5_2;
+-    int64_t f1f6_2 = f1_2 * (int64_t)f6;
+-    int64_t f1f7_4 = f1_2 * (int64_t)f7_2;
+-    int64_t f1f8_2 = f1_2 * (int64_t)f8;
+-    int64_t f1f9_76 = f1_2 * (int64_t)f9_38;
+-    int64_t f2f2 = f2 * (int64_t)f2;
+-    int64_t f2f3_2 = f2_2 * (int64_t)f3;
+-    int64_t f2f4_2 = f2_2 * (int64_t)f4;
+-    int64_t f2f5_2 = f2_2 * (int64_t)f5;
+-    int64_t f2f6_2 = f2_2 * (int64_t)f6;
+-    int64_t f2f7_2 = f2_2 * (int64_t)f7;
+-    int64_t f2f8_38 = f2_2 * (int64_t)f8_19;
+-    int64_t f2f9_38 = f2 * (int64_t)f9_38;
+-    int64_t f3f3_2 = f3_2 * (int64_t)f3;
+-    int64_t f3f4_2 = f3_2 * (int64_t)f4;
+-    int64_t f3f5_4 = f3_2 * (int64_t)f5_2;
+-    int64_t f3f6_2 = f3_2 * (int64_t)f6;
+-    int64_t f3f7_76 = f3_2 * (int64_t)f7_38;
+-    int64_t f3f8_38 = f3_2 * (int64_t)f8_19;
+-    int64_t f3f9_76 = f3_2 * (int64_t)f9_38;
+-    int64_t f4f4 = f4 * (int64_t)f4;
+-    int64_t f4f5_2 = f4_2 * (int64_t)f5;
+-    int64_t f4f6_38 = f4_2 * (int64_t)f6_19;
+-    int64_t f4f7_38 = f4 * (int64_t)f7_38;
+-    int64_t f4f8_38 = f4_2 * (int64_t)f8_19;
+-    int64_t f4f9_38 = f4 * (int64_t)f9_38;
+-    int64_t f5f5_38 = f5 * (int64_t)f5_38;
+-    int64_t f5f6_38 = f5_2 * (int64_t)f6_19;
+-    int64_t f5f7_76 = f5_2 * (int64_t)f7_38;
+-    int64_t f5f8_38 = f5_2 * (int64_t)f8_19;
+-    int64_t f5f9_76 = f5_2 * (int64_t)f9_38;
+-    int64_t f6f6_19 = f6 * (int64_t)f6_19;
+-    int64_t f6f7_38 = f6 * (int64_t)f7_38;
+-    int64_t f6f8_38 = f6_2 * (int64_t)f8_19;
+-    int64_t f6f9_38 = f6 * (int64_t)f9_38;
+-    int64_t f7f7_38 = f7 * (int64_t)f7_38;
+-    int64_t f7f8_38 = f7_2 * (int64_t)f8_19;
+-    int64_t f7f9_76 = f7_2 * (int64_t)f9_38;
+-    int64_t f8f8_19 = f8 * (int64_t)f8_19;
+-    int64_t f8f9_38 = f8 * (int64_t)f9_38;
+-    int64_t f9f9_38 = f9 * (int64_t)f9_38;
++    int64_t f0f0 = M64(f0, f0);
++    int64_t f0f1_2 = M64(f0_2, f1);
++    int64_t f0f2_2 = M64(f0_2, f2);
++    int64_t f0f3_2 = M64(f0_2, f3);
++    int64_t f0f4_2 = M64(f0_2, f4);
++    int64_t f0f5_2 = M64(f0_2, f5);
++    int64_t f0f6_2 = M64(f0_2, f6);
++    int64_t f0f7_2 = M64(f0_2, f7);
++    int64_t f0f8_2 = M64(f0_2, f8);
++    int64_t f0f9_2 = M64(f0_2, f9);
++    int64_t f1f1_2 = M64(f1_2, f1);
++    int64_t f1f2_2 = M64(f1_2, f2);
++    int64_t f1f3_4 = M64(f1_2, f3_2);
++    int64_t f1f4_2 = M64(f1_2, f4);
++    int64_t f1f5_4 = M64(f1_2, f5_2);
++    int64_t f1f6_2 = M64(f1_2, f6);
++    int64_t f1f7_4 = M64(f1_2, f7_2);
++    int64_t f1f8_2 = M64(f1_2, f8);
++    int64_t f1f9_76 = M64(f1_2, f9_38);
++    int64_t f2f2 = M64(f2, f2);
++    int64_t f2f3_2 = M64(f2_2, f3);
++    int64_t f2f4_2 = M64(f2_2, f4);
++    int64_t f2f5_2 = M64(f2_2, f5);
++    int64_t f2f6_2 = M64(f2_2, f6);
++    int64_t f2f7_2 = M64(f2_2, f7);
++    int64_t f2f8_38 = M64(f2_2, f8_19);
++    int64_t f2f9_38 = M64(f2, f9_38);
++    int64_t f3f3_2 = M64(f3_2, f3);
++    int64_t f3f4_2 = M64(f3_2, f4);
++    int64_t f3f5_4 = M64(f3_2, f5_2);
++    int64_t f3f6_2 = M64(f3_2, f6);
++    int64_t f3f7_76 = M64(f3_2, f7_38);
++    int64_t f3f8_38 = M64(f3_2, f8_19);
++    int64_t f3f9_76 = M64(f3_2, f9_38);
++    int64_t f4f4 = M64(f4, f4);
++    int64_t f4f5_2 = M64(f4_2, f5);
++    int64_t f4f6_38 = M64(f4_2, f6_19);
++    int64_t f4f7_38 = M64(f4, f7_38);
++    int64_t f4f8_38 = M64(f4_2, f8_19);
++    int64_t f4f9_38 = M64(f4, f9_38);
++    int64_t f5f5_38 = M64(f5, f5_38);
++    int64_t f5f6_38 = M64(f5_2, f6_19);
++    int64_t f5f7_76 = M64(f5_2, f7_38);
++    int64_t f5f8_38 = M64(f5_2, f8_19);
++    int64_t f5f9_76 = M64(f5_2, f9_38);
++    int64_t f6f6_19 = M64(f6, f6_19);
++    int64_t f6f7_38 = M64(f6, f7_38);
++    int64_t f6f8_38 = M64(f6_2, f8_19);
++    int64_t f6f9_38 = M64(f6, f9_38);
++    int64_t f7f7_38 = M64(f7, f7_38);
++    int64_t f7f8_38 = M64(f7_2, f8_19);
++    int64_t f7f9_76 = M64(f7_2, f9_38);
++    int64_t f8f8_19 = M64(f8, f8_19);
++    int64_t f8f9_38 = M64(f8, f9_38);
++    int64_t f9f9_38 = M64(f9, f9_38);
+     int64_t h0 = f0f0 + f1f9_76 + f2f8_38 + f3f7_76 + f4f6_38 + f5f5_38;
+     int64_t h1 = f0f1_2 + f2f9_38 + f3f8_38 + f4f7_38 + f5f6_38;
+     int64_t h2 = f0f2_2 + f1f1_2 + f3f9_76 + f4f8_38 + f5f7_76 + f6f6_19;
+@@ -4456,16 +4458,16 @@
+     int32_t f7 = f[7];
+     int32_t f8 = f[8];
+     int32_t f9 = f[9];
+-    int64_t h0 = f0 * (int64_t)121666;
+-    int64_t h1 = f1 * (int64_t)121666;
+-    int64_t h2 = f2 * (int64_t)121666;
+-    int64_t h3 = f3 * (int64_t)121666;
+-    int64_t h4 = f4 * (int64_t)121666;
+-    int64_t h5 = f5 * (int64_t)121666;
+-    int64_t h6 = f6 * (int64_t)121666;
+-    int64_t h7 = f7 * (int64_t)121666;
+-    int64_t h8 = f8 * (int64_t)121666;
+-    int64_t h9 = f9 * (int64_t)121666;
++    int64_t h0 = M64(f0, 121666);
++    int64_t h1 = M64(f1, 121666);
++    int64_t h2 = M64(f2, 121666);
++    int64_t h3 = M64(f3, 121666);
++    int64_t h4 = M64(f4, 121666);
++    int64_t h5 = M64(f5, 121666);
++    int64_t h6 = M64(f6, 121666);
++    int64_t h7 = M64(f7, 121666);
++    int64_t h8 = M64(f8, 121666);
++    int64_t h9 = M64(f9, 121666);
+     int64_t carry0;
+     int64_t carry1;
+     int64_t carry2;
+--- a/crypto/ec/m68k_mul64.h
++++ b/crypto/ec/m68k_mul64.h
+@@ -0,0 +1,44 @@
++/*
++ * Signed 32 x 32 = 64 bits for 68020 to 68060, for curve25519.c. The reason
++ * is in crypto/bn/bn_m68k.h: a 68060 doesn't have the instruction, so GCC
++ * calls __muldi3 for -m68020-60.
++ */
++#if defined(__MINT__) && defined(__mc68020__) && !defined(__mcoldfire__)
++#include <mint/cookie.h>
++
++static signed char m68k_type; /* 0: not known yet, 1: 68020-68040, 2: 68060 */
++
++static __attribute__((noinline)) int64_t m68k_mul64_other(int32_t a, int32_t b)
++{
++    uint32_t hi, lo, t1, t2;
++
++    if (m68k_type == 0) {
++        long v = 0;
++
++        m68k_type = Getcookie(C__CPU, &v) == C_FOUND && v >= 60 ? 2 : 1;
++    }
++    __asm__("move%.l %4,%1\n\tmove%.l %4,%0\n\tswap %0\n\t"
++            "move%.l %0,%2\n\tmove%.l %5,%3\n\tswap %3\n\t"
++            "mulu%.w %5,%2\n\tmulu%.w %3,%0\n\tmulu%.w %1,%3\n\tmulu%.w %5,%1\n\t"
++            "add%.l %3,%2\n\tmoveq #0,%3\n\taddx%.l %3,%3\n\t"
++            "swap %3\n\tswap %2\n\tmove%.w %2,%3\n\tclr%.w %2\n\t"
++            "add%.l %2,%1\n\taddx%.l %3,%0"
++            : "=&d"(hi), "=&d"(lo), "=&d"(t1), "=&d"(t2)
++            : "d"(a), "d"(b) : "cc");
++    /* unsigned to signed, without a branch that depends on the numbers */
++    hi -= ((uint32_t)(a >> 31) & (uint32_t)b) + ((uint32_t)(b >> 31) & (uint32_t)a);
++    return (int64_t)(((uint64_t)hi << 32) | lo);
++}
++
++static inline int64_t M64(int32_t a, int32_t b)
++{
++    uint32_t hi, lo;
++
++    if (__builtin_expect(m68k_type != 1, 0))
++        return m68k_mul64_other(a, b);
++    __asm__("muls%.l %3,%0:%1" : "=d"(hi), "=d"(lo) : "1"(a), "dm"(b) : "cc");
++    return (int64_t)(((uint64_t)hi << 32) | lo);
++}
++#else
++#define M64(a, b) ((a) * (int64_t)(b))
++#endif
+--- a/crypto/ml_kem/ml_kem.c
++++ b/crypto/ml_kem/ml_kem.c
+@@ -798,6 +798,19 @@
+ }
+ 
+ /*
++ * (x * kBarrettMultiplier) >> kBarrettShift for x < 2^25 with two 16 x 16 bit
++ * products: a 68060 can't keep 64 bits of a product, and GCC would call
++ * __muldi3 for that. The lower half's remainder can't change the result.
++ */
++static ossl_inline uint32_t barrett_quotient(uint32_t x)
++{
++    uint32_t hi = (uint32_t)(uint16_t)(x >> 16) * (uint16_t)kBarrettMultiplier;
++    uint32_t lo = (uint32_t)(uint16_t)x * (uint16_t)kBarrettMultiplier;
++
++    return (hi + (lo >> 16)) >> (kBarrettShift - 16);
++}
++
++/*
+  * Constant-time reduce x mod kPrime using Barrett reduction. x must be less
+  * than kPrime + 2 * kPrime^2.  This is sufficient to reduce a product of
+  * two already reduced u_int16 values, in fact it is sufficient for each
+@@ -805,8 +818,7 @@
+  */
+ static __owur uint16_t reduce(uint32_t x)
+ {
+-    uint64_t product = (uint64_t)x * kBarrettMultiplier;
+-    uint32_t quotient = (uint32_t)(product >> kBarrettShift);
++    uint32_t quotient = barrett_quotient(x);
+     uint32_t remainder = x - quotient * kPrime;
+ 
+     return reduce_once(remainder);
+@@ -1130,8 +1142,7 @@
+ static __owur uint16_t compress(uint16_t x, int bits)
+ {
+     uint32_t shifted = (uint32_t)x << bits;
+-    uint64_t product = (uint64_t)shifted * kBarrettMultiplier;
+-    uint32_t quotient = (uint32_t)(product >> kBarrettShift);
++    uint32_t quotient = barrett_quotient(shifted);
+     uint32_t remainder = shifted - quotient * kPrime;
+ 
+     /*

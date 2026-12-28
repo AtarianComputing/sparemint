@@ -8,7 +8,7 @@
 Summary:        Secure Sockets and Transport Layer Security
 Name:           %{crossmint}%{pkgname}
 Version:        3.5.10
-Release:        2
+Release:        3
 License:        Apache-2.0
 Group:          Productivity/Networking/Security
 
@@ -22,6 +22,7 @@ BuildRoot:      %{_tmppath}/%{name}-root
 Source0: https://github.com/openssl/openssl/releases/download/openssl-%{version}/%{pkgname}-%{version}.tar.gz
 Source1: patches/openssl/50-mint.conf
 Patch0: patches/openssl/openssl-no-threads-no-atomics.patch
+Patch1: patches/openssl/openssl-m68k-multiply.patch
 
 %rpmint_essential
 BuildRequires:  pkgconfig
@@ -45,6 +46,7 @@ timestamps, certificate transparency and binary-field curves.
 %prep
 %setup -q -n %{pkgname}-%{version}
 %patch0 -p1
+%patch1 -p1
 cp %{S:1} Configurations/50-mint.conf
 
 
@@ -132,6 +134,11 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Sun Dec 27 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- RSA, elliptic curves and X25519 are several times faster on a 68020 to
+  68040: the program uses their 32 x 32 = 64 bit multiplication when the
+  processor has it. A 68060 gets loops of its own
+
 * Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Smaller programs: unused functions and tables are left out
 - No cas instruction, which a 68060 has only for aligned addresses
