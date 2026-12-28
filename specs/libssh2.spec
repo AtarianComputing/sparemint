@@ -9,7 +9,7 @@ Name:           cross-mint-%{pkgname}
 Name:           %{pkgname}
 %endif
 Version:        1.11.1
-Release:        2
+Release:        3
 License:        BSD-3-Clause
 Group:          Development/Libraries/C and C++
 
@@ -130,6 +130,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Sun Dec 27 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Rebuild with openssl
+
 * Tue Dec 22 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Rebuild with OpenSSL 3.5
 

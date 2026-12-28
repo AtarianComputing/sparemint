@@ -7,7 +7,7 @@
 Summary:        A newsreader for Usenet
 Name:           %{crossmint}%{pkgname}
 Version:        2.6.7
-Release:        4
+Release:        5
 License:        BSD-3-Clause
 Group:          Productivity/Networking/News/Clients
 
@@ -121,6 +121,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Sun Dec 27 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Rebuild with openssl
+
 * Fri Dec 25 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Rebuild with the current list of domain endings in libpsl
 

@@ -7,7 +7,7 @@
 Summary:        A mail program for the text screen
 Name:           %{crossmint}%{pkgname}
 Version:        2.5.0
-Release:        2
+Release:        3
 License:        GPL-2.0-or-later
 Group:          Productivity/Networking/Email/Clients
 
@@ -144,6 +144,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Sun Dec 27 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Rebuild with openssl
+
 * Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Smaller programs: unused functions and tables are left out
 

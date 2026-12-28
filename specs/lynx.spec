@@ -7,7 +7,7 @@
 Summary:        A web browser for the text screen
 Name:           %{crossmint}%{pkgname}
 Version:        2.9.3
-Release:        4
+Release:        5
 License:        GPL-2.0-only
 Group:          Productivity/Networking/Web/Browsers
 
@@ -135,6 +135,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Sun Dec 27 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Rebuild with openssl
+
 * Fri Dec 25 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - https works: configure had left it out without a word, and lynx.cfg named a
   file with certificates that doesn't exist here
