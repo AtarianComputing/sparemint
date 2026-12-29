@@ -33,12 +33,17 @@ in Finnish time. Details are in the commit messages and in
   tests had only started stty; they use it now.
 - cmake hung about once in five times, waiting for a program that had ended: GNU pth, which
   imitates threads, lost the signal. It works without pth.
+- For mail and the web: fetchmail 6.6.10, procmail 3.24, tidy 5.8.0 and w3m 0.5.3 with the garbage
+  collector it needs (gc 8.2.12, which knows MiNT now). fetchmail got 25 mails over TLS from a small
+  server in Tcl and procmail sorted them, all on MiNT.
 
 **Decided**
 - The next packages: gdb, cmake, ccache, Tcl and expect; fetchmail, procmail, w3m and tidy; an NFS
   server with portmap, thttpd, tcpdump and ppp; ispell, recode, psutils and bsd-games.
 
 **Broke, and why**
+- The clean build found that cmake wants the number of processors from a constant that only the test
+  toolchain here had. It uses 1 on MiNT now.
 - The check that all sources can be downloaded failed for rhash now and then. The clock of the
   Linux part of the PC was two days behind after all the sleeping, and one of GitHub's servers had
   a certificate newer than that. Nothing was wrong with the package.
