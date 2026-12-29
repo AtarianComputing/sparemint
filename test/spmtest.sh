@@ -242,6 +242,8 @@ mkdir /tmp/cc; cd /tmp/cc; mkdir sub
 printf '#include <stdio.h>\n#include <math.h>\n#include <zlib.h>\nint main(void){printf("%%s %%.3f\\n",zlibVersion(),sqrt(2.0));return 0;}\n' > a.c
 for m in "" -m68000 -m68060; do gcc $m -O2 -Wall a.c -o a -lz -lm && [ "$(./a | cut -d' ' -f2)" = 1.414 ] && echo "gcc $m OK"; done
 [ "$(gcc -print-multi-directory)" = m68020-60 ] && echo "gcc default OK"
+printf 'static int sum(int n)\n{\n\tint i, s = 0;\n\tfor (i = 1; i <= n; i++)\n\t\ts += i;\n\treturn s;\n}\nint main(void)\n{\n\treturn sum(4) - 10;\n}\n' > dbg.c
+gcc -g dbg.c -o dbg && gdb -q -batch -ex 'break 6' -ex run -ex bt -ex 'print s' -ex 'set var s=52' -ex continue ./dbg > dbg.log 2>&1; grep -q '^#1 .* main () at .*dbg.c:10' dbg.log && grep -q '^\$1 = 10' dbg.log && grep -q 'exited with code 052' dbg.log && echo "gdb OK" || cat dbg.log
 printf 'int f(int x){return x*2;}\n' > sub/b.c; printf 'int f(int);int main(void){return f(21)!=42;}\n' > m.c
 printf 'all:\n\t@if (exit 1); then :; fi; (cd sub && $(MAKE) -f ../sub.mk) || exit 1\n\tgcc m.c sub/libb.a -o m\n' > Makefile
 printf 'libb.a: b.o\n\tar rcs libb.a b.o\nb.o: b.c\n\tgcc -c b.c\n' > sub.mk

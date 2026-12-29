@@ -1,0 +1,2628 @@
+diff --git a/bfd/Makefile.am b/bfd/Makefile.am
+index 378c13198d..f1acd1bc4d 100644
+--- a/bfd/Makefile.am
++++ b/bfd/Makefile.am
+@@ -299,6 +299,7 @@ BFD32_BACKENDS = \
+ 	elf32-am33lin.lo \
+ 	elf32-arc.lo \
+ 	elf32-arm.lo \
++	elf32-atariprg.lo \
+ 	elf32-avr.lo \
+ 	elf32-bfin.lo \
+ 	elf32-cr16.lo \
+@@ -434,6 +435,7 @@ BFD32_BACKENDS_CFILES = \
+ 	elf32-am33lin.c \
+ 	elf32-arc.c \
+ 	elf32-arm.c \
++	elf32-atariprg.c \
+ 	elf32-avr.c \
+ 	elf32-bfin.c \
+ 	elf32-cr16.c \
+@@ -702,7 +704,7 @@ SOURCE_HFILES = \
+ 	coff-arm.h coff-bfd.h coffcode.h coffswap.h \
+ 	cpu-aarch64.h cpu-arm.h cpu-h8300.h cpu-m68k.h cpu-riscv.h \
+ 	ecoff-bfd.h ecoffswap.h \
+-	elf32-arm.h elf32-avr.h elf32-bfin.h elf32-cr16.h elf32-csky.h \
++	elf32-arm.h elf32-atariprg.h elf32-avr.h elf32-bfin.h elf32-cr16.h elf32-csky.h \
+ 	elf32-dlx.h elf32-hppa.h elf32-m68hc1x.h elf32-m68k.h \
+ 	elf32-metag.h elf32-nds32.h elf32-nios2.h elf32-ppc.h \
+ 	elf32-rx.h elf32-score.h elf32-sh-relocs.h elf32-spu.h \
+diff --git a/bfd/Makefile.in b/bfd/Makefile.in
+index 8d09f6fa4a..1628573796 100644
+--- a/bfd/Makefile.in
++++ b/bfd/Makefile.in
+@@ -755,6 +755,7 @@ BFD32_BACKENDS = \
+ 	elf32-am33lin.lo \
+ 	elf32-arc.lo \
+ 	elf32-arm.lo \
++	elf32-atariprg.lo \
+ 	elf32-avr.lo \
+ 	elf32-bfin.lo \
+ 	elf32-cr16.lo \
+@@ -890,6 +891,7 @@ BFD32_BACKENDS_CFILES = \
+ 	elf32-am33lin.c \
+ 	elf32-arc.c \
+ 	elf32-arm.c \
++	elf32-atariprg.c \
+ 	elf32-avr.c \
+ 	elf32-bfin.c \
+ 	elf32-cr16.c \
+@@ -1155,7 +1157,7 @@ SOURCE_HFILES = \
+ 	coff-arm.h coff-bfd.h coffcode.h coffswap.h \
+ 	cpu-aarch64.h cpu-arm.h cpu-h8300.h cpu-m68k.h cpu-riscv.h \
+ 	ecoff-bfd.h ecoffswap.h \
+-	elf32-arm.h elf32-avr.h elf32-bfin.h elf32-cr16.h elf32-csky.h \
++	elf32-arm.h elf32-atariprg.h elf32-avr.h elf32-bfin.h elf32-cr16.h elf32-csky.h \
+ 	elf32-dlx.h elf32-hppa.h elf32-m68hc1x.h elf32-m68k.h \
+ 	elf32-metag.h elf32-nds32.h elf32-nios2.h elf32-ppc.h \
+ 	elf32-rx.h elf32-score.h elf32-sh-relocs.h elf32-spu.h \
+@@ -1565,6 +1567,7 @@ distclean-compile:
+ @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/elf32-am33lin.Plo@am__quote@
+ @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/elf32-arc.Plo@am__quote@
+ @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/elf32-arm.Plo@am__quote@
++@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/elf32-atariprg.Plo@am__quote@
+ @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/elf32-avr.Plo@am__quote@
+ @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/elf32-bfin.Plo@am__quote@
+ @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/elf32-cr16.Plo@am__quote@
+diff --git a/bfd/acinclude.m4 b/bfd/acinclude.m4
+index 74f2003372..b8514ddf88 100644
+--- a/bfd/acinclude.m4
++++ b/bfd/acinclude.m4
+@@ -21,7 +21,7 @@ AC_DEFUN([BFD_BINARY_FOPEN],
+ [AC_REQUIRE([AC_CANONICAL_TARGET])
+ case "${host}" in
+ changequote(,)dnl
+-*-*-msdos* | *-*-go32* | *-*-mingw32* | *-*-cygwin* | *-*-windows*)
++*-*-msdos* | *-*-go32* | *-*-mingw32* | *-*-cygwin* | *-*-windows* | *-*-mint*)
+ changequote([,])dnl
+   AC_DEFINE(USE_BINARY_FOPEN, 1, [Use b modifier when opening binary files?]) ;;
+ esac])dnl
+diff --git a/bfd/bfd.c b/bfd/bfd.c
+index 88943a042d..ae9f59d175 100644
+--- a/bfd/bfd.c
++++ b/bfd/bfd.c
+@@ -662,6 +662,7 @@ EXTERNAL
+ #include "libecoff.h"
+ #undef obj_symbols
+ #include "elf-bfd.h"
++#include "elf32-atariprg.h"
+ 
+ #ifndef EXIT_FAILURE
+ #define EXIT_FAILURE 1
+@@ -1732,6 +1733,8 @@ bfd_init (void)
+   _bfd_error_internal = error_handler_fprintf;
+   _bfd_assert_handler = _bfd_default_assert_handler;
+ 
++  bfd_elf32_atariprg_init ();
++
+   return BFD_INIT_MAGIC;
+ }
+ 
+diff --git a/bfd/config.bfd b/bfd/config.bfd
+index 08129e6a8c..6ad5a44cfe 100644
+--- a/bfd/config.bfd
++++ b/bfd/config.bfd
+@@ -855,6 +855,10 @@ case "${targ}" in
+     targ_selvecs="m68hc11_elf32_vec m68hc12_elf32_vec"
+     ;;
+ 
++  m68k-*-mintelf)
++    targ_defvec=m68k_elf32_vec
++    targ_selvecs="m68k_elf32_vec m68k_elf32_atariprg_vec"
++    ;;
+   m68*-*-*)
+     targ_defvec=m68k_elf32_vec
+     ;;
+diff --git a/bfd/configure b/bfd/configure
+index f0a07ff675..a6796341ca 100755
+--- a/bfd/configure
++++ b/bfd/configure
+@@ -12074,7 +12074,7 @@ if test "${with_pkgversion+set}" = set; then :
+       *)   PKGVERSION="($withval) " ;;
+      esac
+ else
+-  PKGVERSION="(GNU Binutils) "
++  PKGVERSION="(GNU Binutils for MiNT ELF) "
+ 
+ fi
+ 
+@@ -12092,7 +12092,7 @@ if test "${with_bugurl+set}" = set; then :
+ 	   ;;
+      esac
+ else
+-  BUGURL="https://sourceware.org/bugzilla/"
++  BUGURL="https://github.com/freemint/m68k-atari-mint-binutils-gdb/issues"
+ 
+ fi
+ 
+@@ -13277,7 +13277,7 @@ _ACEOF
+ 
+ 
+ case "${host}" in
+-*-*-msdos* | *-*-go32* | *-*-mingw32* | *-*-cygwin* | *-*-windows*)
++*-*-msdos* | *-*-go32* | *-*-mingw32* | *-*-cygwin* | *-*-windows* | *-*-mint*)
+ 
+ $as_echo "#define USE_BINARY_FOPEN 1" >>confdefs.h
+  ;;
+@@ -13974,6 +13974,7 @@ do
+     m68hc11_elf32_vec)		 tb="$tb elf32-m68hc11.lo elf32-m68hc1x.lo elf32.lo $elf" ;;
+     m68hc12_elf32_vec)		 tb="$tb elf32-m68hc12.lo elf32-m68hc1x.lo elf32.lo $elf" ;;
+     m68k_elf32_vec)		 tb="$tb elf32-m68k.lo elf32.lo $elf" ;;
++    m68k_elf32_atariprg_vec)	 tb="$tb elf32-atariprg.lo elf32-m68k.lo elf32.lo $elf" ;;
+     s12z_elf32_vec)		 tb="$tb elf32-s12z.lo elf32.lo $elf" ;;
+     mach_o_be_vec)		 tb="$tb mach-o.lo dwarf2.lo" ;;
+     mach_o_le_vec)		 tb="$tb mach-o.lo dwarf2.lo" ;;
+diff --git a/bfd/configure.ac b/bfd/configure.ac
+index d1e7e3a4bf..e2def616ee 100644
+--- a/bfd/configure.ac
++++ b/bfd/configure.ac
+@@ -168,8 +168,8 @@ AC_ARG_WITH(separate-debug-dir,
+ [DEBUGDIR="${withval}"])
+ AC_SUBST(DEBUGDIR)
+ 
+-ACX_PKGVERSION([GNU Binutils])
+-ACX_BUGURL([https://sourceware.org/bugzilla/])
++ACX_PKGVERSION([GNU Binutils for MiNT ELF])
++ACX_BUGURL([https://github.com/freemint/m68k-atari-mint-binutils-gdb/issues])
+ 
+ AM_BINUTILS_WARNINGS
+ 
+@@ -510,6 +510,7 @@ do
+     m68hc11_elf32_vec)		 tb="$tb elf32-m68hc11.lo elf32-m68hc1x.lo elf32.lo $elf" ;;
+     m68hc12_elf32_vec)		 tb="$tb elf32-m68hc12.lo elf32-m68hc1x.lo elf32.lo $elf" ;;
+     m68k_elf32_vec)		 tb="$tb elf32-m68k.lo elf32.lo $elf" ;;
++    m68k_elf32_atariprg_vec)	 tb="$tb elf32-atariprg.lo elf32-m68k.lo elf32.lo $elf" ;;
+     s12z_elf32_vec)		 tb="$tb elf32-s12z.lo elf32.lo $elf" ;;
+     mach_o_be_vec)		 tb="$tb mach-o.lo dwarf2.lo" ;;
+     mach_o_le_vec)		 tb="$tb mach-o.lo dwarf2.lo" ;;
+diff --git a/bfd/elf.c b/bfd/elf.c
+index b5b0c69e09..e7682b1b20 100644
+--- a/bfd/elf.c
++++ b/bfd/elf.c
+@@ -44,6 +44,7 @@ SECTION
+ #include "libiberty.h"
+ #include "safe-ctype.h"
+ #include "elf-linux-core.h"
++#include "elf32-atariprg.h"
+ 
+ #ifdef CORE_HEADER
+ #include CORE_HEADER
+@@ -5979,6 +5980,9 @@ assign_file_positions_for_load_sections (bfd *abfd,
+   Elf_Internal_Phdr *phdrs;
+   Elf_Internal_Phdr *p;
+   file_ptr off;  /* Octets.  */
++  file_ptr vma_off = 0; /* File offset of memory start.  */
++#define VMA (off - vma_off) /* Current memory offset.  */
++  bfd_size_type sizeof_extra_header = 0; /* Size of extra header before ELF header in segment.  */
+   bfd_size_type maxpagesize;
+   unsigned int alloc, actual;
+   unsigned int i, j;
+@@ -5989,13 +5993,25 @@ assign_file_positions_for_load_sections (bfd *abfd,
+       && !_bfd_elf_map_sections_to_segments (abfd, link_info, NULL))
+     return false;
+ 
++  off = 0; /* Current file offset */
++
++  if (abfd->xvec == &m68k_elf32_atariprg_vec)
++    {
++      /* There is an extra header before the ELF file header.  */
++      bfd_elf32_atariprg_get_extra_header_info (abfd, &vma_off, &sizeof_extra_header);
++      off = vma_off + sizeof_extra_header;
++    }
++
++  /* Sections must map to file offsets past the ELF file header.  */
++  off += bed->s->sizeof_ehdr;
++
+   alloc = 0;
+   for (m = elf_seg_map (abfd); m != NULL; m = m->next)
+     m->idx = alloc++;
+ 
+   if (alloc)
+     {
+-      elf_elfheader (abfd)->e_phoff = bed->s->sizeof_ehdr;
++      elf_elfheader (abfd)->e_phoff = off;
+       elf_elfheader (abfd)->e_phentsize = bed->s->sizeof_phdr;
+     }
+   else
+@@ -6022,7 +6038,7 @@ assign_file_positions_for_load_sections (bfd *abfd,
+ 
+   if (alloc == 0)
+     {
+-      elf_next_file_pos (abfd) = bed->s->sizeof_ehdr;
++      elf_next_file_pos (abfd) = off;
+       return true;
+     }
+ 
+@@ -6073,8 +6089,6 @@ assign_file_positions_for_load_sections (bfd *abfd,
+ 	maxpagesize = bed->maxpagesize;
+     }
+ 
+-  /* Sections must map to file offsets past the ELF file header.  */
+-  off = bed->s->sizeof_ehdr;
+   /* And if one of the PT_LOAD headers doesn't include the program
+      headers then we'll be mapping program headers in the usual
+      position after the ELF file header.  */
+@@ -6112,6 +6126,7 @@ assign_file_positions_for_load_sections (bfd *abfd,
+       p->p_flags = m->p_flags;
+       p_align = bed->p_align;
+       p_align_p = false;
++      p->p_offset = vma_off;
+ 
+       if (m->count == 0)
+ 	p->p_vaddr = m->p_vaddr_offset * opb;
+@@ -6219,7 +6234,7 @@ assign_file_positions_for_load_sections (bfd *abfd,
+ 		break;
+ 	      }
+ 
+-	  off_adjust = vma_page_aligned_bias (p->p_vaddr, off, align * opb);
++	  off_adjust = vma_page_aligned_bias (p->p_vaddr, VMA, align * opb);
+ 
+ 	  /* Broken hardware and/or kernel require that files do not
+ 	     map the same page with different permissions on some hppa
+@@ -6268,15 +6283,15 @@ assign_file_positions_for_load_sections (bfd *abfd,
+ 	{
+ 	  if (!m->p_flags_valid)
+ 	    p->p_flags |= PF_R;
+-	  p->p_filesz = bed->s->sizeof_ehdr;
+-	  p->p_memsz = bed->s->sizeof_ehdr;
++	  p->p_filesz = sizeof_extra_header + bed->s->sizeof_ehdr;
++	  p->p_memsz = sizeof_extra_header + bed->s->sizeof_ehdr;
+ 	  if (p->p_type == PT_LOAD)
+ 	    {
+ 	      if (m->count > 0)
+ 		{
+-		  if (p->p_vaddr < (bfd_vma) off
++		  if (p->p_vaddr < (bfd_vma) VMA
+ 		      || (!m->p_paddr_valid
+-			  && p->p_paddr < (bfd_vma) off))
++			  && p->p_paddr < (bfd_vma) VMA))
+ 		    {
+ 		      _bfd_error_handler
+ 			(_("%pB: not enough room for program headers,"
+@@ -6285,9 +6300,9 @@ assign_file_positions_for_load_sections (bfd *abfd,
+ 		      bfd_set_error (bfd_error_bad_value);
+ 		      return false;
+ 		    }
+-		  p->p_vaddr -= off;
++		  p->p_vaddr -= VMA;
+ 		  if (!m->p_paddr_valid)
+-		    p->p_paddr -= off;
++		    p->p_paddr -= VMA;
+ 		}
+ 	    }
+ 	  else if (sorted_seg_map[0]->includes_filehdr)
+@@ -6320,9 +6335,9 @@ assign_file_positions_for_load_sections (bfd *abfd,
+ 	      else if (phdr_load_seg != NULL)
+ 		{
+ 		  Elf_Internal_Phdr *phdr = phdrs + phdr_load_seg->idx;
+-		  bfd_vma phdr_off = 0;  /* Octets.  */
++		  bfd_vma phdr_off = sizeof_extra_header;  /* Octets.  */
+ 		  if (phdr_load_seg->includes_filehdr)
+-		    phdr_off = bed->s->sizeof_ehdr;
++		    phdr_off += bed->s->sizeof_ehdr;
+ 		  p->p_vaddr = phdr->p_vaddr + phdr_off;
+ 		  if (!m->p_paddr_valid)
+ 		    p->p_paddr = phdr->p_paddr + phdr_off;
+@@ -6483,7 +6498,7 @@ assign_file_positions_for_load_sections (bfd *abfd,
+ 		     also makes the PT_TLS header have the same
+ 		     p_offset value.  */
+ 		  bfd_vma adjust = vma_page_aligned_bias (this_hdr->sh_addr,
+-							  off, align);
++							  VMA, align);
+ 		  this_hdr->sh_offset = sec->filepos = off + adjust;
+ 		}
+ 
+@@ -6640,6 +6655,7 @@ assign_file_positions_for_load_sections (bfd *abfd,
+     }
+ 
+   return true;
++#undef VMA
+ }
+ 
+ /* Determine if a bfd is a debuginfo file.  Unfortunately there
+@@ -6695,6 +6711,15 @@ assign_file_positions_for_non_load_sections (bfd *abfd,
+   i_shdrpp = elf_elfsections (abfd);
+   end_hdrpp = i_shdrpp + elf_numsections (abfd);
+   off = elf_next_file_pos (abfd);
++
++  if (abfd->xvec == &m68k_elf32_atariprg_vec)
++    {
++      /* Align the size of the DATA segment.
++	 The first non-load section will be placed just after.  */
++      off = align_file_position (off, 1 << bed->s->log_file_align);
++      bfd_elf32_atariprg_set_nonload_pos (abfd, off);
++    }
++
+   for (hdrpp = i_shdrpp + 1; hdrpp < end_hdrpp; hdrpp++)
+     {
+       Elf_Internal_Shdr *hdr;
+@@ -7920,6 +7945,7 @@ rewrite_elf_program_header (bfd *ibfd, bfd *obfd, bfd_vma maxpagesize)
+ 	      && !bed->want_p_paddr_set_to_zero)
+ 	    {
+ 	      bfd_vma hdr_size = 0;
++	      BFD_ASSERT(obfd->xvec != &m68k_elf32_atariprg_vec);
+ 	      if (map->includes_filehdr)
+ 		hdr_size = iehdr->e_ehsize;
+ 	      if (map->includes_phdrs)
+@@ -7962,6 +7988,7 @@ rewrite_elf_program_header (bfd *ibfd, bfd *obfd, bfd_vma maxpagesize)
+ 	  if (map->includes_filehdr)
+ 	    {
+ 	      bfd_vma align = (bfd_vma) 1 << matching_lma->alignment_power;
++	      BFD_ASSERT(obfd->xvec != &m68k_elf32_atariprg_vec);
+ 	      map->p_paddr -= iehdr->e_ehsize;
+ 	      /* We've subtracted off the size of headers from the
+ 		 first section lma, but there may have been some
+@@ -8182,6 +8209,14 @@ copy_elf_program_header (bfd *ibfd, bfd *obfd)
+   bool p_paddr_valid;
+   bool p_palign_valid;
+   unsigned int opb = bfd_octets_per_byte (ibfd, NULL);
++  file_ptr vma_off = 0; /* File offset of memory start.  */
++  bfd_size_type sizeof_extra_header = 0; /* Size of extra header before ELF header in segment.  */
++
++  if (obfd->xvec == &m68k_elf32_atariprg_vec)
++    {
++      /* There is an extra header before the ELF file header.  */
++      bfd_elf32_atariprg_get_extra_header_info (obfd, &vma_off, &sizeof_extra_header);
++    }
+ 
+   iehdr = elf_elfheader (ibfd);
+ 
+@@ -8265,7 +8300,7 @@ copy_elf_program_header (bfd *ibfd, bfd *obfd)
+ 
+       /* Determine if this segment contains the ELF file header
+ 	 and if it contains the program headers themselves.  */
+-      map->includes_filehdr = (segment->p_offset == 0
++      map->includes_filehdr = ((file_ptr) segment->p_offset == vma_off
+ 			       && segment->p_filesz >= iehdr->e_ehsize);
+ 
+       map->includes_phdrs = 0;
+@@ -8327,7 +8362,7 @@ copy_elf_program_header (bfd *ibfd, bfd *obfd)
+ 	  /* Account for padding before the first section in the segment.  */
+ 	  bfd_vma hdr_size = 0;
+ 	  if (map->includes_filehdr)
+-	    hdr_size = iehdr->e_ehsize;
++	    hdr_size = sizeof_extra_header + iehdr->e_ehsize;
+ 	  if (map->includes_phdrs)
+ 	    hdr_size += iehdr->e_phnum * iehdr->e_phentsize;
+ 
+@@ -8437,6 +8472,14 @@ copy_private_bfd_data (bfd *ibfd, bfd *obfd)
+     }
+ 
+  rewrite:
++  if (obfd->xvec == &m68k_elf32_atariprg_vec)
++    {
++      /* Are we going to support that some day?  */
++      _bfd_error_handler ("error: target %s doesn't support rewriting ELF program headers", obfd->xvec->name);
++       bfd_set_error (bfd_error_invalid_operation);
++       return false;
++    }
++
+   maxpagesize = 0;
+   if (ibfd->xvec == obfd->xvec)
+     {
+@@ -8900,7 +8943,7 @@ swap_out_syms (bfd *abfd,
+ 	  sym.st_size = value;
+ 	  if (type_ptr == NULL
+ 	      || type_ptr->internal_elf_sym.st_value == 0)
+-	    sym.st_value = value >= 16 ? 16 : (1 << bfd_log2 (value));
++	    sym.st_value = value >= 2 ? 2 : (1 << bfd_log2 (value));
+ 	  else
+ 	    sym.st_value = type_ptr->internal_elf_sym.st_value;
+ 	  sym.st_shndx = _bfd_elf_section_from_bfd_section
+diff --git a/bfd/elf32-atariprg.c b/bfd/elf32-atariprg.c
+new file mode 100644
+index 0000000000..5ca532760d
+--- /dev/null
++++ b/bfd/elf32-atariprg.c
+@@ -0,0 +1,1073 @@
++/* Support for Atari TOS PRG/ELF binaries.
++   ELF-specific code written by Vincent Riviere, 2023.
++   Based on the original a.out patch by Guido Flohr, 1998.
++   Copyright (C) 1998-2024 Free Software Foundation, Inc.
++
++   This file is part of BFD, the Binary File Descriptor library.
++
++   This program is free software; you can redistribute it and/or modify
++   it under the terms of the GNU General Public License as published by
++   the Free Software Foundation; either version 3 of the License, or
++   (at your option) any later version.
++
++   This program is distributed in the hope that it will be useful,
++   but WITHOUT ANY WARRANTY; without even the implied warranty of
++   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++   GNU General Public License for more details.
++
++   You should have received a copy of the GNU General Public License
++   along with this program; if not, write to the Free Software
++   Foundation, Inc., 51 Franklin Street - Fifth Floor, Boston,
++   MA 02110-1301, USA.  */
++
++#include "sysdep.h"
++#include "bfd.h"
++#include "libbfd.h"
++#include "elf32-atariprg.h"
++#include "elf-bfd.h"
++#include "elf/m68k.h"
++
++/* Set this to 1 to enable debug traces.  */
++#if 0
++# define TRACE(fmt, ...) printf (fmt, __VA_ARGS__)
++#else
++# define TRACE(fmt, ...)
++#endif
++#define TRACE0(msg) TRACE ("%s", msg)
++
++/* To display well-formatted addresses.  */
++#define ADR_F "0x%08" PRIx32
++typedef uint32_t adr_t;
++
++/* Test if an integer is even.  */
++#define IS_EVEN(x) (((x) & 1) == 0)
++
++/* The main idea here is to reuse the elf32-m68k target, but with a few
++   overrides to add a PRG extended header before ELF data, and a PRG relocation
++   table just after.  So the ELF executable is actually embedded into a standard
++   PRG executable.  ELF Program Headers are specially tailored to fit the GEMDOS
++   process TEXT/DATA/BSS segments.  TEXT segment starts with an extra header
++   to support custom entry point and adjustable stack size.  Next comes the ELF
++   File Header followed by the ELF Program Headers and the rest of the TEXT
++   segment.  DATA and BSS segments are used normally.  Then non-alloc sections
++   and ELF Section Headers are stored in the PRG symbols table area, so they
++   aren't loaded by TOS at run-time.  Finally, the standard PRG relocation table
++   is appended after ELF data.  */
++
++/* Target vector of our base implementation, for inheritance.  */
++extern const bfd_target m68k_elf32_vec;
++
++/* Our own target vector.  */
++bfd_target m68k_elf32_atariprg_vec;
++static struct elf_backend_data m68k_elf32_atariprg_bed;
++static struct elf_size_info m68k_elf32_atariprg_size_info;
++
++/* Data structure that holds some private information for us.  */
++struct mint_internal_info
++{
++  bfd_byte	*tparel;	     /* Data for TPA relative relocation
++					information.  */
++  file_ptr	nonload_pos;	     /* File position of the first non-load
++					section.  */
++  file_ptr	tparel_pos;	     /* File position of TPA relative
++					relocation information.  */
++  bfd_size_type tparel_size;	     /* Size of TPA relative relocation
++					information.  */
++#define MINT_RELOC_CHUNKSIZE 0x1000
++  bfd_vma	*relocs;	     /* Array of address relocations.  */
++  unsigned int  relocs_used;	     /* Number of relocation entries
++					already used up.  */
++  unsigned int  relocs_allocated;    /* Number of relocation entries
++					allocated.  */
++
++  file_ptr	stkpos; 	     /* File offset of _stksize variable.  */
++
++  uint32_t	prg_flags;	     /* Standard GEMDOS flags.  */
++
++  bool		override_stack_size; /* true if the executable stack size
++					must be overridden with stack_size.  */
++  int32_t	stack_size;
++};
++
++/* Standard PRG header, external format.  */
++typedef struct {
++  unsigned char magic[2];	/* Magic number */
++  unsigned char text[4];	/* Size of TEXT segment */
++  unsigned char data[4];	/* Size of DATA segment */
++  unsigned char bss[4];		/* Size of BSS segment */
++  unsigned char symbols[4];	/* Size of the symbols table */
++  unsigned char reserved[4];	/* Used as file-format identifier */
++  unsigned char flags[4];	/* Program flags */
++  unsigned char absflag[2];	/* Must be 0 for relocatable PRG */
++} PRG_HEADER;
++
++/* Extended PRG/ELF header, external format.  */
++typedef struct {
++  /* Standard PRG header */
++  PRG_HEADER prg_header;
++  /* Extra PRG header */
++  unsigned char trampoline[4][2];	/* Jump to entry point */
++  unsigned char g_stkpos[4];		/* File offset of stack size variable */
++} PRGELF_HEADER;
++
++#define PRG_MAGIC 0x601a 		/* PRG file identifier */
++
++/* Nice macros to determine various offsets.  */
++#define PRGELF_PHNUM 3 /* Number of ELF Program Headers */
++#define FILE_OFFSET_PRGELF_HEADER 0
++#define FILE_OFFSET_TEXT sizeof (PRG_HEADER)
++#define VMA_TEXT 0
++#define SIZEOF_PRG_EXTRA_HEADER (sizeof (PRGELF_HEADER) - sizeof (PRG_HEADER))
++#define FILE_OFFSET_ELF_HEADER (FILE_OFFSET_PRGELF_HEADER + sizeof (PRGELF_HEADER))
++#define PRGELF_RESERVED (0x454c4600 /* ELF0 */ + FILE_OFFSET_ELF_HEADER)
++#define FILE_OFFSET_E_ENTRY (FILE_OFFSET_ELF_HEADER + offsetof(Elf32_External_Ehdr, e_entry))
++#define FILE_OFFSET_TRAMPOLINE (FILE_OFFSET_PRGELF_HEADER + offsetof(PRGELF_HEADER, trampoline))
++#define E_ENTRY_PCREL (FILE_OFFSET_E_ENTRY - (FILE_OFFSET_TRAMPOLINE + 2))
++#define TEXT_PCREL (FILE_OFFSET_TEXT - (FILE_OFFSET_TRAMPOLINE + 6))
++
++/* We need to store extra information in a bfd. As this target will never be
++   used for core dumps, just hijack the core pointer for us.  */
++
++static void
++set_mint_internal_info (bfd *abfd, struct mint_internal_info *myinfo)
++{
++  BFD_ASSERT (elf_tdata (abfd)->core == NULL);
++  elf_tdata (abfd)->core = (struct core_elf_obj_tdata *) myinfo;
++}
++
++static struct mint_internal_info *
++get_mint_internal_info_maybe_null (bfd *abfd)
++{
++  struct mint_internal_info *myinfo;
++
++  if (abfd->xvec != &m68k_elf32_atariprg_vec)
++    return NULL;
++  if (elf_tdata (abfd) == NULL)
++    return NULL;
++  myinfo = (struct mint_internal_info *) elf_tdata (abfd)->core;
++
++  return myinfo;
++}
++
++static struct mint_internal_info *
++get_mint_internal_info (bfd *abfd)
++{
++  struct mint_internal_info *myinfo = get_mint_internal_info_maybe_null (abfd);
++
++  BFD_ASSERT (myinfo != NULL);
++
++  return myinfo;
++}
++
++/* Allocate a new bfd_object for output or input.  */
++
++static bool
++m68k_elf32_atariprg_make_object (bfd *abfd)
++{
++  struct mint_internal_info *myinfo;
++
++  TRACE ("m68k_elf32_atariprg_make_object %s %s\n", abfd->xvec->name, abfd->filename);
++
++  if (! m68k_elf32_vec._bfd_set_format[bfd_object] (abfd))
++    return false;
++
++  /* Allocate our private BFD data.  */
++  myinfo = bfd_zalloc (abfd, sizeof (struct mint_internal_info));
++  if (myinfo == NULL)
++    return false;
++
++  set_mint_internal_info (abfd, myinfo);
++
++  return true;
++}
++
++/* Can we read this input file?
++   If not, other targets will be asked.  **/
++
++static bfd_cleanup
++m68k_elf32_atariprg_object_p (bfd *abfd)
++{
++  PRGELF_HEADER ph_ext;
++  bfd_size_type amt;
++  uint16_t magic;
++  uint32_t reserved;
++  struct mint_internal_info *myinfo;
++  bfd_cleanup ret;
++  uint32_t text, data, symbols;
++
++  TRACE ("m68k_elf32_atariprg_object_p %s %s\n", abfd->xvec->name, abfd->filename);
++
++  /* Read the PRG extended header from the file.  */
++  amt = sizeof (PRGELF_HEADER);
++  if (bfd_read (&ph_ext, amt, abfd) != amt)
++    {
++      if (bfd_get_error () != bfd_error_system_call)
++	bfd_set_error (bfd_error_wrong_format);
++      return NULL;
++    }
++
++  /* Is this a PRG?  */
++  magic = H_GET_16 (abfd, ph_ext.prg_header.magic);
++  if (magic != PRG_MAGIC)
++    {
++      bfd_set_error (bfd_error_wrong_format);
++      return NULL;
++    }
++
++  /* Is this a PRG/ELF?  */
++  reserved = H_GET_32 (abfd, ph_ext.prg_header.reserved);
++  if (reserved != PRGELF_RESERVED)
++    {
++      bfd_set_error (bfd_error_wrong_format);
++      return NULL;
++    }
++
++  /* Seek to the ELF File Header position.  */
++  if (bfd_seek (abfd, FILE_OFFSET_ELF_HEADER, SEEK_SET) != 0)
++    {
++      bfd_set_error (bfd_error_wrong_format);
++      return NULL;
++    }
++
++  /* Continue with the standard ELF implementation.  */
++  ret = m68k_elf32_vec._bfd_check_format[bfd_object] (abfd);
++  if (ret == NULL)
++    return NULL;
++
++  /* The base implementation has called m68k_elf32_atariprg_make_object (),
++     so our internal info has just been allocated.  */
++  myinfo = get_mint_internal_info (abfd);
++
++  /* Store extra header information.  */
++  myinfo->prg_flags = H_GET_32 (abfd, ph_ext.prg_header.flags);
++  myinfo->stkpos = H_GET_32 (abfd, ph_ext.g_stkpos);
++  /* Other header fields will be regenerated on write.  */
++
++  /* We read these values just to determine the TPA relocation position.  */
++  text = H_GET_32 (abfd, ph_ext.prg_header.text);
++  data = H_GET_32 (abfd, ph_ext.prg_header.data);
++  symbols = H_GET_32 (abfd, ph_ext.prg_header.symbols);
++  myinfo->tparel_pos = sizeof (PRG_HEADER) + text + data + symbols;
++
++  return ret;
++}
++
++/* Determine the size of the file headers for the linker SIZEOF_HEADERS.  */
++
++static int
++m68k_elf32_atariprg_sizeof_headers (bfd *abfd, struct bfd_link_info *info)
++{
++  int ret = SIZEOF_PRG_EXTRA_HEADER
++	    + m68k_elf32_vec._bfd_sizeof_headers (abfd, info);
++
++  TRACE ("m68k_elf32_atariprg_sizeof_headers %s %s %d\n", abfd->xvec->name, abfd->filename, ret);
++
++  return ret;
++}
++
++/* Set the GEMDOS executable flags.
++   Called by the linker emulation script.  */
++
++bool
++bfd_elf32_atariprg_set_extended_flags (bfd *abfd, uint32_t prg_flags)
++{
++  struct mint_internal_info *myinfo = get_mint_internal_info (abfd);
++
++  TRACE ("bfd_elf32_atariprg_set_extended_flags %s %s " ADR_F "\n", abfd->xvec->name, abfd->filename, (adr_t) prg_flags);
++
++  myinfo->prg_flags = prg_flags;
++
++  return true;
++}
++
++/* Override the stack size.
++   Called by the linker emulation script.  */
++
++bool
++bfd_elf32_atariprg_set_stack_size (bfd *abfd, int32_t stack_size)
++{
++  struct mint_internal_info *myinfo = get_mint_internal_info (abfd);
++
++  TRACE ("bfd_elf32_atariprg_set_stack_size %s %s " ADR_F "\n", abfd->xvec->name, abfd->filename, (adr_t) stack_size);
++
++  myinfo->stack_size = stack_size;
++  myinfo->override_stack_size = true;
++
++  return true;
++}
++
++/* Determine extra header information before the ELF File Header.
++   Called from elf.c.  */
++
++void
++bfd_elf32_atariprg_get_extra_header_info (bfd *abfd ATTRIBUTE_UNUSED,
++					  file_ptr *vma_offp,
++					  bfd_size_type *sizeof_extra_headerp)
++{
++  /* File offset of memory start.  */
++  *vma_offp = FILE_OFFSET_TEXT;
++
++  /* Size of extra header before ELF header in segment.  */
++  *sizeof_extra_headerp = SIZEOF_PRG_EXTRA_HEADER;
++
++  TRACE ("bfd_elf32_atariprg_get_extra_header_info %s %s " ADR_F " %lu\n", abfd->xvec->name, abfd->filename, (adr_t) *vma_offp, *sizeof_extra_headerp);
++}
++
++/* Record the file offset of the first non-load section.
++   This will be the beginning of the PRG symbol table.
++   Called from elf.c.  */
++
++void
++bfd_elf32_atariprg_set_nonload_pos (bfd *abfd, file_ptr nonload_pos)
++{
++  struct mint_internal_info *myinfo = get_mint_internal_info (abfd);
++
++  TRACE ("bfd_elf32_atariprg_set_nonload_pos %s %s " ADR_F "\n", abfd->xvec->name, abfd->filename, (adr_t) nonload_pos);
++
++  myinfo->nonload_pos = nonload_pos;
++}
++
++static unsigned int
++bfd_read_4byte_int (bfd *abfd, file_ptr pos)
++{
++  bfd_byte buffer[4];
++  file_ptr offset;
++  unsigned int val;
++
++  offset = bfd_tell(abfd);
++  if (bfd_seek(abfd, pos, SEEK_SET) != 0
++      || bfd_read (buffer, (bfd_size_type) 4, abfd) != 4)
++    {
++      return -1;
++    }
++  val = bfd_get_32 (abfd, buffer);
++  if (bfd_seek(abfd, offset, SEEK_SET) != 0)
++    return -1;
++  return val;
++}
++
++/* Add a TPA relocation entry.
++   Called for each absolute address in TEXT/DATA segments.
++   Actual relocation will be performed by the OS at load time.  */
++
++static bool
++add_tpa_relocation_entry (bfd *abfd, bfd *input_bfd, bfd_vma address)
++{
++  struct mint_internal_info *myinfo = get_mint_internal_info (abfd);
++
++  if (address & 1)
++    {
++      _bfd_error_handler ("%pB(%pB): TPA relocation at odd address: " ADR_F,
++			  abfd, input_bfd, (adr_t) address);
++      bfd_set_error (bfd_error_bad_value);
++      return false;
++    }
++
++  /* Enlarge the buffer if necessary.  */
++  if (myinfo->relocs_used * sizeof (bfd_vma) >= myinfo->relocs_allocated)
++    {
++      bfd_vma *newbuf;
++      myinfo->relocs_allocated += MINT_RELOC_CHUNKSIZE;
++      newbuf = bfd_realloc (myinfo->relocs, myinfo->relocs_allocated);
++      if (newbuf == NULL)
++	return false;
++
++      myinfo->relocs = newbuf;
++    }
++
++  /* The TPA relative relocation actually just adds the address of
++     the text segment (i. e. beginning of the executable in memory)
++     to the addresses at the specified locations.  This allows an
++     executable to be loaded everywhere in the address space without
++     memory management.  */
++  myinfo->relocs[myinfo->relocs_used++] = address;
++
++  return true;
++}
++
++/* The RELOCATE_SECTION function is called by the ELF backend linker
++   to handle the relocations for a section.  */
++
++static int
++m68k_elf32_atariprg_relocate_section (bfd *output_bfd,
++				      struct bfd_link_info *info,
++				      bfd *input_bfd,
++				      asection *input_section,
++				      bfd_byte *contents,
++				      Elf_Internal_Rela *relocs,
++				      Elf_Internal_Sym *local_syms,
++				      asection **local_sections)
++{
++  int ret;
++  Elf_Internal_Rela *rel;
++  Elf_Internal_Rela *relend;
++
++  TRACE ("m68k_elf32_atariprg_relocate_section %s %s %s %s\n", output_bfd->xvec->name, output_bfd->filename, input_bfd->filename, input_section->name);
++
++  /* First, call the base implementation.  */
++  ret = xvec_get_elf_backend_data (&m68k_elf32_vec)->elf_backend_relocate_section (output_bfd,
++    info, input_bfd, input_section, contents, relocs, local_syms, local_sections);
++  if (! ret)
++    return ret;
++
++  /* Non-load sections have no TPA relocations.  */
++  if (! (input_section->output_section->flags & SEC_LOAD))
++    return ret;
++
++  /* Walk all ELF relocations to determine if a TPA relocation is needed.  */
++  rel = relocs;
++  relend = relocs + input_section->reloc_count;
++  for (; rel < relend; rel++)
++    {
++      int r_type;
++
++      r_type = ELF32_R_TYPE (rel->r_info);
++      switch (r_type)
++	{
++	  case R_68K_32:
++	    {
++	      /* Absolute 32-bit address.  */
++	      bfd_vma offset = _bfd_elf_section_offset(output_bfd, info, input_section, rel->r_offset);
++	      if (offset != (bfd_vma) -1 && offset != (bfd_vma) -2)
++		{
++		  bfd_vma relocation = input_section->output_section->vma + input_section->output_offset + offset;
++		  if (! add_tpa_relocation_entry (output_bfd, input_bfd, relocation))
++		    return false;
++		}
++	    }
++	    break;
++
++	  case R_68K_16:
++	  case R_68K_8:
++	    /* PRG format doesn't support short absolute relocations.  */
++	    _bfd_error_handler("%pB: invalid relocation type %d for target %s",
++			       output_bfd, r_type, output_bfd->xvec->name);
++	    bfd_set_error (bfd_error_bad_value);
++	    return false;
++
++	  default:
++	    /* Ignore PC-relative relocations.  */
++	    break;
++	}
++    }
++
++  return ret;
++}
++
++/* Do a link based on the link_order structures attached to each
++   section of the BFD.
++   After calling the base implementation, this is a good place to examine the
++   contents of the newly linked executable.
++   The symbol lookup is inspired from elf_link_output_extsym ().  */
++
++static bool
++m68k_elf32_atariprg_final_link (bfd *abfd, struct bfd_link_info *info)
++{
++  struct mint_internal_info *myinfo = get_mint_internal_info (info->output_bfd);
++  struct elf_link_hash_entry *h;
++
++  TRACE ("m68k_elf32_atariprg_final_link %s %s\n", abfd->xvec->name, abfd->filename);
++
++  /* First, call the base implementation.  */
++  if (! m68k_elf32_vec._bfd_final_link (abfd, info))
++    return false;
++
++  TRACE ("m68k_elf32_atariprg_final_link END %s %s\n", abfd->xvec->name, abfd->filename);
++
++  /* Remember the address of the stack size variable.  */
++  h = (struct elf_link_hash_entry *) bfd_hash_lookup (&info->hash->table, "_stksize", false, false);
++  if (h != NULL)
++    {
++      asection *input_sec;
++      bfd_vma vma;
++
++      BFD_ASSERT (h->root.type == bfd_link_hash_defined);
++      BFD_ASSERT (h->type == STT_OBJECT);
++
++      input_sec = h->root.u.def.section;
++      vma = input_sec->output_section->vma + input_sec->output_offset + h->root.u.def.value;
++      TRACE ("h=%p %s %s " ADR_F "\n", h, input_sec->name, h->root.root.string, (adr_t) vma);
++      myinfo->stkpos = FILE_OFFSET_TEXT + vma;
++    }
++
++  return true;
++}
++
++/* Check and adjust the ELF Program Headers.
++   - Ensure that the p_vaddr, p_paddr and p_offset fields are always set.
++   - Ensure that segments are contiguous.
++   - Ensure that addresses are consistent with offsets.
++   This is a requirement for write_prgelf_header ().  */
++
++static bool
++fix_phdrs (bfd *abfd)
++{
++  Elf_Internal_Ehdr *i_ehdrp = elf_elfheader (abfd);
++  unsigned int phnum = i_ehdrp->e_phnum;
++  struct elf_obj_tdata *tdata = elf_tdata (abfd);
++  Elf_Internal_Phdr *phdr_text, *phdr_data, *phdr_bss;
++  struct mint_internal_info *myinfo = get_mint_internal_info (abfd);
++  bfd_vma real_vaddr_data_end;
++  const struct elf_backend_data *bed = get_elf_backend_data (abfd);
++  struct elf_segment_map *mtext = elf_seg_map (abfd);
++
++  TRACE ("fix_phdrs %s %s\n", abfd->xvec->name, abfd->filename);
++
++  if (phnum != PRGELF_PHNUM)
++    {
++      _bfd_error_handler ("%pB: number of Program Headers %u must be exactly %u for segments TEXT, DATA and BSS",
++			  abfd, phnum, PRGELF_PHNUM);
++      bfd_set_error (bfd_error_bad_value);
++      return false;
++    }
++
++  BFD_ASSERT(mtext->idx == 0); /* TEXT */
++  phdr_text = &tdata->phdr[0];
++  phdr_data = &tdata->phdr[1];
++  phdr_bss  = &tdata->phdr[2];
++
++  /* Fix TEXT segment address.  */
++  if (phdr_text->p_memsz == 0)
++    {
++      phdr_text->p_vaddr = 0;
++      phdr_text->p_paddr = phdr_text->p_vaddr;
++      phdr_text->p_offset = FILE_OFFSET_TEXT + phdr_text->p_vaddr;
++    }
++
++  /* Check TEXT segment address.  */
++  if (mtext->includes_filehdr && phdr_text->p_vaddr != VMA_TEXT)
++    {
++      _bfd_error_handler ("%pB: TEXT segment start address " ADR_F " must be " ADR_F,
++			  abfd, (adr_t) phdr_text->p_vaddr, (adr_t) VMA_TEXT);
++      bfd_set_error (bfd_error_bad_value);
++      return false;
++    }
++
++  /* Fix DATA segment address.  */
++  BFD_ASSERT (myinfo->nonload_pos > 0);
++  real_vaddr_data_end = myinfo->nonload_pos - FILE_OFFSET_TEXT;
++  if (phdr_data->p_memsz == 0)
++    {
++      phdr_data->p_vaddr = real_vaddr_data_end;
++      phdr_data->p_paddr = phdr_data->p_vaddr;
++      phdr_data->p_offset = FILE_OFFSET_TEXT + phdr_data->p_vaddr;
++    }
++
++  /* Fix DATA segment size.  */
++  phdr_data->p_memsz = real_vaddr_data_end - phdr_data->p_vaddr;
++  phdr_data->p_filesz = phdr_data->p_memsz;
++
++  /* Fix TEXT segment size.  */
++  phdr_text->p_memsz = phdr_data->p_vaddr - phdr_text->p_vaddr;
++  phdr_text->p_filesz = phdr_text->p_memsz;
++
++  /* Fix BSS segment address.  */
++  if (phdr_bss->p_memsz == 0)
++    {
++      phdr_bss->p_vaddr = phdr_data->p_vaddr + phdr_data->p_memsz;
++      phdr_bss->p_paddr = phdr_bss->p_vaddr;
++    }
++  else
++    {
++      /* To satisfy the alignment of some variables, the linker might try to
++	 align the BSS segment after the end of the DATA segment. As this isn't
++	 possible with TOS, we extend the front of the BSS segment so it
++	 precisely matches the end of the DATA segment. This doesn't matter
++	 because the VMA of the .bss section doesn't change.  */
++      uint32_t expected_bss_vaddr = phdr_data->p_vaddr + phdr_data->p_memsz;
++      if (phdr_bss->p_vaddr > expected_bss_vaddr)
++	{
++	  uint32_t offset = phdr_bss->p_vaddr - expected_bss_vaddr;
++	  phdr_bss->p_vaddr -= offset;
++	  phdr_bss->p_paddr -= offset;
++	  phdr_bss->p_memsz += offset;
++	}
++    }
++  phdr_bss->p_offset = FILE_OFFSET_TEXT + phdr_bss->p_vaddr;
++
++  /* Fix BSS segment size.  */
++  phdr_bss->p_memsz = BFD_ALIGN (phdr_bss->p_memsz, 1 << bed->s->log_file_align);
++  BFD_ASSERT (phdr_bss->p_filesz == 0);
++
++  /* Check that DATA segment directly follows TEXT segment.  */
++  if (phdr_data->p_vaddr != phdr_text->p_vaddr + phdr_text->p_memsz)
++    {
++      _bfd_error_handler ("%pB: DATA segment start address " ADR_F " must directly follow TEXT segment at " ADR_F,
++			  abfd, (adr_t) phdr_data->p_vaddr,
++			  (adr_t) (phdr_text->p_vaddr + phdr_text->p_memsz));
++      bfd_set_error (bfd_error_bad_value);
++      return false;
++    }
++
++  /* Check that BSS segment directly follows DATA segment.  */
++  if (phdr_bss->p_vaddr != phdr_data->p_vaddr + phdr_data->p_memsz)
++    {
++      _bfd_error_handler ("%pB: BSS segment start address " ADR_F " must directly follow DATA segment at " ADR_F,
++			  abfd, (adr_t) phdr_bss->p_vaddr,
++			  (adr_t) (phdr_data->p_vaddr + phdr_data->p_memsz));
++      bfd_set_error (bfd_error_bad_value);
++      return false;
++    }
++
++  /* Check that VMA of TEXT segment matches its file offset.  */
++  if (phdr_text->p_vaddr != phdr_text->p_offset - FILE_OFFSET_TEXT)
++    {
++      _bfd_error_handler ("%pB: TEXT segment start address " ADR_F " must be " ADR_F " to match its file offset",
++			  abfd, (adr_t) phdr_text->p_vaddr,
++			  (adr_t) (phdr_text->p_offset - FILE_OFFSET_TEXT));
++      bfd_set_error (bfd_error_bad_value);
++      return false;
++    }
++
++  /* Check that VMA of DATA segment matches its file offset.  */
++  if (phdr_data->p_vaddr != phdr_data->p_offset - FILE_OFFSET_TEXT)
++    {
++      _bfd_error_handler ("%pB: DATA segment start address " ADR_F " must be " ADR_F " to match its file offset",
++			  abfd, (adr_t) phdr_data->p_vaddr,
++			  (adr_t) (phdr_data->p_offset - FILE_OFFSET_TEXT));
++      bfd_set_error (bfd_error_bad_value);
++      return false;
++    }
++
++  /* Check that VMA of BSS segment matches its file offset.  */
++  if (phdr_bss->p_vaddr != phdr_bss->p_offset - FILE_OFFSET_TEXT)
++    {
++      _bfd_error_handler ("%pB: BSS segment start address " ADR_F " must be " ADR_F " to match its file offset",
++			  abfd, (adr_t) phdr_bss->p_vaddr,
++			  (adr_t) (phdr_bss->p_offset - FILE_OFFSET_TEXT));
++      bfd_set_error (bfd_error_bad_value);
++      return false;
++    }
++
++  /* As we may have modified the Program Headers, write them again.  */
++  if (bfd_seek (abfd, i_ehdrp->e_phoff, SEEK_SET) != 0
++      || bed->s->write_out_phdrs (abfd, tdata->phdr, phnum) != 0)
++    return false;
++
++  return true;
++}
++
++/* Write the PRG extended header before ELF data.  */
++
++static bool
++write_prgelf_header (bfd *abfd)
++{
++  struct mint_internal_info *myinfo = get_mint_internal_info (abfd);
++  Elf_Internal_Phdr *phdrs = elf_tdata (abfd)->phdr;
++  unsigned int phnum = elf_elfheader (abfd)->e_phnum;
++  Elf_Internal_Phdr *phdr_text, *phdr_data, *phdr_bss;
++  uint32_t prg_text_size, prg_data_size, prg_bss_size, prg_symbols_size;
++  PRGELF_HEADER ph_ext;
++
++  TRACE ("write_prgelf_header %s %s\n", abfd->xvec->name, abfd->filename);
++
++  BFD_ASSERT (phnum == PRGELF_PHNUM);
++  phdr_text = &phdrs[0];
++  phdr_data = &phdrs[1];
++  phdr_bss  = &phdrs[2];
++
++  /* The segment sizes have been fixed, so we can trust them.  */
++  prg_text_size = phdr_text->p_vaddr + phdr_text->p_filesz;
++  prg_data_size = phdr_data->p_filesz;
++  prg_bss_size = phdr_bss->p_memsz;
++
++  /* We will write the TPA relocation table right after the ELF data.  */
++  myinfo->tparel_pos = elf_next_file_pos (abfd);
++  BFD_ASSERT (IS_EVEN (myinfo->tparel_pos));
++
++  /* Compute the size of the PRG symbol table.  */
++  prg_symbols_size = myinfo->tparel_pos - myinfo->nonload_pos;
++
++  /* Prepare the PRG/ELF header.  */
++  memset (&ph_ext, 0, sizeof ph_ext);
++
++  /* Standard PRG header.  */
++  H_PUT_16 (abfd, PRG_MAGIC, &ph_ext.prg_header.magic);
++  H_PUT_32 (abfd, prg_text_size, &ph_ext.prg_header.text);
++  H_PUT_32 (abfd, prg_data_size, &ph_ext.prg_header.data);
++  H_PUT_32 (abfd, prg_bss_size, &ph_ext.prg_header.bss);
++  H_PUT_32 (abfd, prg_symbols_size, &ph_ext.prg_header.symbols);
++  H_PUT_32 (abfd, PRGELF_RESERVED, &ph_ext.prg_header.reserved);
++  H_PUT_32 (abfd, myinfo->prg_flags, &ph_ext.prg_header.flags);
++
++  /* Extended PRG header.  */
++  H_PUT_16 (abfd, 0x203a, &ph_ext.trampoline[0]); /* move.l e_entry(pc),d0 */
++  H_PUT_16 (abfd, E_ENTRY_PCREL, &ph_ext.trampoline[1]);
++  H_PUT_16 (abfd, 0x4efb, &ph_ext.trampoline[2]); /* jmp VMA_TEXT(pc,d0.l) */
++  H_PUT_16 (abfd, 0x0800 | ((uint8_t) TEXT_PCREL) , &ph_ext.trampoline[3]);
++  H_PUT_32 (abfd, myinfo->stkpos, &ph_ext.g_stkpos); /* stack size address */
++
++  /* Write the PRG/ELF header.  */
++  if (bfd_seek (abfd, 0, SEEK_SET) != 0)
++    return false;
++  if (bfd_write (&ph_ext, sizeof ph_ext, abfd) != sizeof ph_ext)
++    return false;
++
++  /* Override the stack size.  */
++  if (myinfo->override_stack_size)
++    {
++      bfd_byte big_endian_stack_size[4];
++
++      if (myinfo->stkpos == 0)
++	{
++	  _bfd_error_handler ("%pB: unable to determine the _stksize position",
++			      abfd);
++	  bfd_set_error (bfd_error_invalid_operation);
++	  return false;
++	}
++
++      bfd_put_32 (abfd, myinfo->stack_size, &big_endian_stack_size);
++
++      if (bfd_seek (abfd, myinfo->stkpos, SEEK_SET) != 0)
++	return false;
++      if (bfd_write (big_endian_stack_size, 4, abfd) != 4)
++	return false;
++  }
++
++  return true;
++}
++
++/* This is used by qsort() to sort the TPA relocation table.  */
++
++static int
++vma_cmp (const void *v1, const void *v2)
++{
++  return (int) ((*((bfd_vma *) v1)) - (*((bfd_vma *) v2)));
++}
++
++/* Alloc and fill the TPA relocation table.  */
++
++static bool
++fill_tparel (bfd *abfd)
++{
++  struct mint_internal_info *myinfo = get_mint_internal_info (abfd);
++  unsigned int i;
++  bfd_size_type bytes;
++  bfd_byte *ptr;
++  unsigned int val;
++  bfd_vma last;
++
++  TRACE ("fill_tparel %s %s\n", abfd->xvec->name, abfd->filename);
++
++  BFD_ASSERT (myinfo->tparel == NULL);
++  BFD_ASSERT (myinfo->tparel_size == 0);
++
++  /* Sort the relocation info.  */
++  if (myinfo->relocs != NULL)
++    qsort (myinfo->relocs, myinfo->relocs_used, sizeof (bfd_vma), vma_cmp);
++
++  /* Now calculate the number of bytes we need.  The relocation info
++     is encoded as follows:  The first entry is a 32-bit value
++     denoting the first offset to relocate.  All following entries
++     are relative to the preceding one.  For relative offsets of
++     more than 254 bytes a value of 1 is used.  The OS will then
++     add 254 bytes to the current offset.  The list is then terminated
++     with the byte 0.  */
++  bytes = 4; /* First entry is a long.  */
++  for (i = 1; i < myinfo->relocs_used; i++)
++    {
++      bfd_signed_vma diff = myinfo->relocs[i] - myinfo->relocs[i - 1];
++      /* No backward relocation.  */
++      if (diff <= 0)
++	{
++	  _bfd_error_handler ("%pB: duplicate relocation: " ADR_F " <= " ADR_F,
++	    abfd,
++	    (adr_t)myinfo->relocs[i], (adr_t)myinfo->relocs[i - 1]);
++	  bfd_set_error (bfd_error_bad_value);
++	  return false;
++	}
++      BFD_ASSERT (! (diff & 1)); /* No relocation to odd address.  */
++      bytes += (diff + 253) / 254;
++    }
++  /* Last entry is (bfd_byte) 0 if there are some relocations.  */
++  if (myinfo->relocs_used > 0)
++    bytes++;
++  myinfo->tparel_size = bytes;
++
++  /* Allocate the TPA relocation table.  */
++  myinfo->tparel = bfd_alloc (abfd, bytes);
++  if (myinfo->tparel == NULL)
++    return false;
++
++  /* Write the first entry. Always 32-bit.  */
++  ptr = myinfo->tparel;
++  i = 1;
++  last = 0;
++  if (myinfo->relocs != NULL)
++    {
++      last = myinfo->relocs[0];
++      while (bfd_read_4byte_int(abfd, last + FILE_OFFSET_TEXT) == 0 && i < myinfo->relocs_used)
++	{
++	  last = myinfo->relocs[i];
++	  i++;
++	}
++    }
++  bfd_put_32 (abfd, last, ptr);
++  ptr += 4;
++
++  /* Write next entries.  Always 8-bit.  */
++  for (; i < myinfo->relocs_used; i++)
++    {
++      bfd_signed_vma diff;
++
++      /*
++       * Do not add an entry, if the address to be relocated is zero.
++       * This can happen with weak symbols.
++       */
++      val = bfd_read_4byte_int(abfd, myinfo->relocs[i] + FILE_OFFSET_TEXT);
++      if (val == 0)
++	{
++	  continue;
++	}
++      diff = myinfo->relocs[i] - last;
++      last = myinfo->relocs[i];
++      while (diff > 254)
++	{
++	  *ptr++ = 1;
++	  diff -= 254;
++	}
++      *ptr++ = (bfd_byte) diff;
++    }
++  if (myinfo->relocs_used > 0)
++    *ptr = 0;
++
++  return true;
++}
++
++/* Write out the TPA relocation table.  */
++
++static bool
++write_tparel (bfd *abfd)
++{
++  struct mint_internal_info *myinfo = get_mint_internal_info (abfd);
++
++  TRACE ("write_tparel %s %s\n", abfd->xvec->name, abfd->filename);
++
++  BFD_ASSERT (myinfo->tparel != NULL);
++  BFD_ASSERT (myinfo->tparel_size > 0);
++
++  if (bfd_seek (abfd, myinfo->tparel_pos, SEEK_SET) != 0)
++    return false;
++
++  if (bfd_write (myinfo->tparel, myinfo->tparel_size, abfd) != myinfo->tparel_size)
++    return false;
++
++  return true;
++}
++
++/* Write out the section headers and the ELF File Header.  */
++
++static bool
++m68k_elf32_atariprg_write_shdrs_and_ehdr (bfd *abfd)
++{
++  struct mint_internal_info *myinfo = get_mint_internal_info (abfd);
++
++  TRACE ("m68k_elf32_atariprg_write_shdrs_and_ehdr %s %s\n", abfd->xvec->name, abfd->filename);
++
++  /* Now we have all the required information to fix the Program Headers.
++     We can't do that in modify_headers because we need to know the offset of
++     the Section Headers, and it isn't known yet at that time.  */
++  if (! fix_phdrs(abfd))
++    return false;
++
++  /* Write out the PRG/ELF extended header.  */
++  if (! write_prgelf_header (abfd))
++    return false;
++
++  /* Write out the Section Headers and the ELF File Header.  */
++  if (! xvec_get_elf_backend_data (&m68k_elf32_vec)->s->write_shdrs_and_ehdr (abfd))
++    return false;
++
++  /* The TPA relocation table already exists if it has been read from an input
++     file with objcopy/strip.  */
++  if (myinfo->tparel_size == 0)
++    {
++      /* Generate the PRG relocation table.  */
++      if (! fill_tparel (abfd))
++	return false;
++    }
++
++  /* Write out the PRG relocation table.  */
++  if (! write_tparel (abfd))
++    return false;
++
++  return true;
++}
++
++/* Called when the BFD is being closed to do any necessary cleanup.  */
++
++static bool
++m68k_elf32_atariprg_close_and_cleanup (bfd *abfd)
++{
++  struct mint_internal_info *myinfo = get_mint_internal_info_maybe_null (abfd);
++
++  TRACE ("m68k_elf32_atariprg_close_and_cleanup %s %s\n", abfd->xvec->name, abfd->filename);
++
++  if (myinfo != NULL && myinfo->relocs != NULL)
++    {
++      free (myinfo->relocs);
++      myinfo->relocs = NULL;
++    }
++
++  /* myinfo itself has been allocated by bfd_zalloc()
++     so will be automatically freed along with the BFD.
++     Same for myinfo->tparel.  */
++
++  return m68k_elf32_vec._close_and_cleanup (abfd);
++}
++
++/* objcopy/strip support.
++   Sections are loaded from the input file, then written individually to the
++   output file. During the process, some of them might be dropped. Headers are
++   recreated from scratch. We must copy all extra data manually in order to
++   generate the output file identically.  */
++
++/* Copy private header information.  */
++
++static bool
++m68k_elf32_atariprg_copy_private_header_data (bfd *ibfd, bfd *obfd)
++{
++  struct mint_internal_info *myinfo_in;
++  struct mint_internal_info *myinfo_out;
++
++  TRACE ("m68k_elf32_atariprg_copy_private_header_data %s %s %s %s\n", ibfd->xvec->name, ibfd->filename, obfd->xvec->name, obfd->filename);
++
++  /* First, call the base implementation.  */
++  if (! m68k_elf32_vec._bfd_copy_private_header_data (ibfd, obfd))
++    return false;
++
++  /* obfd uses our file format, ibfd may be foreign.  */
++  if (ibfd->xvec != &m68k_elf32_atariprg_vec)
++    return true;
++
++  myinfo_in = get_mint_internal_info (ibfd);
++  myinfo_out = get_mint_internal_info (obfd);
++
++  /* Copy extra header data.  */
++  myinfo_out->prg_flags = myinfo_in->prg_flags;
++  myinfo_out->stkpos = myinfo_in->stkpos;
++
++  return true;
++}
++
++/* Read the TPA relocation table.  */
++
++static bool read_tparel (bfd *abfd)
++{
++  struct mint_internal_info *myinfo = get_mint_internal_info (abfd);
++#define TPAREL_CHUNK_SIZE 4096
++  bfd_size_type alloc_size;
++  bfd_size_type already_read;
++  bfd_size_type amt;
++
++  TRACE ("read_tparel %s %s\n", abfd->xvec->name, abfd->filename);
++
++  BFD_ASSERT (myinfo->tparel == NULL);
++
++  /* The TPA relocation position was determined when reading the PRG header.  */
++  BFD_ASSERT (myinfo->tparel_pos > 0);
++  if (bfd_seek (abfd, myinfo->tparel_pos, SEEK_SET) != 0)
++    return false;
++
++  /* We don't know the size of the TPA relocation table in advance. So just
++     read chunks up to the end of file.  */
++
++  alloc_size = TPAREL_CHUNK_SIZE;
++  myinfo->tparel = bfd_malloc (alloc_size);
++  if (myinfo->tparel == NULL)
++    return false;
++
++  already_read = 0;
++
++  for (;;)
++    {
++      amt = bfd_read (myinfo->tparel + already_read, TPAREL_CHUNK_SIZE, abfd);
++      if (amt == (bfd_size_type) -1)
++	return false;
++
++      already_read += amt;
++
++      if (amt < TPAREL_CHUNK_SIZE)
++	{
++	  myinfo->tparel_size = already_read;
++	  return true;
++	}
++
++      alloc_size += TPAREL_CHUNK_SIZE;
++      myinfo->tparel = bfd_realloc (myinfo->tparel, alloc_size);
++      if (myinfo->tparel == NULL)
++	return false;
++    }
++}
++
++/* Copy the program header and other data from one object module to
++   another.  */
++
++static bool
++m68k_elf32_atariprg_copy_private_bfd_data (bfd *ibfd, bfd *obfd)
++{
++  struct mint_internal_info *myinfo_in;
++  struct mint_internal_info *myinfo_out;
++
++  TRACE ("m68k_elf32_atariprg_copy_private_bfd_data %s %s %s %s\n", ibfd->xvec->name, ibfd->filename, obfd->xvec->name, obfd->filename);
++
++  /* First, call the base implementation.  */
++  if (! m68k_elf32_vec._bfd_copy_private_bfd_data (ibfd, obfd))
++      return false;
++
++  /* obfd uses our file format, ibfd may be foreign.  */
++  if (ibfd->xvec != &m68k_elf32_atariprg_vec)
++    return true;
++
++  myinfo_in = get_mint_internal_info (ibfd);
++  myinfo_out = get_mint_internal_info (obfd);
++
++  /* Read the input TPA relocation table.  */
++  if (! read_tparel (ibfd))
++    return false;
++
++  /* Allocate the output relocation table.  */
++  myinfo_out->tparel_size = myinfo_in->tparel_size;
++  myinfo_out->tparel = bfd_alloc (obfd, myinfo_out->tparel_size);
++  if (myinfo_out->tparel == NULL)
++    return false;
++
++  /* Copy the TPA relocation table.  */
++  memcpy (myinfo_out->tparel, myinfo_in->tparel, myinfo_out->tparel_size);
++
++  return true;
++}
++
++/* Initialize our target.
++   Called by bfd_init ().  */
++
++void
++bfd_elf32_atariprg_init (void)
++{
++  TRACE0 ("bfd_elf32_atariprg_init\n");
++
++  /* Our target is basically the same as elf32-m68k...  */
++  m68k_elf32_atariprg_vec = m68k_elf32_vec;
++  m68k_elf32_atariprg_vec.name = "elf32-atariprg";
++
++  /* ... but with a few overrides.  */
++  m68k_elf32_atariprg_vec._bfd_check_format[bfd_object] = m68k_elf32_atariprg_object_p;
++  m68k_elf32_atariprg_vec._bfd_set_format[bfd_object] = m68k_elf32_atariprg_make_object;
++  m68k_elf32_atariprg_vec._bfd_sizeof_headers = m68k_elf32_atariprg_sizeof_headers;
++  m68k_elf32_atariprg_vec._close_and_cleanup = m68k_elf32_atariprg_close_and_cleanup;
++  m68k_elf32_atariprg_vec._bfd_copy_private_header_data = m68k_elf32_atariprg_copy_private_header_data;
++  m68k_elf32_atariprg_vec._bfd_copy_private_bfd_data = m68k_elf32_atariprg_copy_private_bfd_data;
++  m68k_elf32_atariprg_vec._bfd_final_link = m68k_elf32_atariprg_final_link;
++
++  /* ELF backend data.  */
++  m68k_elf32_atariprg_bed = *xvec_get_elf_backend_data(&m68k_elf32_atariprg_vec);
++  m68k_elf32_atariprg_vec.backend_data = &m68k_elf32_atariprg_bed;
++  m68k_elf32_atariprg_bed.maxpagesize = 2; /* Align segments on this.  */
++  m68k_elf32_atariprg_bed.elf_backend_relocate_section = m68k_elf32_atariprg_relocate_section;
++
++  /* ELF size info.  */
++  m68k_elf32_atariprg_size_info = *m68k_elf32_atariprg_bed.s;
++  m68k_elf32_atariprg_bed.s = &m68k_elf32_atariprg_size_info;
++  m68k_elf32_atariprg_size_info.log_file_align = 1; /* 2**1 = 2 */
++  m68k_elf32_atariprg_size_info.write_shdrs_and_ehdr = m68k_elf32_atariprg_write_shdrs_and_ehdr;
++}
+diff --git a/bfd/elf32-atariprg.h b/bfd/elf32-atariprg.h
+new file mode 100644
+index 0000000000..de34e9a950
+--- /dev/null
++++ b/bfd/elf32-atariprg.h
+@@ -0,0 +1,50 @@
++/* Support for Atari TOS PRG/ELF binaries.
++   Copyright (C) 1998-2024 Free Software Foundation, Inc.
++
++   This file is part of BFD, the Binary File Descriptor library.
++
++   This program is free software; you can redistribute it and/or modify
++   it under the terms of the GNU General Public License as published by
++   the Free Software Foundation; either version 3 of the License, or
++   (at your option) any later version.
++
++   This program is distributed in the hope that it will be useful,
++   but WITHOUT ANY WARRANTY; without even the implied warranty of
++   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++   GNU General Public License for more details.
++
++   You should have received a copy of the GNU General Public License
++   along with this program; if not, write to the Free Software
++   Foundation, Inc., 51 Franklin Street - Fifth Floor, Boston,
++   MA 02110-1301, USA.  */
++
++/* Standard GEMDOS program flags.  */
++#define _MINT_F_FASTLOAD      0x01    /* Don't clear heap.  */
++#define _MINT_F_ALTLOAD       0x02    /* OK to load in alternate RAM.  */
++#define _MINT_F_ALTALLOC      0x04    /* OK to malloc from alt. RAM.  */
++#define _MINT_F_BESTFIT       0x08    /* Load with optimal heap size.  */
++/* The memory flags are mutually exclusive.  */
++#define _MINT_F_MEMPROTECTION 0xf0    /* Masks out protection bits.  */
++#define _MINT_F_MEMPRIVATE    0x00    /* Memory is private.  */
++#define _MINT_F_MEMGLOBAL     0x10    /* Read/write access to mem allowed.  */
++#define _MINT_F_MEMSUPER      0x20    /* Only supervisor access allowed.  */
++#define _MINT_F_MEMREADABLE   0x30    /* Any read access OK.  */
++#define _MINT_F_SHTEXT        0x800   /* Program's text may be shared */
++
++extern bfd_target m68k_elf32_atariprg_vec;
++
++/* Called by bfd_init ().  */
++extern void bfd_elf32_atariprg_init
++  (void);
++
++/* Called by elf.c.  */
++extern void bfd_elf32_atariprg_get_extra_header_info
++  (bfd *, file_ptr *, bfd_size_type *);
++extern void bfd_elf32_atariprg_set_nonload_pos
++  (bfd *, file_ptr);
++
++/* Called by the linker.  */
++extern bool bfd_elf32_atariprg_set_extended_flags
++  (bfd *, uint32_t);
++extern bool bfd_elf32_atariprg_set_stack_size
++  (bfd *, int32_t);
+diff --git a/bfd/elfcode.h b/bfd/elfcode.h
+index ab8c3eaaf4..721ef59b54 100644
+--- a/bfd/elfcode.h
++++ b/bfd/elfcode.h
+@@ -72,6 +72,7 @@
+ #include "libbfd.h"
+ #include "elf-bfd.h"
+ #include "libiberty.h"
++#include "elf32-atariprg.h"
+ 
+ /* Renaming structures, typedefs, macros and functions to be size-specific.  */
+ #define Elf_External_Ehdr	NAME(Elf,External_Ehdr)
+@@ -1101,10 +1102,20 @@ elf_write_shdrs_and_ehdr (bfd *abfd)
+   Elf_Internal_Shdr **i_shdrp;	/* Section header table, internal form */
+   unsigned int count;
+   size_t amt;
++  file_ptr ehdr_offset = 0;	/* File offset of ELF Header */
+ 
+   i_ehdrp = elf_elfheader (abfd);
+   i_shdrp = elf_elfsections (abfd);
+ 
++  if (abfd->xvec == &m68k_elf32_atariprg_vec)
++    {
++      /* There is an extra header before the ELF file header.  */
++      file_ptr vma_off;
++      bfd_size_type sizeof_extra_header;
++      bfd_elf32_atariprg_get_extra_header_info (abfd, &vma_off, &sizeof_extra_header);
++      ehdr_offset = vma_off + sizeof_extra_header;
++    }
++
+   /* swap the header before spitting it out...  */
+ 
+ #if DEBUG & 1
+@@ -1112,7 +1123,7 @@ elf_write_shdrs_and_ehdr (bfd *abfd)
+ #endif
+   elf_swap_ehdr_out (abfd, i_ehdrp, &x_ehdr);
+   amt = sizeof (x_ehdr);
+-  if (bfd_seek (abfd, 0, SEEK_SET) != 0
++  if (bfd_seek (abfd, ehdr_offset, SEEK_SET) != 0
+       || bfd_write (&x_ehdr, amt, abfd) != amt)
+     return false;
+ 
+diff --git a/bfd/opncls.c b/bfd/opncls.c
+index 741d20e81d..800a367ac5 100644
+--- a/bfd/opncls.c
++++ b/bfd/opncls.c
+@@ -26,6 +26,9 @@
+ #include "libbfd.h"
+ #include "libiberty.h"
+ #include "elf-bfd.h"
++#include "elf32-atariprg.h"
++
++extern bfd_target m68k_elf32_vec;
+ 
+ #ifndef S_IXUSR
+ #define S_IXUSR 0100	/* Execute by owner.  */
+@@ -965,7 +968,14 @@ bfd_create (const char *filename, bfd *templ)
+       return NULL;
+     }
+   if (templ)
+-    nbfd->xvec = templ->xvec;
++    {
++      /* This is called by ld plugin_get_ir_dummy_bfd ()
++	 when creating some intermediate object files for LTO.  */
++      if (templ->xvec == &m68k_elf32_atariprg_vec)
++	nbfd->xvec = &m68k_elf32_vec;
++      else
++	nbfd->xvec = templ->xvec;
++    }
+   nbfd->direction = no_direction;
+   bfd_set_format (nbfd, bfd_object);
+ 
+diff --git a/bfd/targets.c b/bfd/targets.c
+index 63b3abbd28..e5a01220bc 100644
+--- a/bfd/targets.c
++++ b/bfd/targets.c
+@@ -784,6 +784,7 @@ extern const bfd_target m32r_elf32_linux_le_vec;
+ extern const bfd_target m68hc11_elf32_vec;
+ extern const bfd_target m68hc12_elf32_vec;
+ extern const bfd_target m68k_elf32_vec;
++extern const bfd_target m68k_elf32_atariprg_vec;
+ extern const bfd_target s12z_elf32_vec;
+ extern const bfd_target mach_o_be_vec;
+ extern const bfd_target mach_o_le_vec;
+@@ -1148,6 +1149,7 @@ static const bfd_target * const _bfd_target_vector[] =
+ 	&m68hc12_elf32_vec,
+ 
+ 	&m68k_elf32_vec,
++	&m68k_elf32_atariprg_vec,
+ 
+ 	&s12z_elf32_vec,
+ 
+diff --git a/gdb/Makefile.in b/gdb/Makefile.in
+index 9c0a0bff2c..b9fc6e2c6a 100644
+--- a/gdb/Makefile.in
++++ b/gdb/Makefile.in
+@@ -829,6 +829,7 @@ ALL_TARGET_OBS = \
+ 	mep-tdep.o \
+ 	microblaze-linux-tdep.o \
+ 	microblaze-tdep.o \
++	mintelf-tdep.o \
+ 	mn10300-linux-tdep.o \
+ 	mn10300-tdep.o \
+ 	moxie-tdep.o \
+@@ -1406,6 +1407,7 @@ HFILES_NO_SRCDIR = \
+ 	memory-map.h \
+ 	memrange.h \
+ 	microblaze-tdep.h \
++	mintelf-nat.h \
+ 	mips-linux-tdep.h \
+ 	mips-netbsd-tdep.h \
+ 	mips-tdep.h \
+@@ -1757,6 +1759,8 @@ ALLDEPFILES = \
+ 	microblaze-linux-tdep.c \
+ 	microblaze-tdep.c \
+ 	mingw-hdep.c \
++	mintelf-nat.c \
++	mintelf-tdep.c \
+ 	mips-fbsd-nat.c \
+ 	mips-fbsd-tdep.c \
+ 	mips-linux-nat.c \
+diff --git a/gdb/ada-lang.c b/gdb/ada-lang.c
+index a37e563753..6fc6456761 100644
+--- a/gdb/ada-lang.c
++++ b/gdb/ada-lang.c
+@@ -1072,7 +1072,7 @@ ada_fold_name (gdb::string_view name, bool throw_on_error = false)
+ 	  if (throw_on_error)
+ 	    throw;
+ 
+-	  static bool warned = false;
++	  static bool warned = true;
+ 
+ 	  /* Converting to UTF-32 shouldn't fail, so if it doesn't, we
+ 	     might like to know why.  */
+diff --git a/gdb/configure b/gdb/configure
+index 5361bf4295..7f666dd2fe 100755
+--- a/gdb/configure
++++ b/gdb/configure
+@@ -18891,7 +18891,7 @@ if test "${with_pkgversion+set}" = set; then :
+       *)   PKGVERSION="($withval) " ;;
+      esac
+ else
+-  PKGVERSION="(GDB) "
++  PKGVERSION="(GDB MiNT ELF) "
+ 
+ fi
+ 
+@@ -18909,7 +18909,7 @@ if test "${with_bugurl+set}" = set; then :
+ 	   ;;
+      esac
+ else
+-  BUGURL="https://www.gnu.org/software/gdb/bugs/"
++  BUGURL="https://github.com/vinriviere/m68k-atari-mint-binutils-gdb/issues"
+ 
+ fi
+ 
+diff --git a/gdb/configure.ac b/gdb/configure.ac
+index 3912b77b27..fdee4a62c3 100644
+--- a/gdb/configure.ac
++++ b/gdb/configure.ac
+@@ -472,8 +472,8 @@ AC_ARG_ENABLE([codesign],
+   [CODESIGN_CERT=$enableval])
+ AC_SUBST([CODESIGN_CERT])
+ 
+-ACX_PKGVERSION([GDB])
+-ACX_BUGURL([https://www.gnu.org/software/gdb/bugs/])
++ACX_PKGVERSION([GDB MiNT ELF])
++ACX_BUGURL([https://github.com/vinriviere/m68k-atari-mint-binutils-gdb/issues])
+ AC_DEFINE_UNQUOTED([PKGVERSION], ["$PKGVERSION"], [Additional package description])
+ AC_DEFINE_UNQUOTED([REPORT_BUGS_TO], ["$REPORT_BUGS_TO"], [Bug reporting address])
+ 
+diff --git a/gdb/configure.host b/gdb/configure.host
+index da71675b20..981b03f6cc 100644
+--- a/gdb/configure.host
++++ b/gdb/configure.host
+@@ -121,6 +121,7 @@ ia64-*-linux*)		gdb_host=linux ;;
+ loongarch*-linux*)	gdb_host=linux ;;
+ 
+ m68*-*-linux*)		gdb_host=linux ;;
++m68*-*-mint*)		gdb_host=mintelf ;;
+ m68*-*-netbsd* | m68*-*-knetbsd*-gnu)
+ 			gdb_host=nbsdelf ;;
+ m68*-*-openbsd*)	gdb_host=obsd ;;
+diff --git a/gdb/configure.nat b/gdb/configure.nat
+index 1dc4206b69..c40867f1f1 100644
+--- a/gdb/configure.nat
++++ b/gdb/configure.nat
+@@ -67,6 +67,9 @@ case ${gdb_host} in
+ 	HAVE_NATIVE_GCORE_HOST=1
+ 	LOADLIBES='-lkvm'
+ 	;;
++    mint*)
++	NATDEPFILES='fork-child.o nat/fork-inferior.o nat/mintelf-nat.o inf-ptrace.o mintelf-nat.o'
++	;;
+     nbsd*)
+ 	NATDEPFILES='fork-child.o nat/fork-inferior.o nat/netbsd-nat.o inf-ptrace.o'
+ 	HAVE_NATIVE_GCORE_HOST=1
+diff --git a/gdb/configure.tgt b/gdb/configure.tgt
+index 47a674201f..f96e6bf976 100644
+--- a/gdb/configure.tgt
++++ b/gdb/configure.tgt
+@@ -123,6 +123,8 @@ esac
+ case "${targ}" in
+ *-*-freebsd* | *-*-kfreebsd*-gnu)
+ 	os_obs="fbsd-tdep.o solib-svr4.o";;
++*-*-mint*)
++	os_obs="mintelf-tdep.o";;
+ *-*-netbsd* | *-*-knetbsd*-gnu)
+ 	os_obs="netbsd-tdep.o solib-svr4.o";;
+ *-*-openbsd*)
+@@ -398,6 +400,10 @@ m68*-*-linux*)
+ 	gdb_target_obs="m68k-tdep.o m68k-linux-tdep.o solib-svr4.o \
+ 			linux-tdep.o glibc-tdep.o symfile-mem.o"
+ 	;;
++m68*-*-mint*)
++	# Target: MiNT/m68k
++	gdb_target_obs="m68k-tdep.o"
++	;;
+ m68*-*-netbsd* | m68*-*-knetbsd*-gnu)
+ 	# Target: NetBSD/m68k
+ 	gdb_target_obs="m68k-tdep.o m68k-bsd-tdep.o"
+diff --git a/gdb/cp-support.c b/gdb/cp-support.c
+index 2af0218dba..7fe8a8156b 100644
+--- a/gdb/cp-support.c
++++ b/gdb/cp-support.c
+@@ -1543,7 +1543,7 @@ static bool catch_demangler_crashes = true;
+ 
+ /* Stack context and environment for demangler crash recovery.  */
+ 
+-static thread_local SIGJMP_BUF *gdb_demangle_jmp_buf;
++static SIGJMP_BUF *gdb_demangle_jmp_buf;
+ 
+ /* If true, attempt to dump core from the signal handler.  */
+ 
+diff --git a/gdb/dwarf2/index-write.c b/gdb/dwarf2/index-write.c
+index 3acff266ab..ce548c07a4 100644
+--- a/gdb/dwarf2/index-write.c
++++ b/gdb/dwarf2/index-write.c
+@@ -619,7 +619,7 @@ public:
+     gdb_assert (m_abbrev_table.empty ());
+     const size_t name_count = m_name_to_value_set.size ();
+     m_bucket_table.resize
+-      (std::pow (2, std::ceil (std::log2 (name_count * 4 / 3))));
++      (std::pow (2, std::ceil (log2 (name_count * 4 / 3))));
+     m_hash_table.reserve (name_count);
+     m_name_table_string_offs.reserve (name_count);
+     m_name_table_entry_offs.reserve (name_count);
+diff --git a/gdb/event-top.c b/gdb/event-top.c
+index 3d6fa896a9..09ab052636 100644
+--- a/gdb/event-top.c
++++ b/gdb/event-top.c
+@@ -928,7 +928,7 @@ handle_fatal_signal (int sig)
+    instead, we have scoped_segv_handler_restore, which also makes it impossible
+    to accidentally forget to restore it to the original value.  */
+ 
+-static thread_local void (*thread_local_segv_handler) (int);
++static void (*thread_local_segv_handler) (int);
+ 
+ static void handle_sigsegv (int sig);
+ 
+diff --git a/gdb/gdb_curses.h b/gdb/gdb_curses.h
+index 7ac0ade2a3..f82d907f99 100644
+--- a/gdb/gdb_curses.h
++++ b/gdb/gdb_curses.h
+@@ -71,4 +71,7 @@ EXTERN_C int tgetnum (const char *);
+ #undef reg
+ #endif
+ 
++/* ncurses's term.h defines "buttons" and that conflicts with mint/ostruct.h  */
++#undef buttons
++
+ #endif /* gdb_curses.h */
+diff --git a/gdb/m68k-tdep.c b/gdb/m68k-tdep.c
+index 5b2a29a350..2bcee28474 100644
+--- a/gdb/m68k-tdep.c
++++ b/gdb/m68k-tdep.c
+@@ -61,7 +61,7 @@
+ #define BPT_VECTOR 0xf
+ #endif
+ 
+-constexpr gdb_byte m68k_break_insn[] = {0x4e, (0x40 | BPT_VECTOR)};
++constexpr gdb_byte m68k_break_insn[] = {0x4a, 0xfc};
+ 
+ typedef BP_MANIPULATION (m68k_break_insn) m68k_breakpoint;
+ 
+diff --git a/gdb/mintelf-nat.c b/gdb/mintelf-nat.c
+new file mode 100644
+index 0000000000..3edc6b0892
+--- /dev/null
++++ b/gdb/mintelf-nat.c
+@@ -0,0 +1,191 @@
++/* Native-dependent code for MiNT ELF.
++
++   Copyright (C) 2006-2024 Free Software Foundation, Inc.
++
++   This file is part of GDB.
++
++   This program is free software; you can redistribute it and/or modify
++   it under the terms of the GNU General Public License as published by
++   the Free Software Foundation; either version 3 of the License, or
++   (at your option) any later version.
++
++   This program is distributed in the hope that it will be useful,
++   but WITHOUT ANY WARRANTY; without even the implied warranty of
++   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++   GNU General Public License for more details.
++
++   You should have received a copy of the GNU General Public License
++   along with this program.  If not, see <http://www.gnu.org/licenses/>.  */
++
++#include "defs.h"
++#include "inf-ptrace.h"
++#include "inferior.h"
++#include "m68k-tdep.h"
++#include "objfiles.h"
++#include "nat/mintelf-nat.h"
++
++#include <sys/ptrace.h>
++
++/* Set this to 1 to enable debug traces.  */
++#if 0
++# define TRACE(fmt, ...) printf (fmt, __VA_ARGS__)
++#else
++# define TRACE(fmt, ...)
++#endif
++
++/* From FreeMiNT's sys/mint/arch/register.h */
++struct reg
++{
++  long regs[16]; /* D0-D7/A0-A7 */
++  long sr;
++  long pc;
++};
++
++struct mintelf_nat_target : public inf_ptrace_target
++{
++  /* Add our register access methods.  */
++  void fetch_registers (struct regcache *, int) override;
++  void store_registers (struct regcache *, int) override;
++
++  enum target_xfer_status xfer_partial (enum target_object object,
++					const char *annex,
++					gdb_byte *readbuf,
++					const gdb_byte *writebuf,
++					ULONGEST offset, ULONGEST len,
++					ULONGEST *xfered_len) override;
++
++protected:
++  void post_startup_inferior (ptid_t) override;
++
++private:
++  void child_initialize (pid_t pid);
++};
++
++static mintelf_nat_target the_mintelf_nat_target;
++
++/* Transferring arbitrary registers between GDB and inferior.  */
++
++/* Fetch register REGNO from the child process.  If REGNO is -1, do
++   this for all registers (including the floating point and SSE
++   registers).  */
++
++void
++mintelf_nat_target::fetch_registers (struct regcache *regcache, int regno)
++{
++  pid_t pid = get_ptrace_pid (regcache->ptid ());
++  TRACE ("fetch_registers pid=%d\n", (int) pid);
++
++  struct reg reg;
++  ptrace (PT_GETREGS, pid, (caddr_t) &reg, 0);
++
++  gdb_assert (M68K_D0_REGNUM == 0);
++  gdb_assert (M68K_SP_REGNUM == 15);
++  for (regno = M68K_D0_REGNUM; regno <= M68K_SP_REGNUM; regno++)
++    regcache->raw_supply (regno, &reg.regs[regno]);
++
++  regcache->raw_supply (M68K_PS_REGNUM, &reg.sr);
++  regcache->raw_supply (M68K_PC_REGNUM, &reg.pc);
++}
++
++/* Store register REGNO back into the child process.  If REGNO is -1,
++   do this for all registers (including the floating point and SSE
++   registers).  */
++void
++mintelf_nat_target::store_registers (struct regcache *regcache, int regno)
++{
++  pid_t pid = get_ptrace_pid (regcache->ptid ());
++  TRACE ("store_registers pid=%d\n", (int) pid);
++
++  struct reg reg;
++
++  gdb_assert (M68K_D0_REGNUM == 0);
++  gdb_assert (M68K_SP_REGNUM == 15);
++  for (regno = M68K_D0_REGNUM; regno <= M68K_SP_REGNUM; regno++)
++    regcache->raw_collect (regno, &reg.regs[regno]);
++
++  regcache->raw_collect (M68K_PS_REGNUM, &reg.sr);
++  regcache->raw_collect (M68K_PC_REGNUM, &reg.pc);
++
++  ptrace (PT_SETREGS, pid, (caddr_t) &reg, 0);
++}
++
++void
++mintelf_nat_target::child_initialize (pid_t pid)
++{
++  uint32_t basepage;
++  if (ptrace (PT_BASEPAGE, pid, 0, (int) &basepage))
++    error ("cannot get basepage address for pid %d", pid);
++
++  CORE_ADDR text_vma = basepage + 0x100;
++  TRACE ("text_vma=0x%08lx\n", (long) text_vma);
++
++  objfile *objf = current_program_space->symfile_object_file;
++  section_offsets new_offsets (objf->section_offsets.size ());
++
++  for (obj_section *osect : objf->sections ())
++    {
++      if (! (osect->the_bfd_section->flags & SEC_ALLOC))
++	continue;
++
++      int osect_idx = osect - objf->sections_start;
++
++      TRACE ("idx=%d name=%s addr=0x%08lx offset=0x%08lx\n", osect_idx, osect->the_bfd_section->name, (long) osect->addr (), (long) objf->section_offsets[osect_idx]);
++
++      new_offsets[osect_idx] = text_vma;
++    }
++
++  objfile_relocate (objf, new_offsets);
++}
++
++/* Implement the virtual inf_ptrace_target::post_startup_inferior method.  */
++
++void
++mintelf_nat_target::post_startup_inferior (ptid_t ptid)
++{
++  TRACE ("post_startup_inferior pid=%d\n", (int) ptid.pid ());
++  child_initialize (ptid.pid ());
++}
++
++/* Implement the "xfer_partial" target_ops method.  */
++
++enum target_xfer_status
++mintelf_nat_target::xfer_partial (enum target_object object,
++			       const char *annex, gdb_byte *readbuf,
++			       const gdb_byte *writebuf,
++			       ULONGEST offset, ULONGEST len,
++			       ULONGEST *xfered_len)
++{
++  TRACE ("xfer_partial %d\n", object);
++  pid_t pid = inferior_ptid.pid ();
++
++  switch (object)
++    {
++    case TARGET_OBJECT_MEMORY:
++      {
++	size_t xfered;
++	int res;
++	if (writebuf != nullptr)
++	  res = mintelf_nat::write_memory (pid, writebuf, offset, len, &xfered);
++	else
++	  res = mintelf_nat::read_memory (pid, readbuf, offset, len, &xfered);
++	if (res != 0)
++	  return TARGET_XFER_E_IO;
++	if (xfered == 0)
++	  return TARGET_XFER_EOF;
++	*xfered_len = (ULONGEST) xfered;
++	return TARGET_XFER_OK;
++      }
++    default:
++      return inf_ptrace_target::xfer_partial (object, annex,
++					      readbuf, writebuf, offset,
++					      len, xfered_len);
++    }
++}
++
++void _initialize_mintelf_nat ();
++void
++_initialize_mintelf_nat ()
++{
++  /* Register the target.  */
++  add_inf_child_target (&the_mintelf_nat_target);
++}
+diff --git a/gdb/mintelf-tdep.c b/gdb/mintelf-tdep.c
+new file mode 100644
+index 0000000000..3388bf12e8
+--- /dev/null
++++ b/gdb/mintelf-tdep.c
+@@ -0,0 +1,294 @@
++/* Common target-dependent code for MiNT ELF systems.
++
++   Copyright (C) 2002-2024 Free Software Foundation, Inc.
++
++   This file is part of GDB.
++
++   This program is free software; you can redistribute it and/or modify
++   it under the terms of the GNU General Public License as published by
++   the Free Software Foundation; either version 3 of the License, or
++   (at your option) any later version.
++
++   This program is distributed in the hope that it will be useful,
++   but WITHOUT ANY WARRANTY; without even the implied warranty of
++   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++   GNU General Public License for more details.
++
++   You should have received a copy of the GNU General Public License
++   along with this program.  If not, see <http://www.gnu.org/licenses/>.  */
++
++#include "defs.h"
++#include "m68k-tdep.h"
++
++/* This enum is derived from MiNTLib's <bits/signum.h>.  */
++
++enum
++  {
++   MINT_SIGHUP = 1,
++   MINT_SIGINT = 2,
++   MINT_SIGQUIT = 3,
++   MINT_SIGILL = 4,
++   MINT_SIGTRAP = 5,
++   MINT_SIGABRT = 6,
++   MINT_SIGEMT = 7,
++   MINT_SIGFPE = 8,
++   MINT_SIGKILL = 9,
++   MINT_SIGBUS = 10,
++   MINT_SIGSEGV = 11,
++   MINT_SIGSYS = 12,
++   MINT_SIGPIPE = 13,
++   MINT_SIGALRM = 14,
++   MINT_SIGTERM = 15,
++   MINT_SIGURG = 16,
++   MINT_SIGSTOP = 17,
++   MINT_SIGTSTP = 18,
++   MINT_SIGCONT = 19,
++   MINT_SIGCHLD = 20,
++   MINT_SIGTTIN = 21,
++   MINT_SIGTTOU = 22,
++   MINT_SIGIO = 23,
++   MINT_SIGXCPU = 24,
++   MINT_SIGXFSZ = 25,
++   MINT_SIGVTALRM = 26,
++   MINT_SIGPROF = 27,
++   MINT_SIGWINCH = 28,
++   MINT_SIGUSR1 = 29,
++   MINT_SIGUSR2 = 30,
++   MINT_SIGPWR = 31,
++  };
++
++/* Implement the "gdb_signal_from_target" gdbarch method.  */
++
++static enum gdb_signal
++mintelf_gdb_signal_from_target (struct gdbarch *gdbarch, int signal)
++{
++  switch (signal)
++    {
++    case 0:
++      return GDB_SIGNAL_0;
++
++    case MINT_SIGHUP:
++      return GDB_SIGNAL_HUP;
++
++    case MINT_SIGINT:
++      return GDB_SIGNAL_INT;
++
++    case MINT_SIGQUIT:
++      return GDB_SIGNAL_QUIT;
++
++    case MINT_SIGILL:
++      return GDB_SIGNAL_ILL;
++
++    case MINT_SIGTRAP:
++      return GDB_SIGNAL_TRAP;
++
++    case MINT_SIGABRT:
++      return GDB_SIGNAL_ABRT;
++
++    case MINT_SIGEMT:
++      return GDB_SIGNAL_EMT;
++
++    case MINT_SIGFPE:
++      return GDB_SIGNAL_FPE;
++
++    case MINT_SIGKILL:
++      return GDB_SIGNAL_KILL;
++
++    case MINT_SIGBUS:
++      return GDB_SIGNAL_BUS;
++
++    case MINT_SIGSEGV:
++      return GDB_SIGNAL_SEGV;
++
++    case MINT_SIGSYS:
++      return GDB_SIGNAL_SYS;
++
++    case MINT_SIGPIPE:
++      return GDB_SIGNAL_PIPE;
++
++    case MINT_SIGALRM:
++      return GDB_SIGNAL_ALRM;
++
++    case MINT_SIGTERM:
++      return GDB_SIGNAL_TERM;
++
++    case MINT_SIGURG:
++      return GDB_SIGNAL_URG;
++
++    case MINT_SIGSTOP:
++      return GDB_SIGNAL_STOP;
++
++    case MINT_SIGTSTP:
++      return GDB_SIGNAL_TSTP;
++
++    case MINT_SIGCONT:
++      return GDB_SIGNAL_CONT;
++
++    case MINT_SIGCHLD:
++      return GDB_SIGNAL_CHLD;
++
++    case MINT_SIGTTIN:
++      return GDB_SIGNAL_TTIN;
++
++    case MINT_SIGTTOU:
++      return GDB_SIGNAL_TTOU;
++
++    case MINT_SIGIO:
++      return GDB_SIGNAL_IO;
++
++    case MINT_SIGXCPU:
++      return GDB_SIGNAL_XCPU;
++
++    case MINT_SIGXFSZ:
++      return GDB_SIGNAL_XFSZ;
++
++    case MINT_SIGVTALRM:
++      return GDB_SIGNAL_VTALRM;
++
++    case MINT_SIGPROF:
++      return GDB_SIGNAL_PROF;
++
++    case MINT_SIGWINCH:
++      return GDB_SIGNAL_WINCH;
++
++    case MINT_SIGUSR1:
++      return GDB_SIGNAL_USR1;
++
++    case MINT_SIGUSR2:
++      return GDB_SIGNAL_USR2;
++
++    case MINT_SIGPWR:
++      return GDB_SIGNAL_PWR;
++    }
++
++  return GDB_SIGNAL_UNKNOWN;
++}
++
++/* Implement the "gdb_signal_to_target" gdbarch method.  */
++
++static int
++mintelf_gdb_signal_to_target (struct gdbarch *gdbarch,
++		enum gdb_signal signal)
++{
++  switch (signal)
++    {
++    case GDB_SIGNAL_0:
++      return 0;
++
++    case GDB_SIGNAL_HUP:
++      return MINT_SIGHUP;
++
++    case GDB_SIGNAL_INT:
++      return MINT_SIGINT;
++
++    case GDB_SIGNAL_QUIT:
++      return MINT_SIGQUIT;
++
++    case GDB_SIGNAL_ILL:
++      return MINT_SIGILL;
++
++    case GDB_SIGNAL_TRAP:
++      return MINT_SIGTRAP;
++
++    case GDB_SIGNAL_ABRT:
++      return MINT_SIGABRT;
++
++    case GDB_SIGNAL_EMT:
++      return MINT_SIGEMT;
++
++    case GDB_SIGNAL_FPE:
++      return MINT_SIGFPE;
++
++    case GDB_SIGNAL_KILL:
++      return MINT_SIGKILL;
++
++    case GDB_SIGNAL_BUS:
++      return MINT_SIGBUS;
++
++    case GDB_SIGNAL_SEGV:
++      return MINT_SIGSEGV;
++
++    case GDB_SIGNAL_SYS:
++      return MINT_SIGSYS;
++
++    case GDB_SIGNAL_PIPE:
++      return MINT_SIGPIPE;
++
++    case GDB_SIGNAL_ALRM:
++      return MINT_SIGALRM;
++
++    case GDB_SIGNAL_TERM:
++      return MINT_SIGTERM;
++
++    case GDB_SIGNAL_URG:
++      return MINT_SIGSTOP;
++
++    case GDB_SIGNAL_TSTP:
++      return MINT_SIGTSTP;
++
++    case GDB_SIGNAL_CONT:
++      return MINT_SIGCONT;
++
++    case GDB_SIGNAL_CHLD:
++      return MINT_SIGCHLD;
++
++    case GDB_SIGNAL_TTIN:
++      return MINT_SIGTTIN;
++
++    case GDB_SIGNAL_TTOU:
++      return MINT_SIGTTOU;
++
++    case GDB_SIGNAL_IO:
++      return MINT_SIGIO;
++
++    case GDB_SIGNAL_XCPU:
++      return MINT_SIGXCPU;
++
++    case GDB_SIGNAL_XFSZ:
++      return MINT_SIGXFSZ;
++
++    case GDB_SIGNAL_VTALRM:
++      return MINT_SIGVTALRM;
++
++    case GDB_SIGNAL_PROF:
++      return MINT_SIGPROF;
++
++    case GDB_SIGNAL_WINCH:
++      return MINT_SIGWINCH;
++
++    case GDB_SIGNAL_USR1:
++      return MINT_SIGUSR1;
++
++    case GDB_SIGNAL_USR2:
++      return MINT_SIGUSR2;
++
++    case GDB_SIGNAL_PWR:
++      return MINT_SIGPWR;
++    }
++
++  return -1;
++}
++
++static void
++mintelf_init_abi (struct gdbarch_info info, struct gdbarch *gdbarch)
++{
++  m68k_gdbarch_tdep *tdep = gdbarch_tdep<m68k_gdbarch_tdep> (gdbarch);
++
++  /* mint/mintelf use a custom ABI */
++  m68k_svr4_init_abi (info, gdbarch);
++  tdep->float_return = 0; /* floats are returned into d0 */
++  tdep->pointer_result_regnum = M68K_D0_REGNUM;
++  tdep->struct_value_regnum = M68K_A1_REGNUM;
++  tdep->struct_return = reg_struct_return;
++
++  /* Signals */
++  set_gdbarch_gdb_signal_from_target (gdbarch, mintelf_gdb_signal_from_target);
++  set_gdbarch_gdb_signal_to_target (gdbarch, mintelf_gdb_signal_to_target);
++}
++
++void _initialize_mintelf_tdep ();
++void
++_initialize_mintelf_tdep ()
++{
++  gdbarch_register_osabi (bfd_arch_m68k, 0, GDB_OSABI_MINTELF, mintelf_init_abi);
++}
+diff --git a/gdb/nat/mintelf-nat.c b/gdb/nat/mintelf-nat.c
+new file mode 100644
+index 0000000000..8d59224e37
+--- /dev/null
++++ b/gdb/nat/mintelf-nat.c
+@@ -0,0 +1,102 @@
++/* Internal interfaces for the MiNT ELF code.
++
++   Copyright (C) 2006-2024 Free Software Foundation, Inc.
++
++   This file is part of GDB.
++
++   This program is free software; you can redistribute it and/or modify
++   it under the terms of the GNU General Public License as published by
++   the Free Software Foundation; either version 3 of the License, or
++   (at your option) any later version.
++
++   This program is distributed in the hope that it will be useful,
++   but WITHOUT ANY WARRANTY; without even the implied warranty of
++   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++   GNU General Public License for more details.
++
++   You should have received a copy of the GNU General Public License
++   along with this program.  If not, see <http://www.gnu.org/licenses/>.  */
++
++#include "gdbsupport/common-defs.h"
++#include "nat/mintelf-nat.h"
++
++#include <sys/ptrace.h>
++
++#include <cstring>
++
++namespace mintelf_nat
++{
++
++/* See mintelf-nat.h.  */
++
++int
++write_memory (pid_t pid, unsigned const char *writebuf, CORE_ADDR offset,
++	      size_t len, size_t *xfered_len)
++{
++  int i;
++  /* Round starting address down to longword boundary.  */
++  CORE_ADDR addr = offset & -(CORE_ADDR) sizeof (int);
++  /* Round ending address up; get number of longwords that makes.  */
++  int count = (((offset + len) - addr) + sizeof (int) - 1) / sizeof (int);
++  /* Allocate buffer of that many longwords.  */
++  int *buffer = (int *) alloca (count * sizeof (int));
++
++  /* Fill start and end extra bytes of buffer with existing memory data.  */
++
++  buffer[0] = ptrace (PT_READ_D, pid, (caddr_t) addr, 0);
++
++  if (count > 1)
++    {
++      buffer[count - 1]
++	= ptrace (PT_READ_D, pid,
++		  (caddr_t) addr + (count - 1) * sizeof (int), 0);
++    }
++
++  /* Copy data to be written over corresponding part of buffer */
++
++  memcpy ((char *) buffer + (offset & (sizeof (int) - 1)), writebuf, len);
++
++  /* Write the entire buffer.  */
++
++  for (i = 0; i < count; i++, addr += sizeof (int))
++    {
++      errno = 0;
++      ptrace (PT_WRITE_D, pid, (caddr_t) addr, buffer[i]);
++      if (errno)
++	return errno;
++    }
++
++  *xfered_len = len;
++
++  return 0;
++}
++
++/* See mintelf-nat.h.  */
++
++int
++read_memory (pid_t pid, unsigned char *readbuf, CORE_ADDR offset,
++	      size_t len, size_t *xfered_len)
++{
++  int i;
++  /* Round starting address down to longword boundary.  */
++  CORE_ADDR addr = offset & -(CORE_ADDR) sizeof (int);
++  /* Round ending address up; get number of longwords that makes.  */
++  int count = (((offset + len) - addr) + sizeof (int) - 1) / sizeof (int);
++  /* Allocate buffer of that many longwords.  */
++  int *buffer = (int *) alloca (count * sizeof (int));
++
++  /* Read all the longwords */
++  for (i = 0; i < count; i++, addr += sizeof (int))
++    {
++      buffer[i] = ptrace (PT_READ_D, pid, (caddr_t) addr, 0);
++    }
++
++  /* Copy appropriate bytes out of the buffer.  */
++  memcpy (readbuf, (char *) buffer + (offset & (sizeof (int) - 1)), len);
++
++  *xfered_len = len;
++
++  return 0;
++}
++
++}
+diff --git a/gdb/nat/mintelf-nat.h b/gdb/nat/mintelf-nat.h
+new file mode 100644
+index 0000000000..41b4b1c762
+--- /dev/null
++++ b/gdb/nat/mintelf-nat.h
+@@ -0,0 +1,53 @@
++/* Internal interfaces for the MiNT ELF code.
++
++   Copyright (C) 2006-2024 Free Software Foundation, Inc.
++
++   This file is part of GDB.
++
++   This program is free software; you can redistribute it and/or modify
++   it under the terms of the GNU General Public License as published by
++   the Free Software Foundation; either version 3 of the License, or
++   (at your option) any later version.
++
++   This program is distributed in the hope that it will be useful,
++   but WITHOUT ANY WARRANTY; without even the implied warranty of
++   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++   GNU General Public License for more details.
++
++   You should have received a copy of the GNU General Public License
++   along with this program.  If not, see <http://www.gnu.org/licenses/>.  */
++
++#ifndef NAT_MINTELF_NAT_H
++#define NAT_MINTELF_NAT_H
++
++#include "gdbsupport/function-view.h"
++
++#include <unistd.h>
++
++namespace mintelf_nat
++{
++
++/* Write gdb's LEN bytes from WRITEBUF and copy it to OFFSET in inferior
++   process' address space. The inferior is specified by PID.
++   Returns 0 on success or errno on failure and the number of bytes
++   on a successful transfer in XFERED_LEN.
++
++   This function assumes internally that the queried process is stopped and
++   traced.  */
++
++extern int write_memory (pid_t pid, unsigned const char *writebuf,
++			 CORE_ADDR offset, size_t len, size_t *xfered_len);
++
++/* Read inferior process's LEN bytes from OFFSET and copy it to WRITEBUF in
++   gdb's address space.
++   Returns 0 on success or errno on failure and the number of bytes
++   on a successful transfer in XFERED_LEN.
++
++   This function assumes internally that the queried process is stopped and
++   traced.  */
++
++extern int read_memory (pid_t pid, unsigned char *readbuf, CORE_ADDR offset,
++			size_t len, size_t *xfered_len);
++}
++
++#endif
+diff --git a/gdb/osabi.c b/gdb/osabi.c
+index ad3dad5b84..74d8250364 100644
+--- a/gdb/osabi.c
++++ b/gdb/osabi.c
+@@ -82,6 +82,7 @@ static const struct osabi_names gdb_osabi_names[] =
+   { "Newlib", NULL },
+   { "SDE", NULL },
+   { "PikeOS", NULL },
++  { "MiNT", NULL },
+ 
+   { "<invalid>", NULL }
+ };
+diff --git a/gdb/osabi.h b/gdb/osabi.h
+index 35f14ec433..1227fac87d 100644
+--- a/gdb/osabi.h
++++ b/gdb/osabi.h
+@@ -46,6 +46,7 @@ enum gdb_osabi
+   GDB_OSABI_NEWLIB,
+   GDB_OSABI_SDE,
+   GDB_OSABI_PIKEOS,
++  GDB_OSABI_MINTELF,
+ 
+   GDB_OSABI_INVALID		/* keep this last */
+ };
+diff --git a/gdbserver/configure b/gdbserver/configure
+index 202043202c..530a4e1318 100755
+--- a/gdbserver/configure
++++ b/gdbserver/configure
+@@ -10829,7 +10829,7 @@ if test "${with_bugurl+set}" = set; then :
+ 	   ;;
+      esac
+ else
+-  BUGURL="http://www.gnu.org/software/gdb/bugs/"
++  BUGURL="https://github.com/vinriviere/m68k-atari-mint-binutils-gdb/issues"
+ 
+ fi
+ 
+diff --git a/gdbserver/configure.ac b/gdbserver/configure.ac
+index 12bc0090d6..c73c6879bc 100644
+--- a/gdbserver/configure.ac
++++ b/gdbserver/configure.ac
+@@ -190,7 +190,7 @@ case "${target}" in
+ esac
+ 
+ ACX_PKGVERSION([GDB])
+-ACX_BUGURL([http://www.gnu.org/software/gdb/bugs/])
++ACX_BUGURL([https://github.com/vinriviere/m68k-atari-mint-binutils-gdb/issues])
+ AC_DEFINE_UNQUOTED([PKGVERSION], ["$PKGVERSION"], [Additional package description])
+ AC_DEFINE_UNQUOTED([REPORT_BUGS_TO], ["$REPORT_BUGS_TO"], [Bug reporting address])
+ 
+diff --git a/gdbsupport/common-inferior.cc b/gdbsupport/common-inferior.cc
+index 55149ec1f1..6e612d3319 100644
+--- a/gdbsupport/common-inferior.cc
++++ b/gdbsupport/common-inferior.cc
+@@ -23,7 +23,7 @@
+ 
+ /* See common-inferior.h.  */
+ 
+-bool startup_with_shell = true;
++bool startup_with_shell = false;
+ 
+ /* See common-inferior.h.  */
+ 
+diff --git a/gdbsupport/safe-strerror.cc b/gdbsupport/safe-strerror.cc
+index 30b7bde563..cd854c0279 100644
+--- a/gdbsupport/safe-strerror.cc
++++ b/gdbsupport/safe-strerror.cc
+@@ -45,7 +45,7 @@ select_strerror_r (char *res, char *)
+ const char *
+ safe_strerror (int errnum)
+ {
+-  static thread_local char buf[1024];
++  static char buf[1024];
+ 
+   char *res = select_strerror_r (strerror_r (errnum, buf, sizeof (buf)), buf);
+   if (res != nullptr)
+diff --git a/gdbsupport/signals-state-save-restore.cc b/gdbsupport/signals-state-save-restore.cc
+index 3ec7a259c9..3f38d8717c 100644
+--- a/gdbsupport/signals-state-save-restore.cc
++++ b/gdbsupport/signals-state-save-restore.cc
+@@ -23,7 +23,7 @@
+ 
+ /* The original signal actions and mask.  */
+ 
+-#ifdef HAVE_SIGACTION
++#if 0 //def HAVE_SIGACTION
+ static struct sigaction original_signal_actions[NSIG];
+ 
+ static sigset_t original_signal_mask;
+@@ -34,7 +34,7 @@ static sigset_t original_signal_mask;
+ void
+ save_original_signals_state (bool quiet)
+ {
+-#ifdef HAVE_SIGACTION
++#if 0 //def HAVE_SIGACTION
+   int i;
+   int res;
+ 
+@@ -91,7 +91,7 @@ won't be propagated to spawned programs.\n"));
+ void
+ restore_original_signals_state (void)
+ {
+-#ifdef HAVE_SIGACTION
++#if 0 //def HAVE_SIGACTION
+   int i;
+   int res;
+ 
+diff --git a/gnulib/configure b/gnulib/configure
+index cc7e8287d5..7cbeab0a62 100644
+--- a/gnulib/configure
++++ b/gnulib/configure
+@@ -25475,7 +25475,7 @@ $as_echo "#define GNULIB_TEST_FSTATAT 1" >>confdefs.h
+ 
+   gl_abort_bug=no
+   case "$host_os" in
+-    mingw*)
++    mingw* | mint*)
+       gl_cv_func_getcwd_path_max=yes
+       ;;
+     *)
+diff --git a/gnulib/import/m4/getcwd.m4 b/gnulib/import/m4/getcwd.m4
+index 076ca31485..8dae9d1edb 100644
+--- a/gnulib/import/m4/getcwd.m4
++++ b/gnulib/import/m4/getcwd.m4
+@@ -114,7 +114,7 @@ AC_DEFUN([gl_FUNC_GETCWD],
+ 
+   gl_abort_bug=no
+   case "$host_os" in
+-    mingw*)
++    mingw* | mint*)
+       gl_cv_func_getcwd_path_max=yes
+       ;;
+     *)

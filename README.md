@@ -175,7 +175,7 @@ RAW.
 
 ## Compiling on the Atari
 
-`gcc`, `gcc-c++`, `binutils`, `mintlib` and `fdlibm` are the compiler and
+`gcc`, `gcc-c++`, `gdb`, `binutils`, `mintlib` and `fdlibm` are the compiler and
 libraries the packages themselves are built with (GCC 13.5, built from the same
 commits as our cross toolchain), here to run on the Atari. With make, m4,
 autoconf, automake, bison, flex and pkg-config, the usual

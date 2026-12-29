@@ -1,0 +1,174 @@
+Attach to a running program: find its file and where it was loaded. Show and set
+the FPU registers. Clear the trace bit before detaching. Don't crash when a
+program without symbols is started. (SpareMiNT 2, 29 December 2026)
+
+--- a/gdb/mintelf-nat.c
++++ b/gdb/mintelf-nat.c
+@@ -24,6 +24,8 @@
+ #include "objfiles.h"
+ #include "nat/mintelf-nat.h"
+ 
++#include "gdbsupport/filestuff.h"
++
+ #include <sys/ptrace.h>
+ 
+ /* Set this to 1 to enable debug traces.  */
+@@ -41,12 +43,22 @@
+   long pc;
+ };
+ 
++struct fpreg
++{
++  long regs[8][3]; /* FP0-FP7 */
++  long ctrl[3]; /* FPCR, FPSR, FPIAR */
++};
++
+ struct mintelf_nat_target : public inf_ptrace_target
+ {
+   /* Add our register access methods.  */
+   void fetch_registers (struct regcache *, int) override;
+   void store_registers (struct regcache *, int) override;
+ 
++  void detach (inferior *, int) override;
++  void post_attach (int) override;
++  const char *pid_to_exec_file (int pid) override;
++
+   enum target_xfer_status xfer_partial (enum target_object object,
+ 					const char *annex,
+ 					gdb_byte *readbuf,
+@@ -65,6 +77,14 @@
+ 
+ /* Transferring arbitrary registers between GDB and inferior.  */
+ 
++/* The kernel has the FPU registers as a 68881 stores them, 96 bits each.  */
++
++static bool
++has_68881_regs (struct regcache *regcache)
++{
++  return register_size (regcache->arch (), M68K_FP0_REGNUM) == 12;
++}
++
+ /* Fetch register REGNO from the child process.  If REGNO is -1, do
+    this for all registers (including the floating point and SSE
+    registers).  */
+@@ -85,6 +105,16 @@
+ 
+   regcache->raw_supply (M68K_PS_REGNUM, &reg.sr);
+   regcache->raw_supply (M68K_PC_REGNUM, &reg.pc);
++
++  struct fpreg fpreg;
++  if (has_68881_regs (regcache)
++      && ptrace (PT_GETFPREGS, pid, (caddr_t) &fpreg, 0) == 0)
++    {
++      for (int i = 0; i < 8; i++)
++	regcache->raw_supply (M68K_FP0_REGNUM + i, fpreg.regs[i]);
++      for (int i = 0; i < 3; i++)
++	regcache->raw_supply (M68K_FPC_REGNUM + i, &fpreg.ctrl[i]);
++    }
+ }
+ 
+ /* Store register REGNO back into the child process.  If REGNO is -1,
+@@ -96,6 +126,24 @@
+   pid_t pid = get_ptrace_pid (regcache->ptid ());
+   TRACE ("store_registers pid=%d\n", (int) pid);
+ 
++  if (regno == -1 || regno >= M68K_FP0_REGNUM)
++    {
++      struct fpreg fpreg;
++      if (has_68881_regs (regcache)
++	  && ptrace (PT_GETFPREGS, pid, (caddr_t) &fpreg, 0) == 0)
++	{
++	  for (int i = 0; i < 8; i++)
++	    if (regcache->get_register_status (M68K_FP0_REGNUM + i) == REG_VALID)
++	      regcache->raw_collect (M68K_FP0_REGNUM + i, fpreg.regs[i]);
++	  for (int i = 0; i < 3; i++)
++	    if (regcache->get_register_status (M68K_FPC_REGNUM + i) == REG_VALID)
++	      regcache->raw_collect (M68K_FPC_REGNUM + i, &fpreg.ctrl[i]);
++	  ptrace (PT_SETFPREGS, pid, (caddr_t) &fpreg, 0);
++	}
++      if (regno != -1)
++	return;
++    }
++
+   struct reg reg;
+ 
+   gdb_assert (M68K_D0_REGNUM == 0);
+@@ -120,6 +168,8 @@
+   TRACE ("text_vma=0x%08lx\n", (long) text_vma);
+ 
+   objfile *objf = current_program_space->symfile_object_file;
++  if (objf == nullptr)
++    return;
+   section_offsets new_offsets (objf->section_offsets.size ());
+ 
+   for (obj_section *osect : objf->sections ())
+@@ -146,6 +196,69 @@
+   child_initialize (ptid.pid ());
+ }
+ 
++/* Implement the "detach" target_ops method.  The kernel leaves the trace bit
++   of the last single step set, and the process would die with SIGTRAP.  */
++
++void
++mintelf_nat_target::detach (inferior *inf, int from_tty)
++{
++  struct reg reg;
++  pid_t pid = inferior_ptid.pid ();
++
++  if (ptrace (PT_GETREGS, pid, (caddr_t) &reg, 0) == 0 && (reg.sr & 0xc000) != 0)
++    {
++      reg.sr &= ~0xc000L;
++      ptrace (PT_SETREGS, pid, (caddr_t) &reg, 0);
++    }
++  inf_ptrace_target::detach (inf, from_tty);
++}
++
++/* Implement the "post_attach" target_ops method.  The process is stopped, and
++   its program file is known if there is one.  */
++
++void
++mintelf_nat_target::post_attach (int pid)
++{
++  TRACE ("post_attach pid=%d\n", pid);
++  child_initialize (pid);
++}
++
++/* Implement the "pid_to_exec_file" target_ops method.  */
++
++const char *
++mintelf_nat_target::pid_to_exec_file (int pid)
++{
++  /* /kern/PID/exe is a link without a usable path, but the name the program
++     was started with is there, such as u:\usr\bin\less.  */
++  static char buf[PATH_MAX];
++  char name[32], *path = buf;
++
++  xsnprintf (name, sizeof (name), "/kern/%d/fname", pid);
++  gdb_file_up file = gdb_fopen_cloexec (name, "r");
++  if (file == nullptr)
++    return nullptr;
++  size_t len = fread (path, 1, PATH_MAX - 1, file.get ());
++  path[len] = '\0';
++  path[strcspn (path, "\r\n")] = '\0';
++  for (char *p = path; *p != '\0'; p++)
++    if (*p == '\\')
++      *p = '/';
++  if (path[0] != '\0' && path[1] == ':')
++    {
++      /* u:/usr is /usr, c:/x is /c/x */
++      if (path[0] == 'u' || path[0] == 'U')
++	path += 2;
++      else
++	{
++	  path[1] = tolower (path[0]);
++	  path[0] = '/';
++	}
++    }
++  if (path[0] != '/' || access (path, R_OK) != 0)
++    return nullptr;
++  return path;
++}
++
+ /* Implement the "xfer_partial" target_ops method.  */
+ 
+ enum target_xfer_status
