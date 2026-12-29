@@ -37,7 +37,7 @@ screen ctags indent gnupg figlet lrzsz zsh joe hexedit diffstat gperf dos2unix m
 pcre2 lzo cflow cproto netcat sharutils sox lzip
 glib2 mc python3 tcsh sl moon-buggy rcs byacc gifsicle ncftp
 ghostscript links cvs tin mtools ncdu antiword
-mintbin mintlib binutils gcc gdb cmake tcl ccache tidy procmail fetchmail gc w3m thttpd portmap unfs3 libpcap tcpdump psutils recode rpm-build-sparemint"
+mintbin mintlib binutils gcc gdb cmake tcl ccache tidy procmail fetchmail gc w3m thttpd portmap unfs3 libpcap tcpdump psutils recode bsd-games rpm-build-sparemint"
 # the base system once more for the 68000, without an FPU. These use the
 # libraries built above, so they come last
 SET68000="zlib bzip2 xz zstd ncurses readline expat popt gettext libiconv lua53
