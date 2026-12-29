@@ -10,7 +10,7 @@
 # real machines, build/test-archive.sh). HATARI may be the Windows program,
 # started from WSL. TOS is a Falcon TOS or EmuTOS.
 #
-# Three checks of run.sh fail here and pass on a real Falcon 060: awk needs
+# Two checks of run.sh fail here and pass on a real Falcon 060: awk needs
 # fetox and the like, which a 68060 leaves to software (FPSP) that this setup
 # doesn't have. They are listed in KNOWN; anything else that fails is new.
 # Exit status 0: only the known ones failed. The log is $WORK/falcon060/log.
@@ -20,7 +20,7 @@ REPO=$(cd "$(dirname "$0")/.." && pwd)
 SITE=${1:?usage: falcon060.sh SITE/68020 [SECONDS]} SECS=${2:-1500}
 FM=${FM:-$WORK/src/freemint} T=$WORK/falcon060
 KERNEL=${KERNEL:-$FM/sys/.compile_060/mint060.prg}
-KNOWN='awk and sort|awk: square root|openssl: sign and verify'
+KNOWN='awk and sort|awk: square root'
 rm -rf "$T"; mkdir -p "$T/c/AUTO" "$T/c/mint/1-19-cur" "$T/r"
 
 # D: the packages the test script needs, without manuals and libraries

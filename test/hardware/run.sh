@@ -131,8 +131,11 @@ aes() { openssl enc -aes-256-ctr -K 00112233445566778899aabbccddeeff001122334455
 	openssl enc -d -aes-256-ctr -K 00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff -iv 0102030405060708090a0b0c0d0e0f10 -in work/e | cmp - work/numbers && echo same; }
 t "openssl: encrypt and decrypt" same aes
 sig() { openssl genpkey -algorithm ed25519 -out work/k && openssl pkey -in work/k -pubout -out work/pub &&
-	openssl pkeyutl -sign -rawin -inkey work/k -in work/random -out work/sig && openssl pkeyutl -verify -rawin -pubin -inkey work/pub -in work/random -sigfile work/sig; }
+	openssl pkeyutl -sign -rawin -inkey work/k -in work/numbers -out work/sig && openssl pkeyutl -verify -rawin -pubin -inkey work/pub -in work/numbers -sigfile work/sig; }
 t "openssl: sign and verify" "Signature Verified Successfully" sig
+# two root certificates of Let's Encrypt, signed with RSA 4096 and with P-384
+crt() { for i in 4042bcee.0 0b9bc432.0; do openssl verify -check_ss_sig -CAfile usr/share/certs/$i usr/share/certs/$i || return; done | sed 's/.* //' | tr '\n' ' '; }
+t "openssl: check certificates" "OK OK " crt
 sq() { rm -f work/d; sqlite3 work/d "create table t(a integer primary key, b); with recursive c(x) as (select 1 union all select x+1 from c where x<2000) insert into t select x, x*x from c; select sum(b), count(*) from t; pragma integrity_check;" | tr '\n' ' '; }
 t "sqlite: 2000 rows" "2668667000|2000 ok " sq
 
