@@ -43,6 +43,10 @@ in Finnish time. Details are in the commit messages and in
 - The set with the eleven new packages passes everything: all 178 checks of the install test in one
   run, the upgrade from the published set, the 68000 set and the Falcon with a 68060 in Hatari (only
   awk's two known failures). 251 packages for 68020 and up, 75 for the 68000. Pushed in the evening.
+- Online at about 17:30, compared with the tested packages: the same, except for the build folder's
+  name inside cmake and for shar, whose configure had found a compress program on this PC.
+- For the next set: thttpd 2.29, a small web server. On MiNT it sent 30 visitors a file of 5 MB each
+  at the same time, checks passwords and runs CGI programs. It doesn't start by itself.
 
 **Decided**
 - The next packages: gdb, cmake, ccache, Tcl and expect; fetchmail, procmail, w3m and tidy; an NFS
@@ -57,6 +61,10 @@ in Finnish time. Details are in the commit messages and in
   with system calls now.
 - procmail and fetchmail passed alone, but not in the complete test: procmail refuses rules in a folder
   that everyone may write to, and the test had made such a folder.
+- thttpd ended after its first CGI program: another effect of the kernel's error numbers when a signal
+  interrupts poll(). select() has it too, because mintlib builds it on poll() (mint-gaps.md).
+- A package can't create a new folder in /, because that is drive U: on MiNT. The web pages are in
+  /var/www, not in /srv/www.
 - The check that all sources can be downloaded failed for rhash now and then. The clock of the
   Linux part of the PC was two days behind after all the sleeping, and one of GitHub's servers had
   a certificate newer than that. Nothing was wrong with the package.
