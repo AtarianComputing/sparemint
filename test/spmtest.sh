@@ -254,6 +254,7 @@ printf 'puts [expr {2**100}]; puts [exec echo hi]; puts [string length [zlib dec
 printf 'log_user 0; set timeout 20\nspawn sh -c {stty -echo; read -p "secret: " s; stty echo erase ^H; r=$?; echo; echo "len ${#s} $r"; stty -a; exit 7}\nexpect "secret: "; send "abcd\\r"; expect eof\nputs "[string match *abcd* $expect_out(buffer)] [regexp {len 4 0} $expect_out(buffer)] [regexp {erase = \\^H} $expect_out(buffer)] [lindex [wait] 3]"\n' > t.exp
 [ "$(timeout 60 expect t.exp)" = "0 1 1 7" ] && echo "expect and stty OK" || timeout 60 expect t.exp
 printf '<title>a</title><p>one<p>two <b>x<i>y</b></i>' | tidy -q -asxhtml 2>/dev/null | grep -q '<p>two <b>x<i>y</i></b></p>' && echo "tidy OK"
+chmod go-w .; umask 022 # procmail refuses rules that others may change
 mkdir pmd; printf 'MAILDIR=%s/pmd\nDEFAULT=$MAILDIR/rest\n:0:\n* ^Subject:.*mint\nmint\n' $PWD > pmrc; for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do printf 'From: a@b\nSubject: mint %s\nMessage-ID: <%s@x>\n\nbody %s\n' $i $i $i | procmail $PWD/pmrc 2>/dev/null & done; wait
 printf 'From: a@b\nSubject: other\n\nx\n' | procmail $PWD/pmrc 2>/dev/null; [ "$(grep -c '^body' pmd/mint) $(grep -c '^Subject' pmd/rest) $(formail -s cat < pmd/mint | grep -c '^Message-ID')" = "20 1 20" ] && echo "procmail OK"
 cat > pop.tcl <<'Q'
@@ -385,7 +386,8 @@ screen -S t1 -X quit; sleep 1; ! screen -ls | grep -q 't1' && echo "screen quit 
 key() { screen -S sh -p 0 -X stuff "$1"; sleep ${2:-4}; }
 for b in bash sh dash; do rm -f shell.out; screen -d -m -S sh $b; sleep 6; key $'echo $((6*7)) > /tmp/e2/shell.out; echo tty > /dev/tty\r'
 [ "$(cat shell.out)" = 42 ] && echo "$b in screen OK"; screen -S sh -X quit; sleep 1; done
-printf 'trap - INT\nwhile :; do :; done\n' > loop.sh; rm -f alive; screen -d -m -S sh bash; sleep 6; key $'. /tmp/e2/loop.sh\r'; key $'\003'; key $'echo yes > /tmp/e2/alive\r'
+# the loop makes system calls: one that only computes can freeze the machine (docs/mint-gaps.md)
+printf 'trap - INT\nwhile :; do echo x > /dev/null; done\n' > loop.sh; rm -f alive; screen -d -m -S sh bash; sleep 6; key $'. /tmp/e2/loop.sh\r'; key $'\003'; key $'echo yes > /tmp/e2/alive\r'
 [ "$(cat alive)" = yes ] && echo "Ctrl-C in a sourced file OK"; screen -S sh -X quit; sleep 1
 screen -d -m -S sh bc -q; sleep 4; key 6; key $'*7\r'; key $'\020\r'; screen -S sh -p 0 -X hardcopy /tmp/e2/bc.out; sleep 1; [ "$(grep -c '^42' bc.out)" = 2 ] && echo "bc line editing OK"; screen -S sh -X quit
 echo "== here-documents of all sizes"
