@@ -20,7 +20,7 @@ export RPMTOOL_BIN=${RPMTOOL_BIN:-$WORK/hosttools/root/usr/bin}
 
 if [ "${1:-}" = "--run" ]; then
 	WAIT=${2:-120}
-	pgrep -x Xvfb >/dev/null || { Xvfb :99 -screen 0 1024x768x24 >/dev/null 2>&1 & sleep 2; }
+	pgrep -f 'Xvfb :99' >/dev/null || { Xvfb :99 -screen 0 1024x768x24 >/dev/null 2>&1 & sleep 2; }
 	export DISPLAY=:99 SDL_AUDIODRIVER=dummy
 	# a program name of its own, and only its own process is ended: another
 	# ARAnyM may be running on this computer
