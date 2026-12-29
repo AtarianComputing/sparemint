@@ -270,6 +270,11 @@ socket -server serve -myaddr 127.0.0.1 1100; vwait forever
 Q
 tclsh pop.tcl & p=$!; sleep 2; mkdir fm; printf 'DEFAULT=%s/fm/box\n' $PWD > fm/rc; printf 'poll localhost protocol pop3 port 1100 user joe password x sslproto "" mda "procmail %s/fm/rc"\n' $PWD > fm/conf; chmod 600 fm/conf
 timeout 100 fetchmail -N -f fm/conf > fm/log 2>&1; [ "$(grep -c '^body' fm/box)" = 3 ] && echo "fetchmail OK" || tail -5 fm/log; kill $p; wait $p 2>/dev/null
+mkdir -p www/cgi www/s; seq 200000 > www/big; echo secret > www/s/index.html; printf 'x\nx\n' | htpasswd -c www/s/.htpasswd joe > /dev/null
+printf '#!/bin/sh\necho "Content-type: text/plain"; echo; echo "hello $QUERY_STRING"\n' > www/cgi/h; chmod 755 www/cgi/h; chmod -R go+rX www
+thttpd -p 8081 -d $PWD/www -c '/cgi/*' -nor -u nobody -i $PWD/th.pid; sleep 2; U=http://127.0.0.1:8081; n=0
+for i in 1 2 3 4 5; do [ "$(curl -s -m 60 "$U/cgi/h?$i")" = "hello $i" ] && n=$((n+1)); done; curl -s $U/big | cmp - www/big && [ $n = 5 ] && echo "thttpd OK"
+[ "$(curl -s -u joe:x $U/s/)" = secret ] && [ "$(curl -s -u joe:y -o /dev/null -w '%{http_code}' $U/s/)" = 401 ] && echo "thttpd password OK"; kill $(cat th.pid)
 { echo '<table border=1><tr><th>CPU<th>x</tr>'; i=0; while [ $i -lt 1500 ]; do echo "<tr><td>row $i<td><a href=x>$((i*i))</a></tr>"; i=$((i+1)); done; echo '</table>'; } > w.html; [ "$(w3m -dump w.html | sed -n '4p;$='| tr '\n' ' ')" = "|row 0    |0      | 3003 " ] && echo "w3m OK" || w3m -dump w.html | sed -n '1,6p;$='
 printf 'int f(int x){return x*2;}\n' > sub/b.c; printf 'int f(int);int main(void){return f(21)!=42;}\n' > m.c
 printf 'all:\n\t@if (exit 1); then :; fi; (cd sub && $(MAKE) -f ../sub.mk) || exit 1\n\tgcc m.c sub/libb.a -o m\n' > Makefile
