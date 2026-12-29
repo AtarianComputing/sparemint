@@ -40,6 +40,9 @@ in Finnish time. Details are in the commit messages and in
   because of the kernel stop above). The same 3982 files as in our package, and all descriptions of
   terminals are identical. One difference in the code: configure can try poll() and nanosleep() on
   MiNT, so that build uses them where ours uses select().
+- The set with the eleven new packages passes everything: all 178 checks of the install test in one
+  run, the upgrade from the published set, the 68000 set and the Falcon with a 68060 in Hatari (only
+  awk's two known failures). 251 packages for 68020 and up, 75 for the 68000. Pushed in the evening.
 
 **Decided**
 - The next packages: gdb, cmake, ccache, Tcl and expect; fetchmail, procmail, w3m and tidy; an NFS
