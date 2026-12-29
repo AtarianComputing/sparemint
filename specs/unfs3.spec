@@ -38,6 +38,9 @@ nfs-server, which only had version 2.
 
 From Linux: mount -t nfs -o vers=3,nolock ATARI:/home /mnt
 
+Don't mount a folder on the machine that shares it: writing then hangs until
+a time limit, because fsync() on MiNT waits for all file systems.
+
 There is no password: whoever has an address listed in /etc/exports can use
 the folder. Use it in your own network, not on the Internet.
 

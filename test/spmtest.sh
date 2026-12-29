@@ -275,6 +275,22 @@ printf '#!/bin/sh\necho "Content-type: text/plain"; echo; echo "hello $QUERY_STR
 thttpd -p 8081 -d $PWD/www -c '/cgi/*' -nor -u nobody -i $PWD/th.pid; sleep 2; U=http://127.0.0.1:8081; n=0
 for i in 1 2 3 4 5; do [ "$(curl -s -m 60 "$U/cgi/h?$i")" = "hello $i" ] && n=$((n+1)); done; curl -s $U/big | cmp - www/big && [ $n = 5 ] && echo "thttpd OK"
 [ "$(curl -s -u joe:x $U/s/)" = secret ] && [ "$(curl -s -u joe:y -o /dev/null -w '%{http_code}' $U/s/)" = 401 ] && echo "thttpd password OK"; kill $(cat th.pid)
+cat > nfs.py <<'Q'
+import socket,struct,random,sys
+u=lambda *n: struct.pack('>%dI'%len(n),*n); o=lambda b: u(len(b))+b+b'\0'*(-len(b)%4)
+def call(port,prog,proc,args,vers=3):
+    s=socket.socket(socket.AF_INET,socket.SOCK_DGRAM); s.bind(('',random.randrange(600,1000))); s.connect(('127.0.0.1',port))
+    g=range(20,36); c=u(0)+o(b'x')+u(1000,100,16,*g); s.send(u(7,0,2,prog,vers,proc,1)+o(c)+u(0,0)+args); r=s.recv(9000); s.close(); return r[24:]
+def h(r,p=4): n=struct.unpack_from('>I',r,p)[0]; return r[p+4:p+4+n]
+st=lambda r: struct.unpack('>I',r[:4])[0]
+np,mp=[st(call(111,100000,3,u(p,3,17,0),2)) for p in (100003,100005)]
+root=h(call(mp,100005,1,o(sys.argv[1].encode())))
+f=call(np,100003,3,o(root)+o(b'hello')); r=call(np,100003,6,o(h(f))+u(0,0,100)); assert st(r)==0 and r.endswith(o(b'by nfs\n')),r
+for n in (b'..\\..\\etc\\passwd',b'a'*255): assert st(call(np,100003,3,o(root)+o(n))) in (13,63)
+assert st(call(np,100003,8,o(root)+o(b'new')+u(0,0,0,0,0,0,0)))==13; print('client ok')
+Q
+mkdir share; chmod 755 share; echo 'by nfs' > share/hello; cp /etc/exports exports.old; echo "$PWD/share 127.0.0.1(rw)" > /etc/exports; sh /etc/rc.d/portmap start; sleep 1; sh /etc/rc.d/unfsd start; sleep 2
+[ "$(timeout 100 python3 nfs.py $PWD/share)" = 'client ok' ] && echo "unfsd OK"; pmap_dump | grep -q mountd && sh /etc/rc.d/unfsd stop && sleep 2; [ "$(pmap_dump | wc -l)" = 2 ] && echo "portmap OK"; sh /etc/rc.d/portmap stop; mv exports.old /etc/exports
 { echo '<table border=1><tr><th>CPU<th>x</tr>'; i=0; while [ $i -lt 1500 ]; do echo "<tr><td>row $i<td><a href=x>$((i*i))</a></tr>"; i=$((i+1)); done; echo '</table>'; } > w.html; [ "$(w3m -dump w.html | sed -n '4p;$='| tr '\n' ' ')" = "|row 0    |0      | 3003 " ] && echo "w3m OK" || w3m -dump w.html | sed -n '1,6p;$='
 printf 'int f(int x){return x*2;}\n' > sub/b.c; printf 'int f(int);int main(void){return f(21)!=42;}\n' > m.c
 printf 'all:\n\t@if (exit 1); then :; fi; (cd sub && $(MAKE) -f ../sub.mk) || exit 1\n\tgcc m.c sub/libb.a -o m\n' > Makefile
