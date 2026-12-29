@@ -1,0 +1,500 @@
+CMake on FreeMiNT (SpareMiNT 2, 29 December 2026)
+
+- libuv: a system without its own notification of events uses poll(). No shared
+  libraries and no threads: a few lines in mint.c take the place of GNU pth,
+  which lost signals.
+- Platform files: static libraries only, no -fPIC.
+- AUTOMOC, AUTOUIC and AUTORCC are left out, they need threads and Qt.
+- No SA_SIGINFO, no std::mutex and std::lround in the C++ library.
+
+--- a/Modules/Platform/FreeMiNT-GNU-C.cmake	1970-01-01 02:00:00.000000000 +0200
++++ b/Modules/Platform/FreeMiNT-GNU-C.cmake	2026-12-29 09:55:16.932660280 +0200
+@@ -0,0 +1,2 @@
++include(Platform/FreeMiNT-GNU)
++__freemint_compiler_gnu(C)
+--- a/Modules/Platform/FreeMiNT-GNU-CXX.cmake	1970-01-01 02:00:00.000000000 +0200
++++ b/Modules/Platform/FreeMiNT-GNU-CXX.cmake	2026-12-29 09:55:16.932660280 +0200
+@@ -0,0 +1,2 @@
++include(Platform/FreeMiNT-GNU)
++__freemint_compiler_gnu(CXX)
+--- a/Modules/Platform/FreeMiNT-GNU.cmake	1970-01-01 02:00:00.000000000 +0200
++++ b/Modules/Platform/FreeMiNT-GNU.cmake	2026-12-29 09:55:16.932660280 +0200
+@@ -0,0 +1,10 @@
++# Programs are always relocated when they start: no -fPIC, -fPIE or -rdynamic
++include_guard()
++macro(__freemint_compiler_gnu lang)
++  set(CMAKE_${lang}_COMPILE_OPTIONS_PIC "")
++  set(CMAKE_${lang}_COMPILE_OPTIONS_PIE "")
++  set(CMAKE_${lang}_LINK_OPTIONS_PIE "")
++  set(CMAKE_${lang}_LINK_OPTIONS_NO_PIE "")
++  set(CMAKE_SHARED_LIBRARY_${lang}_FLAGS "")
++  set(CMAKE_SHARED_LIBRARY_LINK_${lang}_FLAGS "")
++endmacro()
+--- a/Modules/Platform/FreeMiNT.cmake	1970-01-01 02:00:00.000000000 +0200
++++ b/Modules/Platform/FreeMiNT.cmake	2026-12-29 09:55:16.932660280 +0200
+@@ -0,0 +1,6 @@
++# FreeMiNT on Atari computers: a Unix without shared libraries
++set(MINT 1)
++set_property(GLOBAL PROPERTY TARGET_SUPPORTS_SHARED_LIBS FALSE)
++set(CMAKE_DL_LIBS "")
++set(CMAKE_FIND_LIBRARY_SUFFIXES ".a")
++include(Platform/UnixPaths)
+--- a/Source/CTest/cmCTestTestHandler.cxx	2026-12-29 09:55:16.492660285 +0200
++++ b/Source/CTest/cmCTestTestHandler.cxx	2026-12-29 09:55:16.932660280 +0200
+@@ -635,7 +635,7 @@
+   }
+   cmCTestLog(this->CTest, HANDLER_OUTPUT,
+              std::endl
+-               << passColorCode << std::lround(percent) << "% tests passed"
++               << passColorCode << lround(percent) << "% tests passed"
+                << this->CTest->GetColorCode(cmCTest::Color::CLEAR_COLOR)
+                << ", " << failedColorCode << failed.size() << " tests failed"
+                << this->CTest->GetColorCode(cmCTest::Color::CLEAR_COLOR)
+--- a/Source/cmFileCommand.cxx	2026-12-29 09:55:16.502660285 +0200
++++ b/Source/cmFileCommand.cxx	2026-12-29 09:55:16.942660280 +0200
+@@ -1817,7 +1817,7 @@
+     long OldPercentage = this->CurrentPercentage;
+ 
+     if (total > 0) {
+-      this->CurrentPercentage = std::lround(
++      this->CurrentPercentage = lround(
+         static_cast<double>(value) / static_cast<double>(total) * 100.0);
+       if (this->CurrentPercentage > 100) {
+         // Avoid extra progress reports for unexpected data beyond total.
+--- a/Source/cmMintMutex.h	1970-01-01 02:00:00.000000000 +0200
++++ b/Source/cmMintMutex.h	2026-12-29 09:55:16.952660280 +0200
+@@ -0,0 +1,17 @@
++/* Distributed under the OSI-approved BSD 3-Clause License.  See accompanying
++   file Copyright.txt or https://cmake.org/licensing for details.  */
++#pragma once
++
++#include <mutex>
++
++#if defined(__MINT__) && !defined(_GLIBCXX_HAS_GTHREADS)
++// The C++ library has no threads on MiNT, so there is nothing to lock.
++namespace std {
++struct mutex
++{
++  void lock() {}
++  void unlock() {}
++  bool try_lock() { return true; }
++};
++}
++#endif
+--- a/Source/cmQtAutoGenerator.h	2026-12-29 09:55:16.512660285 +0200
++++ b/Source/cmQtAutoGenerator.h	2026-12-29 09:55:16.942660280 +0200
+@@ -5,7 +5,7 @@
+ #include "cmConfigure.h" // IWYU pragma: keep
+ 
+ #include <istream>
+-#include <mutex>
++#include "cmMintMutex.h"
+ #include <string>
+ #include <unordered_set>
+ #include <vector>
+--- a/Source/cmQtAutoMocUic.cxx	2026-12-29 09:55:16.512660285 +0200
++++ b/Source/cmQtAutoMocUic.cxx	2026-12-29 09:55:16.942660280 +0200
+@@ -1,3 +1,4 @@
++#ifndef __MINT__ // needs threads, and there is no Qt
+ /* Distributed under the OSI-approved BSD 3-Clause License.  See accompanying
+    file Copyright.txt or https://cmake.org/licensing for details.  */
+ #include "cmQtAutoMocUic.h"
+@@ -3171,3 +3172,4 @@
+ {
+   return cmQtAutoMocUicT().Run(infoFile, config, executableConfig);
+ }
++#endif // __MINT__
+--- a/Source/cmQtAutoRcc.cxx	2026-12-29 09:55:16.512660285 +0200
++++ b/Source/cmQtAutoRcc.cxx	2026-12-29 09:55:16.942660280 +0200
+@@ -1,3 +1,4 @@
++#ifndef __MINT__ // needs threads, and there is no Qt
+ /* Distributed under the OSI-approved BSD 3-Clause License.  See accompanying
+    file Copyright.txt or https://cmake.org/licensing for details.  */
+ #include "cmQtAutoRcc.h"
+@@ -564,3 +565,4 @@
+ {
+   return cmQtAutoRccT().Run(infoFile, config, executableConfig);
+ }
++#endif // __MINT__
+--- a/Source/cmUVHandlePtr.cxx	2026-12-29 09:55:16.512660285 +0200
++++ b/Source/cmUVHandlePtr.cxx	2026-12-29 09:55:16.942660280 +0200
+@@ -5,7 +5,7 @@
+ 
+ #include <cassert>
+ #include <cstdlib>
+-#include <mutex>
++#include "cmMintMutex.h"
+ #include <utility>
+ 
+ #include <cm/memory>
+--- a/Source/cmWorkerPool.cxx	2026-12-29 09:55:16.512660285 +0200
++++ b/Source/cmWorkerPool.cxx	2026-12-29 09:55:16.942660280 +0200
+@@ -1,3 +1,4 @@
++#ifndef __MINT__ // needs threads, and there is no Qt
+ /* Distributed under the OSI-approved BSD 3-Clause License.  See accompanying
+    file Copyright.txt or https://cmake.org/licensing for details.  */
+ #include "cmWorkerPool.h"
+@@ -771,3 +772,4 @@
+ {
+   this->Int_->Abort();
+ }
++#endif // __MINT__
+--- a/Source/cmcmd.cxx	2026-12-29 09:55:16.512660285 +0200
++++ b/Source/cmcmd.cxx	2026-12-29 09:55:16.942660280 +0200
+@@ -1435,7 +1435,12 @@
+       cm::string_view const config = args[3];
+       cm::string_view const executableConfig =
+         (args.size() >= 5) ? cm::string_view(args[4]) : cm::string_view();
++#ifdef __MINT__
++      std::cerr << "Qt is not supported on MiNT.\n";
++      return 1;
++#else
+       return cmQtAutoMocUic(infoFile, config, executableConfig) ? 0 : 1;
++#endif
+     }
+     if ((args[1] == "cmake_autorcc") && (args.size() >= 3)) {
+       cm::string_view const infoFile = args[2];
+@@ -1443,7 +1448,12 @@
+         (args.size() > 3) ? cm::string_view(args[3]) : cm::string_view();
+       cm::string_view const executableConfig =
+         (args.size() >= 5) ? cm::string_view(args[4]) : cm::string_view();
++#ifdef __MINT__
++      std::cerr << "Qt is not supported on MiNT.\n";
++      return 1;
++#else
+       return cmQtAutoRcc(infoFile, config, executableConfig) ? 0 : 1;
++#endif
+     }
+ #endif
+ 
+--- a/Source/kwsys/SystemInformation.cxx	2026-12-29 09:55:16.512660285 +0200
++++ b/Source/kwsys/SystemInformation.cxx	2026-12-29 09:55:16.952660280 +0200
+@@ -259,6 +259,10 @@
+   return a < b ? a : b;
+ }
+ 
++#if !defined(_WIN32) && !defined(SA_SIGINFO)
++using siginfo_t = int;
++#endif
++
+ extern "C" {
+ using SigAction = void (*)(int, siginfo_t*, void*);
+ }
+@@ -4043,8 +4047,13 @@
+ 
+     // install ours
+     struct sigaction sa;
++#  ifdef SA_SIGINFO
+     sa.sa_sigaction = static_cast<SigAction>(StacktraceSignalHandler);
+     sa.sa_flags = SA_SIGINFO | SA_RESETHAND;
++#  else
++    sa.sa_handler = reinterpret_cast<void (*)(int)>(StacktraceSignalHandler);
++    sa.sa_flags = SA_RESETHAND;
++#  endif
+ #  ifdef SA_RESTART
+     sa.sa_flags |= SA_RESTART;
+ #  endif
+--- a/Utilities/cmlibarchive/libarchive/archive_write_set_format_iso9660.c	2026-12-29 09:55:16.852660281 +0200
++++ b/Utilities/cmlibarchive/libarchive/archive_write_set_format_iso9660.c	2026-12-29 09:55:17.332660276 +0200
+@@ -2498,7 +2498,7 @@
+ 	}
+ }
+ 
+-#if defined(HAVE_STRUCT_TM_TM_GMTOFF)
++#if defined(HAVE_STRUCT_TM_TM_GMTOFF) || defined(__MINT__)
+ #define get_gmoffset(tm)	((tm)->tm_gmtoff)
+ #elif defined(HAVE_STRUCT_TM___TM_GMTOFF)
+ #define get_gmoffset(tm)	((tm)->__tm_gmtoff)
+--- a/Utilities/cmlibuv/CMakeLists.txt	2026-12-29 09:55:16.862660281 +0200
++++ b/Utilities/cmlibuv/CMakeLists.txt	2026-12-29 09:55:17.332660276 +0200
+@@ -325,6 +325,22 @@
+     )
+ endif()
+ 
++if(MINT)
++  list(APPEND uv_headers
++    include/uv/posix.h
++    )
++  list(APPEND uv_defines
++    _GNU_SOURCE
++    )
++  list(APPEND uv_sources
++    src/unix/mint.c
++    src/unix/no-fsevents.c
++    src/unix/no-proctitle.c
++    src/unix/posix-hrtime.c
++    src/unix/posix-poll.c
++    )
++endif()
++
+ if(CMAKE_SYSTEM_NAME STREQUAL "QNX")
+   list(APPEND uv_headers
+     include/uv/posix.h
+--- a/Utilities/cmlibuv/include/uv/unix.h	2026-12-29 09:55:16.862660281 +0200
++++ b/Utilities/cmlibuv/include/uv/unix.h	2026-12-29 09:55:17.332660276 +0200
+@@ -74,6 +74,7 @@
+       defined(__MSYS__)   || \
+       defined(__HAIKU__)  || \
+       defined(__QNX__)    || \
++      defined(__MINT__)   || \
+       defined(__GNU__)
+ # include "posix.h"
+ #endif
+--- a/Utilities/cmlibuv/src/unix/dl.c	2026-12-29 09:55:16.862660281 +0200
++++ b/Utilities/cmlibuv/src/unix/dl.c	2026-12-29 09:55:17.332660276 +0200
+@@ -22,7 +22,16 @@
+ #include "uv.h"
+ #include "internal.h"
+ 
+-#include <dlfcn.h>
++#ifdef __MINT__
++/* no shared libraries */
++# define RTLD_LAZY 0
++# define dlopen(name, mode) NULL
++# define dlclose(handle) (void) (handle)
++# define dlsym(handle, name) NULL
++# define dlerror() "not supported"
++#else
++# include <dlfcn.h>
++#endif
+ #include <errno.h>
+ #include <string.h>
+ #include <locale.h>
+--- a/Utilities/cmlibuv/src/unix/fs.c	2026-12-29 09:55:16.862660281 +0200
++++ b/Utilities/cmlibuv/src/unix/fs.c	2026-12-29 09:55:17.332660276 +0200
+@@ -30,7 +30,9 @@
+ #include "internal.h"
+ 
+ #include <errno.h>
+-#include <dlfcn.h>
++#ifndef __MINT__
++# include <dlfcn.h>
++#endif
+ #include <stdio.h>
+ #include <stdlib.h>
+ #include <string.h>
+@@ -1475,6 +1477,7 @@
+   dst->st_flags = 0;
+   dst->st_gen = 0;
+ #elif !defined(_AIX) &&         \
++    !defined(__MINT__) &&       \
+     !defined(__MVS__) && (      \
+     defined(__DragonFly__)   || \
+     defined(__FreeBSD__)     || \
+--- a/Utilities/cmlibuv/src/unix/mint.c	1970-01-01 02:00:00.000000000 +0200
++++ b/Utilities/cmlibuv/src/unix/mint.c	2026-12-29 09:55:17.332660276 +0200
+@@ -0,0 +1,179 @@
++/* FreeMiNT: what libuv asks about the system. CMake needs none of it. */
++
++#include "uv.h"
++#include "internal.h"
++
++#include <net/if.h>
++#include <netinet/in.h>
++#include <pthread.h>
++#include <unistd.h>
++
++/* missing in the C library; CMake only starts programs and reads pipes */
++#define MISSING __attribute__((weak))
++
++MISSING const struct in6_addr in6addr_any;
++
++MISSING unsigned int if_nametoindex(const char* name) {
++  return 0;
++}
++
++MISSING char* ptsname(int fd) {
++  return NULL;
++}
++
++MISSING int pthread_condattr_setclock(pthread_condattr_t* attr, clockid_t id) {
++  return 0;
++}
++
++void uv_loadavg(double avg[3]) {
++  avg[0] = avg[1] = avg[2] = 0.0;
++}
++
++int uv_exepath(char* buffer, size_t* size) {
++  return UV_ENOSYS;
++}
++
++uint64_t uv_get_free_memory(void) {
++  return 0;
++}
++
++uint64_t uv_get_total_memory(void) {
++  return 0;
++}
++
++uint64_t uv_get_constrained_memory(void) {
++  return 0;
++}
++
++uint64_t uv_get_available_memory(void) {
++  return 0;
++}
++
++int uv_resident_set_memory(size_t* rss) {
++  *rss = 0;
++  return 0;
++}
++
++int uv_uptime(double* uptime) {
++  return UV_ENOSYS;
++}
++
++int uv_cpu_info(uv_cpu_info_t** cpu_infos, int* count) {
++  *cpu_infos = NULL;
++  *count = 0;
++  return UV_ENOSYS;
++}
++
++int uv_interface_addresses(uv_interface_address_t** addresses, int* count) {
++  *addresses = NULL;
++  *count = 0;
++  return UV_ENOSYS;
++}
++
++void uv_free_interface_addresses(uv_interface_address_t* addresses, int count) {
++}
++
++/* CMake uses no threads on MiNT.  libuv still locks and unlocks, so here is
++ * what a program with a single thread needs.  GNU pth would work too, but it
++ * also takes over the signals, and now and then a SIGCHLD got lost: cmake
++ * then waited forever for a program that had ended.
++ */
++#include <errno.h>
++#include <signal.h>
++#include <stdlib.h>
++
++#define NOP(name, args) int name args { return 0; }
++
++NOP(pthread_mutexattr_init, (pthread_mutexattr_t* a))
++NOP(pthread_mutexattr_destroy, (pthread_mutexattr_t* a))
++NOP(pthread_mutexattr_settype, (pthread_mutexattr_t* a, int type))
++NOP(pthread_mutex_init, (pthread_mutex_t* m, const pthread_mutexattr_t* a))
++NOP(pthread_mutex_destroy, (pthread_mutex_t* m))
++NOP(pthread_mutex_lock, (pthread_mutex_t* m))
++NOP(pthread_mutex_trylock, (pthread_mutex_t* m))
++NOP(pthread_mutex_unlock, (pthread_mutex_t* m))
++NOP(pthread_rwlock_init, (pthread_rwlock_t* l, const pthread_rwlockattr_t* a))
++NOP(pthread_rwlock_destroy, (pthread_rwlock_t* l))
++NOP(pthread_rwlock_rdlock, (pthread_rwlock_t* l))
++NOP(pthread_rwlock_tryrdlock, (pthread_rwlock_t* l))
++NOP(pthread_rwlock_wrlock, (pthread_rwlock_t* l))
++NOP(pthread_rwlock_trywrlock, (pthread_rwlock_t* l))
++NOP(pthread_rwlock_unlock, (pthread_rwlock_t* l))
++NOP(pthread_condattr_init, (pthread_condattr_t* a))
++NOP(pthread_condattr_destroy, (pthread_condattr_t* a))
++NOP(pthread_cond_init, (pthread_cond_t* c, const pthread_condattr_t* a))
++NOP(pthread_cond_destroy, (pthread_cond_t* c))
++NOP(pthread_cond_signal, (pthread_cond_t* c))
++NOP(pthread_cond_broadcast, (pthread_cond_t* c))
++NOP(pthread_attr_init, (pthread_attr_t* a))
++NOP(pthread_attr_destroy, (pthread_attr_t* a))
++NOP(pthread_attr_setstacksize, (pthread_attr_t* a, size_t size))
++NOP(pthread_atfork, (void (*a)(void), void (*b)(void), void (*c)(void)))
++NOP(pthread_yield_np, (void))
++
++/* nobody could wake it up */
++int pthread_cond_wait(pthread_cond_t* c, pthread_mutex_t* m) {
++  abort();
++}
++
++int pthread_cond_timedwait(pthread_cond_t* c,
++                           pthread_mutex_t* m,
++                           const struct timespec* t) {
++  return ETIMEDOUT;
++}
++
++int pthread_once(pthread_once_t* once, void (*init)(void)) {
++  static const pthread_once_t not_yet = PTHREAD_ONCE_INIT;
++
++  if (*once == not_yet) {
++    *once = !not_yet;
++    init();
++  }
++  return 0;
++}
++
++int pthread_create(pthread_t* t,
++                   const pthread_attr_t* a,
++                   void* (*start)(void*),
++                   void* arg) {
++  return EAGAIN;
++}
++
++int pthread_join(pthread_t t, void** value) {
++  return ESRCH;
++}
++
++pthread_t pthread_self(void) {
++  return (pthread_t) 1;
++}
++
++int pthread_equal(pthread_t a, pthread_t b) {
++  return a == b;
++}
++
++static const void* values[16];
++static unsigned int nvalues;
++
++int pthread_key_create(pthread_key_t* key, void (*destroy)(void*)) {
++  if (nvalues == ARRAY_SIZE(values))
++    return EAGAIN;
++  *key = nvalues++;
++  return 0;
++}
++
++int pthread_key_delete(pthread_key_t key) {
++  return 0;
++}
++
++int pthread_setspecific(pthread_key_t key, const void* value) {
++  values[key] = value;
++  return 0;
++}
++
++void* pthread_getspecific(pthread_key_t key) {
++  return (void*) values[key];
++}
++
++int pthread_sigmask(int how, const sigset_t* set, sigset_t* old) {
++  return sigprocmask(how, set, old) ? errno : 0;
++}
+--- a/Utilities/cmlibuv/src/unix/posix-poll.c	2026-12-29 09:55:16.862660281 +0200
++++ b/Utilities/cmlibuv/src/unix/posix-poll.c	2026-12-29 09:55:17.332660276 +0200
+@@ -227,7 +227,12 @@
+     }
+ 
+     if (nfds == -1) {
++#ifdef __MINT__
++      /* a signal can also be reported as ECHRNG (kernel, sys_f_poll) */
++      if (errno != EINTR && errno != ECHRNG)
++#else
+       if (errno != EINTR)
++#endif
+         abort();
+ 
+       if (reset_timeout != 0) {
+--- a/Utilities/cmlibuv/src/unix/udp.c	2026-12-29 09:55:16.862660281 +0200
++++ b/Utilities/cmlibuv/src/unix/udp.c	2026-12-29 09:55:17.332660276 +0200
+@@ -943,7 +943,7 @@
+     !defined(__NetBSD__) &&                                         \
+     !defined(__ANDROID__) &&                                        \
+     !defined(__DragonFly__) &&                                      \
+-    !defined(__QNX__) &&                                            \
++    !defined(__QNX__) && !defined(__MINT__) &&                                            \
+     !defined(__GNU__)
+ static int uv__udp_set_source_membership4(uv_udp_t* handle,
+                                           const struct sockaddr_in* multicast_addr,
+@@ -1136,7 +1136,7 @@
+     !defined(__NetBSD__) &&                                         \
+     !defined(__ANDROID__) &&                                        \
+     !defined(__DragonFly__) &&                                      \
+-    !defined(__QNX__) &&                                            \
++    !defined(__QNX__) && !defined(__MINT__) &&                                            \
+     !defined(__GNU__)
+   int err;
+   union uv__sockaddr mcast_addr;

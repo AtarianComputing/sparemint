@@ -244,6 +244,10 @@ for m in "" -m68000 -m68060; do gcc $m -O2 -Wall a.c -o a -lz -lm && [ "$(./a | 
 [ "$(gcc -print-multi-directory)" = m68020-60 ] && echo "gcc default OK"
 printf 'static int sum(int n)\n{\n\tint i, s = 0;\n\tfor (i = 1; i <= n; i++)\n\t\ts += i;\n\treturn s;\n}\nint main(void)\n{\n\treturn sum(4) - 10;\n}\n' > dbg.c
 gcc -g dbg.c -o dbg && gdb -q -batch -ex 'break 6' -ex run -ex bt -ex 'print s' -ex 'set var s=52' -ex continue ./dbg > dbg.log 2>&1; grep -q '^#1 .* main () at .*dbg.c:10' dbg.log && grep -q '^\$1 = 10' dbg.log && grep -q 'exited with code 052' dbg.log && echo "gdb OK" || cat dbg.log
+mkdir cmk; printf 'cmake_minimum_required(VERSION 3.10)\nproject(t C)\ninclude(CheckFunctionExists)\ncheck_function_exists(strdup A)\ncheck_function_exists(nosuchfunction B)\nfile(WRITE ${CMAKE_BINARY_DIR}/r "${A}${B}")\nadd_library(l STATIC l.c)\nadd_executable(t t.c)\ntarget_link_libraries(t l)\nenable_testing()\nadd_test(t t)\n' > cmk/CMakeLists.txt
+echo 'int f(void){return 0;}' > cmk/l.c; echo 'int f(void);int main(void){return f();}' > cmk/t.c
+timeout 300 cmake -S cmk -B cmk/b > cmk.log 2>&1 && timeout 100 cmake --build cmk/b >> cmk.log 2>&1 && [ "$(cat cmk/b/r)" = 1 ] && (cd cmk/b && ctest) >> cmk.log 2>&1 && echo "cmake OK" || tail -20 cmk.log
+n=0; for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do timeout 10 cmake -E env sh -c 'exit 0' || n=$((n+1)); done; [ $n = 0 ] && echo "cmake 20 programs OK"
 printf 'int f(int x){return x*2;}\n' > sub/b.c; printf 'int f(int);int main(void){return f(21)!=42;}\n' > m.c
 printf 'all:\n\t@if (exit 1); then :; fi; (cd sub && $(MAKE) -f ../sub.mk) || exit 1\n\tgcc m.c sub/libb.a -o m\n' > Makefile
 printf 'libb.a: b.o\n\tar rcs libb.a b.o\nb.o: b.c\n\tgcc -c b.c\n' > sub.mk

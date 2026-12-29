@@ -179,7 +179,7 @@ RAW.
 libraries the packages themselves are built with (GCC 13.5, built from the same
 commits as our cross toolchain), here to run on the Atari. With make, m4,
 autoconf, automake, bison, flex and pkg-config, the usual
-`./configure && make` works.
+`./configure && make` works, and with cmake `cmake -B build && cmake --build build`.
 
 - Without an option, gcc compiles for the 68020 to 68060 with FPU. `-m68000`
   is for the ST, `-mcpu=5475` for the FireBee; the libraries for all three are
