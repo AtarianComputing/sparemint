@@ -1,0 +1,334 @@
+--- unfs3-0.9.23/Config/exports.l	2022-11-24 14:43:09.000000000 +0200
++++ new/Config/exports.l	2026-12-29 18:24:48.639467900 +0200
+@@ -50,6 +50,7 @@ OLDNET {IP}"/"{IP}
+ 
+ %option nounput
+ %option noinput
++%option noyywrap
+ 
+ %%
+ 
+--- unfs3-0.9.23/attr.c	2022-11-24 14:40:33.000000000 +0200
++++ new/attr.c	2026-12-29 18:25:44.999653000 +0200
+@@ -16,6 +16,7 @@
+ #include <unistd.h>
+ #endif
+ #include <utime.h>
++#include <sys/time.h>
+ #include <errno.h>
+ #include <dirent.h>
+ 
+@@ -283,7 +284,7 @@ post_op_attr get_post_cached(struct svc_
+ static nfsstat3 set_time(const char *path, backend_statstruct buf, sattr3 new)
+ {
+     time_t new_atime, new_mtime;
+-    struct utimbuf utim;
++    struct timeval stamps[2];
+     int res;
+ 
+     /* set atime and mtime */
+@@ -305,10 +306,15 @@ static nfsstat3 set_time(const char *pat
+ 	else			       /* DONT_CHANGE */
+ 	    new_mtime = buf.st_mtime;
+ 
+-	utim.actime = new_atime;
+-	utim.modtime = new_mtime;
+-
+-	res = backend_utime(path, &utim);
++	stamps[0].tv_sec = new_atime;
++	stamps[0].tv_usec = 0;
++	stamps[1].tv_sec = new_mtime;
++	stamps[1].tv_usec = 0;
++
++	/* MiNT can't set a link's own time; leave that of its target alone */
++	if (S_ISLNK(buf.st_mode))
++	    return NFS3_OK;
++	res = utimes(path, stamps);
+ 	if (res == -1)
+ 	    return setattr_err();
+     }
+@@ -337,6 +343,8 @@ static nfsstat3 set_attr_unsafe(const ch
+ 
+     /* set file size */
+     if (new.size.set_it == TRUE) {
++	if (new.size.set_size3_u.size > MAX_FILE_SIZE)
++	    return NFS3ERR_FBIG;
+ 	res = backend_truncate(path, new.size.set_size3_u.size);
+ 	if (res == -1)
+ 	    return setattr_err();
+@@ -427,6 +435,10 @@ nfsstat3 set_attr(const char *path, nfs_
+ 
+     /* set file size */
+     if (new.size.set_it == TRUE) {
++	if (new.size.set_size3_u.size > MAX_FILE_SIZE) {
++	    backend_close(fd);
++	    return NFS3ERR_FBIG;
++	}
+ 	res = backend_ftruncate(fd, new.size.set_size3_u.size);
+ 	if (res == -1) {
+ 	    backend_close(fd);
+--- unfs3-0.9.23/backend_unix.h	2022-11-07 14:11:48.000000000 +0200
++++ new/backend_unix.h	2026-12-29 19:15:15.285325300 +0200
+@@ -21,6 +21,19 @@
+ #define backend_locate_file locate_file
+ 
+ /*
++ * the largest file size and position. On MiNT they have 32 bits: without this
++ * limit a write at 4 GB would go to the start of the file
++ */
++#ifdef __MINT__
++#define off64_t off_t
++#define MAX_FILE_SIZE 0x7fffffffULL
++#define MAX_NAME_LEN 254
++#else
++#define MAX_FILE_SIZE (~0ULL)
++#define MAX_NAME_LEN NFS_MAXPATHLEN
++#endif
++
++/*
+  * system calls
+  */
+ #define backend_chmod chmod
+--- unfs3-0.9.23/daemon.c	2022-11-24 14:43:09.000000000 +0200
++++ new/daemon.c	2026-12-29 19:52:47.313991700 +0200
+@@ -346,6 +346,10 @@ void daemon_exit(int error)
+     }
+ #endif				       /* WIN32 */
+ 
++    /* not as the user of the last request: portmap only listens to root, and
++       the pid file is root's */
++    switch_to_root();
++
+     if (opt_portmapper) {
+ 	svc_unregister(MOUNTPROG, MOUNTVERS1);
+ 	svc_unregister(MOUNTPROG, MOUNTVERS3);
+@@ -810,6 +814,8 @@ static void unfs3_svc_run(void)
+ #else
+     fd_set readfds;
+     struct timeval tv;
++    int nfds;
++    time_t last = 0;
+ #endif
+ 
+     for (;;) {
+@@ -831,12 +837,22 @@ static void unfs3_svc_run(void)
+ 	readfds = svc_fdset;
+ 	tv.tv_sec = 1;
+ 	tv.tv_usec = 0;
++#ifdef __MINT__
++	/* on an idle machine, packets are only looked at when a process
++	   wakes up: do that often while somebody uses the server */
++	if ((unsigned long) (time(NULL) - last) < 5) {
++	    tv.tv_sec = 0;
++	    tv.tv_usec = 20000;
++	}
++#endif
+ 	/* Note: On Windows, it's not possible to call select with all sets
+ 	   empty; to use it as a sleep function. In our case, however,
+ 	   readfds should never be empty, since we always have our listen
+ 	   socket. Well, at least hope that our Windows RPC library works
+ 	   like that. oncrpc-ms does. */
+-	switch (select(FD_SETSIZE, &readfds, NULL, NULL, &tv)) {
++	for (nfds = FD_SETSIZE; nfds > 1 && !FD_ISSET(nfds - 1, &readfds); nfds--)
++	    ;
++	switch (select(nfds, &readfds, NULL, NULL, &tv)) {
+ 	    case -1:
+ 		if (errno == EINTR) {
+ 		    continue;
+@@ -847,6 +863,7 @@ static void unfs3_svc_run(void)
+ 		/* timeout */
+ 		continue;
+ 	    default:
++		last = time(NULL);
+ 		svc_getreqset(&readfds);
+ 	}
+ #endif
+@@ -986,9 +1003,11 @@ int main(int argc, char **argv)
+ 	/* detach from terminal */
+ 	if (opt_detach) {
+ 	    setsid();
+-	    fclose(stdin);
+-	    fclose(stdout);
+-	    fclose(stderr);
++	    /* stay open: select() on MiNT returns wrong error numbers when
++	       descriptor 0 is closed */
++	    freopen("/dev/null", "r", stdin);
++	    freopen("/dev/null", "w", stdout);
++	    freopen("/dev/null", "w", stderr);
+ 	}
+ #endif				       /* WIN32 */
+ 
+--- unfs3-0.9.23/fh_cache.c	2022-11-24 14:43:09.000000000 +0200
++++ new/fh_cache.c	2026-12-29 18:24:26.329425200 +0200
+@@ -281,6 +281,19 @@ char *fh_decomp(nfs_fh3 fh)
+ }
+ 
+ /*
++ * update a fh inode cache for an operation like rename
++ */
++void fh_cache_update(nfs_fh3 fh, char *path)
++{
++    unfs3_fh_t *obj = (void *) fh.data.data_val;
++    backend_statstruct buf;
++
++    if (backend_lstat(path, &buf) != -1) {
++        fh_cache_add(obj->dev, buf.st_ino, path);
++    }
++}
++
++/*
+  * compose a filehandle for a path
+  * cache-using wrapper for fh_comp_raw
+  * exports_options must be called before
+--- unfs3-0.9.23/fh_cache.h	2022-11-24 14:43:09.000000000 +0200
++++ new/fh_cache.h	2026-12-29 18:24:26.327895800 +0200
+@@ -19,5 +19,6 @@ unfs3_fh_t fh_comp(const char *path, str
+ unfs3_fh_t *fh_comp_ptr(const char *path, struct svc_req *rqstp, int need_dir);
+ 
+ char *fh_cache_add(uint32 dev, uint64 ino, const char *path);
++void fh_cache_update(nfs_fh3 fh, char *path);
+ 
+ #endif
+--- unfs3-0.9.23/locate.c	2022-11-07 14:11:48.000000000 +0200
++++ new/locate.c	2026-12-29 18:26:22.585291600 +0200
+@@ -26,6 +26,7 @@
+ 
+ #include "nfs.h"
+ #include "fh.h"
++#include "attr.h"
+ #include "daemon.h"
+ 
+ /*
+--- unfs3-0.9.23/nfs.c	2022-11-24 14:43:09.000000000 +0200
++++ new/nfs.c	2026-12-29 19:15:15.285325300 +0200
+@@ -90,6 +90,15 @@ nfsstat3 cat_name(const char *path, cons
+     if (name[0] == 0 || strchr(name, '/') != NULL)
+ 	return NFS3ERR_ACCES;
+ 
++#ifdef __MINT__
++    /* also separates folders: "..\\..\\etc" would leave the export */
++    if (strchr(name, '\\') != NULL)
++	return NFS3ERR_ACCES;
++    /* the kernel crashes in open() with names from 255 characters on */
++    if (strlen(name) > 254)
++	return NFS3ERR_NAMETOOLONG;
++#endif
++
+     if (strlen(path) + strlen(name) + 2 > NFS_MAXPATHLEN)
+ 	return NFS3ERR_NAMETOOLONG;
+ 
+@@ -320,6 +329,16 @@ READ3res *nfsproc3_read_3_svc(READ3args
+     PREP(path, argp->file);
+     result.status = is_reg();
+ 
++    /* nothing can be there */
++    if (result.status == NFS3_OK && argp->offset >= MAX_FILE_SIZE - maxdata) {
++	result.READ3res_u.resok.count = 0;
++	result.READ3res_u.resok.eof = TRUE;
++	result.READ3res_u.resok.data.data_len = 0;
++	result.READ3res_u.resok.data.data_val = buf;
++	result.READ3res_u.resok.file_attributes = get_post_stat(path, rqstp);
++	return &result;
++    }
++
+     /* handle reading of executables */
+     read_executable(rqstp, st_cache);
+ 
+@@ -380,6 +399,11 @@ WRITE3res *nfsproc3_write_3_svc(WRITE3ar
+     PREP(path, argp->file);
+     result.status = join(is_reg(), exports_rw());
+ 
++    if (result.status == NFS3_OK &&
++	(argp->offset > MAX_FILE_SIZE ||
++	 argp->data.data_len > MAX_FILE_SIZE - argp->offset))
++	result.status = NFS3ERR_FBIG;
++
+     /* handle write of owned files */
+     write_by_owner(rqstp, st_cache);
+ 
+@@ -513,16 +537,12 @@ CREATE3res *nfsproc3_create_3_svc(CREATE
+     if (argp->how.mode != EXCLUSIVE) {
+ 	new_attr = argp->how.createhow3_u.obj_attributes;
+ 	result.status = join(result.status, atomic_attr(new_attr));
+-    }
++    } else
++	new_attr.mode.set_it = FALSE;
+ 
+     /* Try to open the file */
+-    if (result.status == NFS3_OK) {
+-	if (argp->how.mode != EXCLUSIVE) {
+-	    fd = backend_open_create(obj, flags, create_mode(new_attr));
+-	} else {
+-	    fd = backend_open_create(obj, flags, create_mode(new_attr));
+-	}
+-    }
++    if (result.status == NFS3_OK)
++	fd = backend_open_create(obj, flags, create_mode(new_attr));
+ 
+     if (fd != -1) {
+ 	/* Successful open */
+@@ -895,6 +915,9 @@ RENAME3res *nfsproc3_rename_3_svc(RENAME
+ 	    res = backend_rename(from_obj, to_obj);
+ 	    if (res == -1)
+ 		result.status = rename_err();
++	    else
++		/* the moved file has a new path */
++		fh_cache_update(argp->to.dir, to_obj);
+ 	}
+     }
+ 
+@@ -1046,7 +1069,7 @@ FSINFO3res *nfsproc3_fsinfo_3_svc(FSINFO
+     result.FSINFO3res_u.resok.wtpref = maxdata;
+     result.FSINFO3res_u.resok.wtmult = 4096;
+     result.FSINFO3res_u.resok.dtpref = 4096;
+-    result.FSINFO3res_u.resok.maxfilesize = ~0ULL;
++    result.FSINFO3res_u.resok.maxfilesize = MAX_FILE_SIZE;
+     result.FSINFO3res_u.resok.time_delta.seconds = backend_time_delta_seconds;
+     result.FSINFO3res_u.resok.time_delta.nseconds = 0;
+     result.FSINFO3res_u.resok.properties = backend_fsinfo_properties;
+@@ -1066,7 +1089,7 @@ PATHCONF3res *nfsproc3_pathconf_3_svc(PA
+ 
+     result.status = NFS3_OK;
+     result.PATHCONF3res_u.resok.linkmax = 0xFFFFFFFF;
+-    result.PATHCONF3res_u.resok.name_max = NFS_MAXPATHLEN;
++    result.PATHCONF3res_u.resok.name_max = MAX_NAME_LEN;
+     result.PATHCONF3res_u.resok.no_trunc = TRUE;
+     result.PATHCONF3res_u.resok.chown_restricted = FALSE;
+     result.PATHCONF3res_u.resok.case_insensitive =
+--- unfs3-0.9.23/nfs.h	2022-11-07 14:11:48.000000000 +0200
++++ new/nfs.h	2026-12-29 18:57:09.036298000 +0200
+@@ -22,9 +22,20 @@
+ #define UNIX_PATH_MAX 108
+ 
+ #define NFS_PORT 2049
++#ifdef __MINT__
++/* for each connection this much memory is reserved, and small network cards
++   lose packets when many come at once */
++#define NFS_MAXDATA_TCP	32768
++#define NFS_MAXDATA_UDP	4096
++#else
+ #define NFS_MAXDATA_TCP 524288
+ #define NFS_MAXDATA_UDP 32768
++#endif
++#ifdef __MINT__
++#define NFS_MAX_UDP_PACKET 12288 /* also for clients that send 8 KB anyway */
++#else
+ #define NFS_MAX_UDP_PACKET (NFS_MAXDATA_UDP + 4096) /* The extra 4096 bytes are for the RPC header */
++#endif
+ #define NFS_MAXPATHLEN 1024
+ #define NFS_MAXNAMLEN 255
+ #define NFS_FIFO_DEV -1
+--- unfs3-0.9.23/user.c	2022-11-07 14:11:48.000000000 +0200
++++ new/user.c	2026-12-29 18:24:26.326892400 +0200
+@@ -176,6 +176,11 @@ static int switch_groups(struct svc_req
+     unsigned int i, max;
+ 
+     max = (auth->aup_len <= 32) ? auth->aup_len : 32;
++#ifdef __MINT__
++    /* the kernel's limit; with more, setgroups() fails and we would stop */
++    if (max > 8)
++	max = 8;
++#endif
+ 
+     for (i = 0; i < max; ++i) {
+ 	auth->aup_gids[i] = mangle(auth->aup_gids[i], squash_gid);
