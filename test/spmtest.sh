@@ -275,6 +275,19 @@ printf '#!/bin/sh\necho "Content-type: text/plain"; echo; echo "hello $QUERY_STR
 thttpd -p 8081 -d $PWD/www -c '/cgi/*' -nor -u nobody -i $PWD/th.pid; sleep 2; U=http://127.0.0.1:8081; n=0
 for i in 1 2 3 4 5; do [ "$(curl -s -m 60 "$U/cgi/h?$i")" = "hello $i" ] && n=$((n+1)); done; curl -s $U/big | cmp - www/big && [ $n = 5 ] && echo "thttpd OK"
 [ "$(curl -s -u joe:x $U/s/)" = secret ] && [ "$(curl -s -u joe:y -o /dev/null -w '%{http_code}' $U/s/)" = 401 ] && echo "thttpd password OK"; kill $(cat th.pid)
+cat > names.py <<'Q'
+import tarfile,zipfile,io
+N=['..\\evil','u:/tmp/evil','n\\in','good']
+with tarfile.open('n.tar','w') as t:
+    for n in N: i=tarfile.TarInfo(n); i.size=2; t.addfile(i,io.BytesIO(b'x\n'))
+with zipfile.ZipFile('n.zip','w') as z:
+    for n in N: i=zipfile.ZipInfo('x'); i.filename=n; i.create_system=3; i.external_attr=0o100644<<16; z.writestr(i,'x\n')
+Q
+python3 names.py; r=; for c in 'tar xf ../../n.tar' 'bsdtar xf ../../n.tar' 'unzip -oq ../../n.zip' '7za x -y ../../n.zip' 'bsdunzip -q ../../n.zip'; do rm -f /tmp/evil; mkdir -p nm/x; (cd nm/x; $c > /dev/null 2>&1); [ -e nm/evil ] || [ -e /tmp/evil ] || [ ! -f nm/x/good ] && r="$r ${c%% *}"; rm -f nm/evil; mv nm nm-${c%% *}-$RANDOM; done; [ -z "$r" ] && echo "names outside the folder OK" || echo "names: $r"
+python3 -c "
+import socket,time
+l=socket.socket(); l.bind(('127.0.0.1',8124)); l.listen(1); t=time.time(); s=socket.socket(); s.settimeout(9); s.connect(('127.0.0.1',8124)); assert time.time()-t<4; print('python connection OK')"
+(export HOME=$PWD GIT_AUTHOR_NAME=x GIT_AUTHOR_EMAIL=x@x GIT_COMMITTER_NAME=x GIT_COMMITTER_EMAIL=x@x; git config --global protocol.file.allow always; git init -q gs; cd gs; echo a > f; git add f; git commit -qm c; cd ..; git init -q gt; cd gt; git submodule add -q ../gs m1; git submodule add -q ../gs m2; git commit -qm c; cd ..; git clone --recurse-submodules -j2 gt gc 2>&1 | grep -c "Cloning into" | grep -q 3 && [ -f gc/m1/f ] && [ -f gc/m2/f ] && echo "git submodules OK")
 cat > nfs.py <<'Q'
 import socket,struct,random,sys
 u=lambda *n: struct.pack('>%dI'%len(n),*n); o=lambda b: u(len(b))+b+b'\0'*(-len(b)%4)
