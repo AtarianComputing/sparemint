@@ -1,0 +1,41 @@
+--- thttpd-2.29/libhttpd.c	2018-05-23 22:23:06.000000000 +0300
++++ new/libhttpd.c	2026-12-29 19:15:29.339783000 +0200
+@@ -2068,6 +2068,24 @@ httpd_parse_request( httpd_conn* hc )
+ 	    *cp = '\0';
+ 	}
+ 
++    /* MiNT: a backslash separates folders too, so "..\\..\\etc" would leave the
++    ** web folder; and the kernel crashes in open() with names from 255
++    ** characters on.
++    */
++	{
++	char* q;
++	int n = 0;
++	for ( q = hc->origfilename; *q != '\0'; ++q )
++	    {
++	    n = ( *q == '/' ? 0 : n + 1 );
++	    if ( *q == '\\' || n > 254 )
++		{
++		httpd_send_err( hc, 400, httpd_err400title, "", httpd_err400form, "" );
++		return -1;
++		}
++	    }
++	}
++
+     de_dotdot( hc->origfilename );
+     if ( hc->origfilename[0] == '/' ||
+ 	 ( hc->origfilename[0] == '.' && hc->origfilename[1] == '.' &&
+--- thttpd-2.29/thttpd.c	2015-10-20 02:40:46.000000000 +0300
++++ new/thttpd.c	2026-12-29 19:15:29.339783000 +0200
+@@ -493,7 +493,10 @@ main( int argc, char** argv )
+ 	/* We're not going to use stdin stdout or stderr from here on, so close
+ 	** them to save file descriptors.
+ 	*/
+-	(void) fclose( stdin );
++	/* MiNT: descriptor 0 stays open. select() counts closed ones on top of
++	** the error number when a signal interrupts it.
++	*/
++	(void) freopen( "/dev/null", "r", stdin );
+ 	if ( logfp != stdout )
+ 	    (void) fclose( stdout );
+ 	(void) fclose( stderr );

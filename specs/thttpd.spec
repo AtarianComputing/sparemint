@@ -16,6 +16,7 @@ BuildRoot:      %{_tmppath}/%{name}-root
 
 Source0: https://www.acme.com/software/thttpd/thttpd-%{version}.tar.gz
 Source1: patches/automake/mintelf-config.sub
+Patch0: patches/thttpd/thttpd-2.29-mint.patch
 
 BuildRequires:  make
 
@@ -35,16 +36,13 @@ smaller than the free memory. It has no encryption (https).
 %prep
 %setup -q -n thttpd-%{version}
 chmod -R u+w .
+%patch0 -p1
 cp %{S:1} config.sub
 # keep at most 8 MB of files in memory, not 1 GB: there is no mmap here
 sed -i 's/DESIRED_MAX_MAPPED_FILES 1000$/DESIRED_MAX_MAPPED_FILES 200/
 	s/DESIRED_MAX_MAPPED_BYTES 1000000000$/DESIRED_MAX_MAPPED_BYTES 8000000/
 	s/^#define LISTEN_BACKLOG 1024/#define LISTEN_BACKLOG 64/
 	s,"/usr/local/bin:/usr/ucb:/bin:/usr/bin","/bin:/usr/bin",' config.h
-# descriptor 0 stays open: select() on MiNT counts closed ones on top of the
-# error number when a signal interrupts it (docs/mint-gaps.md)
-sed -i 's,(void) fclose( stdin );,(void) freopen( "/dev/null"\, "r"\, stdin );,' thttpd.c
-grep -q 'freopen( "/dev/null", "r", stdin )' thttpd.c
 [ $(grep -c 'FILES 200$\|BYTES 8000000$\|BACKLOG 64$\|"/bin:/usr/bin"' config.h) = 4 ]
 
 %build
