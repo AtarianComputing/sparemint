@@ -25,6 +25,14 @@ in Finnish time. Details are in the commit messages and in
   that was freed a moment earlier. With memory protection that is a crash inside the kernel, which
   then ends the same process a second time (mint-gaps.md). Read from the emulator's memory after the
   stop. A program of 50 lines stops an unchanged FreeMiNT in one to three minutes now.
+- New packages, all tried on MiNT with real work: gdb 14.2 (Vincent Riviere's port; new are
+  attaching to a running program and the FPU registers), cmake 3.31.12, Tcl 8.6.17, expect 5.45.4 and
+  ccache 3.7.12. Five C++ files take 88 seconds to compile in ARAnyM and 0.7 seconds from ccache.
+- expect showed that our stty refused every change, on every terminal, since we have coreutils 9.7.
+  Scripts that hide a password with `stty -echo` showed it. Two reasons, both in mint-gaps.md. The
+  tests had only started stty; they use it now.
+- cmake hung about once in five times, waiting for a program that had ended: GNU pth, which
+  imitates threads, lost the signal. It works without pth.
 
 **Decided**
 - The next packages: gdb, cmake, ccache, Tcl and expect; fetchmail, procmail, w3m and tidy; an NFS
