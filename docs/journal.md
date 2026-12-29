@@ -24,7 +24,11 @@ in Finnish time. Details are in the commit messages and in
   moment, as we thought. While the kernel frees a process's memory, it uses an entry of its own list
   that was freed a moment earlier. With memory protection that is a crash inside the kernel, which
   then ends the same process a second time (mint-gaps.md). Read from the emulator's memory after the
-  stop.
+  stop. A program of 50 lines stops an unchanged FreeMiNT in one to three minutes now.
+
+**Decided**
+- The next packages: gdb, cmake, ccache, Tcl and expect; fetchmail, procmail, w3m and tidy; an NFS
+  server with portmap, thttpd, tcpdump and ppp; ispell, recode, psutils and bsd-games.
 
 **Broke, and why**
 - The check that all sources can be downloaded failed for rhash now and then. The clock of the
