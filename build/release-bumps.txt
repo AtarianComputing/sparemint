@@ -50,4 +50,4 @@ zip                1    Wed Dec 23 2026   Smaller programs: unused functions and
 # 24 Dec 2026: rebuilt with changed libraries (tools/rebuild-bumps.py)
 #
 # 27 Dec 2026: rebuilt with changed libraries (tools/rebuild-bumps.py)
-opkg               7    Sun Dec 27 2026   Rebuild with openssl
+opkg               8    Tue Dec 29 2026   Rebuild with libarchive and curl

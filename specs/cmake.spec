@@ -5,7 +5,7 @@
 Summary:        Creates makefiles for programs, whatever the system
 Name:           %{pkgname}
 Version:        3.31.12
-Release:        1
+Release:        2
 License:        BSD-3-Clause
 Group:          Development/Tools/Building
 URL:            https://cmake.org/
@@ -101,5 +101,8 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 %{_rpmint_target_prefix}/bin/cpack
 
 %changelog
+* Tue Dec 29 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Rebuild with curl
+
 * Tue Dec 29 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - First version: 3.31.12, the last series that accepts projects for CMake < 3.5

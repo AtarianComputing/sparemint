@@ -130,7 +130,7 @@ do
 	# every program is linked statically (3 to 6 MB each): leave out the
 	# server side for http, git://, mail upload and very large repositories
 	pushd %{buildroot}%{_rpmint_sysroot}%{_rpmint_target_prefix}
-	rm -f libexec/git-core/git-{http-backend,daemon,imap-send,sh-i18n--envsubst} libexec/git-core/scalar bin/scalar bin/git-shell libexec/git-core/git-shell
+	rm -f libexec/git-core/git-{http-backend,daemon,imap-send} libexec/git-core/scalar bin/scalar bin/git-shell libexec/git-core/git-shell
 	# an example hook, the only file that needs perl
 	rm -f share/git-core/templates/hooks/fsmonitor-watchman.sample
 	popd
@@ -182,6 +182,7 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 %changelog
 * Tue Dec 29 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Several jobs at once (submodules): the output of the jobs is read again
+- git submodule: some messages were missing (git-sh-i18n--envsubst)
 - Security: file names with a backslash or a drive (..\file, c:/file) no longer
   lead out of the folder
 
