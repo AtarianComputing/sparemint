@@ -13,6 +13,7 @@ in Finnish time. Details are in the commit messages and in
 - It passes everything: all 168 checks of the install test, the upgrade from the published
   set, the 68000 set (67 checks) and the Falcon with a 68060 in Hatari (20, and the three
   known failures there). Pushed in the morning.
+- Online at 06:44: 240 and 75 packages, the downloaded ones are the same as the tested ones.
 - One of those known failures is the test that signs with openssl, so it couldn't show whether
   the new code works on a 68060. Its input comes from awk, which that test machine can't run
   fully, so the file was empty. A direct test there passes: signatures with Ed25519, RSA 2048 and
