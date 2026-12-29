@@ -1,0 +1,60 @@
+FreeMiNT (SpareMiNT 2, 29 December 2026): where a program has its data and its
+stack, and memory from malloc instead of sbrk. The tests of the library pass on
+MiNT.
+
+--- a/include/private/gcconfig.h
++++ b/include/private/gcconfig.h
+@@ -444,6 +444,11 @@
+ #   define M68K
+ #   define mach_type_known
+ # endif
++# if defined(__MINT__) && defined(__m68k__)
++#   define M68K
++#   define MINT
++#   define mach_type_known
++# endif
+ # if defined(THINK_C) \
+      || (defined(__MWERKS__) && !defined(__powerc) && !defined(SYMBIAN))
+ #   define M68K
+@@ -1221,6 +1226,20 @@
+ #   ifdef MACOS
+ #     define GETPAGESIZE() 4096
+ #   endif
++#   ifdef MINT
++#     define OS_TYPE "MINT"
++      /* A program is one block of memory: text, data, bss and the stack.   */
++      /* The basepage in front of it has the addresses, see the C library's */
++      /* crtinit.c.                                                         */
++      EXTERN_C_END
++#     include <mint/basepage.h>
++      EXTERN_C_BEGIN
++      extern long _stksize;
++#     define DATASTART ((ptr_t)_base->p_dbase)
++#     define DATAEND ((ptr_t)(_base->p_bbase + _base->p_blen))
++#     define STACKBOTTOM ((ptr_t)(((word)DATAEND + _stksize + 3) & ~(word)3))
++#     define GETPAGESIZE() 4096
++#   endif
+ #   ifdef NEXT
+ #     define STACKBOTTOM ((ptr_t)0x4000000)
+ #   endif
+@@ -3483,7 +3502,7 @@
+ # elif defined(NEXT) || defined(DOS4GW) || defined(NONSTOP) \
+         || (defined(AMIGA) && !defined(GC_AMIGA_FASTALLOC)) \
+         || (defined(SOLARIS) && !defined(USE_MMAP)) || defined(RTEMS) \
+-        || defined(__CC_ARM)
++        || defined(__CC_ARM) || defined(MINT)
+ #   define GET_MEM(bytes) HBLKPTR((size_t)calloc(1, \
+                                             SIZET_SAT_ADD(bytes, \
+                                                           GC_page_size)) \
+--- a/os_dep.c
++++ b/os_dep.c
+@@ -2209,7 +2209,8 @@
+      && !defined(USE_WINALLOC) && !defined(MACOS) && !defined(DOS4GW) \
+      && !defined(NINTENDO_SWITCH) && !defined(NONSTOP) \
+      && !defined(SN_TARGET_ORBIS) && !defined(SN_TARGET_PS3) \
+-     && !defined(SN_TARGET_PSP2) && !defined(RTEMS) && !defined(__CC_ARM)
++     && !defined(SN_TARGET_PSP2) && !defined(RTEMS) && !defined(__CC_ARM) \
++     && !defined(MINT)
+ 
+ # define SBRK_ARG_T ptrdiff_t
+ 
