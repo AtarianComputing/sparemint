@@ -1,0 +1,88 @@
+stty refused every change on MiNT (found with expect, 29 December 2026):
+- speed_t has 16 bits in mintlib, so it is never equal to the int -1: "asymmetric
+  input (0), output (0) speeds not supported". Fixed in coreutils' git in
+  October 2026 (f8ba084b3).
+- It compares all settings afterwards, and MiNT has fewer of them: "unable to
+  perform all requested operations".
+
+--- a/src/stty.c
++++ b/src/stty.c
+@@ -442,6 +442,10 @@
+ static bool set_mode (struct mode_info const *info, bool reversed,
+                       struct termios *mode);
+ static bool eq_mode (struct termios *mode1, struct termios *mode2);
++#ifdef __MINT__
++static bool done_mode (struct termios *old, struct termios *wanted,
++                       struct termios *got);
++#endif
+ static uintmax_t integer_arg (char const *s, uintmax_t max);
+ static speed_t string_to_baud (char const *arg);
+ static tcflag_t *mode_type_flag (enum mode_type type, struct termios *mode);
+@@ -1417,6 +1421,9 @@
+       return EXIT_SUCCESS;
+     }
+ 
++#ifdef __MINT__
++  struct termios old_mode = mode;
++#endif
+   require_set_attr = false;
+   apply_settings (/* checking= */ false, device_name, argv, argc,
+                   &mode, &require_set_attr);
+@@ -1440,7 +1447,11 @@
+       if (tcgetattr (STDIN_FILENO, &new_mode))
+         error (EXIT_FAILURE, errno, "%s", quotef (device_name));
+ 
++#ifdef __MINT__
++      if (! done_mode (&old_mode, &mode, &new_mode))
++#else
+       if (! eq_mode (&mode, &new_mode))
++#endif
+         {
+           if (dev_debug)
+             {
+@@ -1480,6 +1491,36 @@
+       && cfgetospeed (mode1) == cfgetospeed (mode2);
+ }
+ 
++#ifdef __MINT__
++/* MiNT's terminals have fewer switches than termios: one for icrnl, onlcr and
++   opost, one for echo, echoe and echok.  So the settings that are read back
++   often differ from those that were set.  Return true if what was asked for is
++   in effect.  Settings MiNT doesn't have at all are ignored, "sane" and
++   "cooked" contain some.  */
++
++static bool
++done_mode (struct termios *old, struct termios *wanted, struct termios *got)
++{
++# define DONE(f, ignore) \
++  (((old->f ^ wanted->f) & (wanted->f ^ got->f) & ~(ignore)) == 0)
++
++  if (! DONE (c_iflag, IGNBRK | BRKINT | IGNPAR | PARMRK | INPCK | ISTRIP
++                       | INLCR | IGNCR | IXANY | IXOFF)
++      || ! DONE (c_oflag, 0) || ! DONE (c_cflag, CREAD)
++      || ! DONE (c_lflag, IEXTEN | ECHOE | ECHOK | ECHONL))
++    return false;
++
++  for (int i = 0; i < NCCS; i++)
++    if (wanted->c_cc[i] != old->c_cc[i] && wanted->c_cc[i] != got->c_cc[i])
++      return false;
++
++  return ((cfgetispeed (wanted) == cfgetispeed (old)
++           || cfgetispeed (wanted) == cfgetispeed (got))
++          && (cfgetospeed (wanted) == cfgetospeed (old)
++              || cfgetospeed (wanted) == cfgetospeed (got)));
++}
++#endif
++
+ /* Return false if not applied because not reversible; otherwise
+    return true.  */
+ 
+@@ -2076,7 +2117,7 @@
+ static void
+ check_speed (struct termios *mode)
+ {
+-  if (last_ibaud != -1 && last_obaud != -1)
++  if (last_ibaud != (speed_t) -1 && last_obaud != (speed_t) -1)
+     {
+       if (cfgetispeed (mode) != last_ibaud
+           || cfgetospeed (mode) != last_obaud)
