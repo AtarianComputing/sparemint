@@ -63,6 +63,10 @@ in Finnish time. Details are in the commit messages and in
   with a client written for them: rights, groups, links, large positions, ten visitors at once.
   FreeMiNT's own nfs3.xfs works with it, too: two Ataris in ARAnyM copied, compared, moved and deleted
   files over TCP and UDP. Only a share mounted on its own machine hangs while writing (mint-gaps.md).
+- For the set after that: tcpdump 4.99.7 with libpcap 1.11.1, psutils 1.17, recode 3.7.17, ispell 3.4.06
+  and bsd-games 2.17 (adventure, hack, trek, tetris and about 30 more), each used on MiNT. libpcap got
+  a module for the packet filter of FreeMiNT. In bsd-games, adventure needed random numbers of its own
+  (its texts are encoded with them), and worm took its own timer for the end of the input.
 
 **Decided**
 - The next packages: gdb, cmake, ccache, Tcl and expect; fetchmail, procmail, w3m and tidy; an NFS
@@ -90,6 +94,8 @@ in Finnish time. Details are in the commit messages and in
 - A file name of 255 characters ends the program inside the kernel (mint-gaps.md).
 - A package can't create a new folder in /, because that is drive U: on MiNT. The web pages are in
   /var/www, not in /srv/www.
+- When a packet capture ends while a newer one runs, inet4.xdd stops the machine (mint-gaps.md). Our
+  libpcap allows one at a time.
 - The check that all sources can be downloaded failed for rhash now and then. The clock of the
   Linux part of the PC was two days behind after all the sleeping, and one of GitHub's servers had
   a certificate newer than that. Nothing was wrong with the package.
