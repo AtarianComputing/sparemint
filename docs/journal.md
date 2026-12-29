@@ -50,7 +50,8 @@ in Finnish time. Details are in the commit messages and in
 - Also for the next set: portmap 6.0 and unfs3 0.9.23, an NFS server. The old nfs-server only has
   version 2, which current Linux systems don't use any more. 113 checks pass on MiNT over UDP and TCP,
   with a client written for them: rights, groups, links, large positions, ten visitors at once.
-  Still open: FreeMiNT's own nfs3.xfs mounts and reads, but copying to the server times out.
+  FreeMiNT's own nfs3.xfs works with it, too: two Ataris in ARAnyM copied, compared, moved and deleted
+  files over TCP and UDP. Only a share mounted on its own machine hangs while writing (mint-gaps.md).
 
 **Decided**
 - The next packages: gdb, cmake, ccache, Tcl and expect; fetchmail, procmail, w3m and tidy; an NFS
