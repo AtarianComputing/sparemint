@@ -17,6 +17,13 @@ in Finnish time. Details are in the commit messages and in
   the new code works on a 68060. Its input comes from awk, which that test machine can't run
   fully, so the file was empty. A direct test there passes: signatures with Ed25519, RSA 2048 and
   4096, P-256 and P-384, X25519 and ML-KEM, each checked in both directions against a PC.
+- That check signs a file that doesn't come from awk now, and a new one checks two real
+  certificates. In Hatari as a Falcon with a 68060, only awk's two failures are left. For the next set.
+- The kernel stop in `changedrv()` is explained, and not by two processes that end at the same
+  moment, as we thought. While the kernel frees a process's memory, it uses an entry of its own list
+  that was freed a moment earlier. With memory protection that is a crash inside the kernel, which
+  then ends the same process a second time (mint-gaps.md). Read from the emulator's memory after the
+  stop.
 
 **Broke, and why**
 - The check that all sources can be downloaded failed for rhash now and then. The clock of the
