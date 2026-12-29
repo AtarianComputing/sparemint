@@ -256,6 +256,19 @@ printf 'log_user 0; set timeout 20\nspawn sh -c {stty -echo; read -p "secret: " 
 printf '<title>a</title><p>one<p>two <b>x<i>y</b></i>' | tidy -q -asxhtml 2>/dev/null | grep -q '<p>two <b>x<i>y</i></b></p>' && echo "tidy OK"
 mkdir pmd; printf 'MAILDIR=%s/pmd\nDEFAULT=$MAILDIR/rest\n:0:\n* ^Subject:.*mint\nmint\n' $PWD > pmrc; for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do printf 'From: a@b\nSubject: mint %s\nMessage-ID: <%s@x>\n\nbody %s\n' $i $i $i | procmail $PWD/pmrc 2>/dev/null & done; wait
 printf 'From: a@b\nSubject: other\n\nx\n' | procmail $PWD/pmrc 2>/dev/null; [ "$(grep -c '^body' pmd/mint) $(grep -c '^Subject' pmd/rest) $(formail -s cat < pmd/mint | grep -c '^Message-ID')" = "20 1 20" ] && echo "procmail OK"
+cat > pop.tcl <<'Q'
+proc serve {c a p} { fconfigure $c -translation crlf -buffering line; puts $c "+OK"
+  while {[gets $c l] >= 0} { set n [lindex $l 1]
+    switch -- [string toupper [lindex $l 0]] {
+      CAPA { puts $c "+OK\nUSER\n." } STAT { puts $c "+OK 3 90" }
+      LIST { if {$n eq ""} { puts $c "+OK\n1 30\n2 30\n3 30\n." } else { puts $c "+OK $n 30" } }
+      UIDL { puts $c "+OK\n1 a\n2 b\n3 c\n." } TOP - RETR { puts $c "+OK\nFrom: a@b\nSubject: m$n\n\nbody $n\n." }
+      QUIT { puts $c "+OK"; break } default { puts $c "+OK" } } }
+  close $c }
+socket -server serve -myaddr 127.0.0.1 1100; vwait forever
+Q
+tclsh pop.tcl & p=$!; sleep 2; mkdir fm; printf 'DEFAULT=%s/fm/box\n' $PWD > fm/rc; printf 'poll localhost protocol pop3 port 1100 user joe password x sslproto "" mda "procmail %s/fm/rc"\n' $PWD > fm/conf; chmod 600 fm/conf
+timeout 100 fetchmail -N -f fm/conf > fm/log 2>&1; [ "$(grep -c '^body' fm/box)" = 3 ] && echo "fetchmail OK" || tail -5 fm/log; kill $p; wait $p 2>/dev/null
 { echo '<table border=1><tr><th>CPU<th>x</tr>'; i=0; while [ $i -lt 1500 ]; do echo "<tr><td>row $i<td><a href=x>$((i*i))</a></tr>"; i=$((i+1)); done; echo '</table>'; } > w.html; [ "$(w3m -dump w.html | sed -n '4p;$='| tr '\n' ' ')" = "|row 0    |0      | 3003 " ] && echo "w3m OK" || w3m -dump w.html | sed -n '1,6p;$='
 printf 'int f(int x){return x*2;}\n' > sub/b.c; printf 'int f(int);int main(void){return f(21)!=42;}\n' > m.c
 printf 'all:\n\t@if (exit 1); then :; fi; (cd sub && $(MAKE) -f ../sub.mk) || exit 1\n\tgcc m.c sub/libb.a -o m\n' > Makefile
