@@ -5,7 +5,7 @@
 Summary:        Network programs: telnet, tftp, whois, hostname
 Name:           %{crossmint}%{pkgname}
 Version:        2.8
-Release:        2
+Release:        3
 License:        GPL-3.0-or-later
 Group:          Productivity/Networking/System
 
@@ -120,7 +120,7 @@ do
 #
 # service type protocol wait user program arguments
 #ftp	stream	tcp	nowait	root	/usr/sbin/ftpd	ftpd -l
-#tftp	dgram	udp	wait	nobody	/usr/sbin/tftpd	tftpd -s /srv/tftp
+#tftp	dgram	udp	wait	nobody	/usr/sbin/tftpd	tftpd -s /var/tftp
 EOF
 	printf '# /etc/ftpusers: users who may not log in with ftp\nroot\nnobody\nsshd\n' > $d/etc/ftpusers
 	cat > $d/etc/rc.d/inetd <<'EOF'
@@ -189,6 +189,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Tue Dec 29 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Example for tftpd: /var/tftp, because new folders in / are not possible
+
 * Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Smaller programs: unused functions and tables are left out
 
