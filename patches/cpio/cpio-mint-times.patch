@@ -1,0 +1,15 @@
+--- cpio-2.15/gnu/fdutimensat.c
++++ new/gnu/fdutimensat.c
+@@ -44,6 +44,12 @@
+              int atflag)
+ {
+   int result = 1;
++#ifdef __MINT__
++  /* futimes() goes through the DOS format: even seconds, from 1980 on.
++     With the name the time is exact.  */
++  if (file)
++    fd = -1;
++#endif
+   if (0 <= fd)
+     result = futimens (fd, ts);
+   if (file && (fd < 0 || (result == -1 && errno == ENOSYS)))

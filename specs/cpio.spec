@@ -9,7 +9,7 @@ Name:           cross-mint-%{pkgname}
 Name:           %{pkgname}
 %endif
 Version:        2.15
-Release:        3
+Release:        4
 License:        GPL-3.0-only
 Group:          Productivity/Archiving/Backup
 
@@ -24,6 +24,7 @@ Source0:        https://ftp.gnu.org/gnu/cpio/cpio-%{version}.tar.bz2
 Source1:        patches/automake/mintelf-config.sub
 Patch0: patches/cpio/cpio-2.15-mint.patch
 Patch90: patches/cpio/cpio-mint-names.patch
+Patch91: patches/cpio/cpio-mint-times.patch
 
 
 #PATCH-FIX-UPSTREAM cpio-2.12 cpio-open_nonblock.patch bnc#94449,
@@ -50,6 +51,7 @@ the disk, a magnetic tape, or a pipe.
 %setup -q -n %{pkgname}-%{version}
 %patch0 -p1
 %patch90 -p1
+%patch91 -p1
 # MiNT can't set the time of a symbolic link: not worth a message
 sed -i 's/atflag) < 0 \&\& errno != EROFS)/atflag) < 0 \&\& errno != EROFS\n      \&\& !(atflag \&\& errno == ENOSYS))/' src/util.c
 
@@ -152,6 +154,9 @@ done
 
 
 %changelog
+* Wed Dec 30 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Files keep their exact time: odd seconds and times before 1980
+
 * Tue Dec 29 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Security: file names with a backslash or a drive (..\file, c:/file) no longer
   lead out of the folder

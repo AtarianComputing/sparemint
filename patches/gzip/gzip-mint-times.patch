@@ -1,0 +1,16 @@
+--- gzip-1.15/lib/utimens.c
++++ new/lib/utimens.c
+@@ -194,6 +194,13 @@
+   if (adjustment_needed < 0)
+     return -1;
+ 
++#ifdef __MINT__
++  /* futimes() goes through the DOS format: even seconds, from 1980 on.
++     With the name the time is exact.  */
++  if (file)
++    fd = -1;
++#endif
++
+   /* Require that at least one of FD or FILE are potentially valid, to avoid
+      a Linux bug where futimens (AT_FDCWD, NULL) changes "." rather
+      than failing.  */

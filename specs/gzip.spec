@@ -5,7 +5,7 @@
 Summary:        GNU Zip Compression Utilities
 Name:           %{crossmint}%{pkgname}
 Version:        1.15
-Release:        4
+Release:        5
 License:        GPL-3.0-or-later
 Group:          Productivity/Archiving/Compression
 
@@ -24,6 +24,7 @@ Patch2: patches/%{pkgname}/gzip-non-exec-stack.diff
 Patch5: patches/%{pkgname}/gzip-manpage-no-date.patch
 Patch6: patches/%{pkgname}/gzip-1.9-mint.patch
 Patch90: patches/gzip/gzip-mint-names.patch
+Patch91: patches/gzip/gzip-mint-times.patch
 
 %rpmint_essential
 BuildRequires:  autoconf
@@ -46,6 +47,7 @@ times.
 %patch5 -p1
 %patch6 -p1
 %patch90 -p1
+%patch91 -p1
 
 cp %{S:1} build-aux/config.sub
 
@@ -162,6 +164,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Wed Dec 30 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Files keep their exact time: odd seconds and times before 1980
+
 * Tue Dec 29 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Security: file names with a backslash or a drive (..\file, c:/file) no longer
   lead out of the folder

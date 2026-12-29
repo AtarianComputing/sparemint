@@ -5,7 +5,7 @@
 Summary:        GNU Core Utilities
 Name:           %{crossmint}%{pkgname}
 Version:        9.7
-Release:        8
+Release:        9
 License:        GPL-3.0-or-later
 Group:          System/Base
 
@@ -38,6 +38,7 @@ Patch14: patches/coreutils/coreutils-9.7-sort-CVE-2025-5278.patch
 Patch15: patches/coreutils/coreutils-mint-df.patch
 Patch16: patches/coreutils/coreutils-mint-symlink-times.patch
 Patch17: patches/coreutils/coreutils-mint-stty.patch
+Patch18: patches/coreutils/coreutils-mint-files.patch
 
 
 %rpmint_essential
@@ -98,6 +99,7 @@ provide any useful information beyond what is available by just running
 %patch -P 15 -p1
 %patch -P 16 -p1
 %patch -P 17 -p1
+%patch -P 18 -p1
 
 # wc has a buffer of this size on the stack
 sed -i 's/IO_BUFSIZE = 256 \* 1024/IO_BUFSIZE = 64 * 1024/' src/ioblksize.h
@@ -261,6 +263,14 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Wed Dec 30 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- rm -i names the right kind of file and sees write protection
+- cat file >> file ends with an error instead of filling the disk
+- truncate, cp and dd can make a file longer
+- touch, cp -p and install -p set odd seconds and times before 1980
+- tee -p doesn't stop when the program behind it ends
+- seq and printf understand hexadecimal numbers
+
 * Tue Dec 29 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - stty can change settings again, it refused all of them on MiNT
 

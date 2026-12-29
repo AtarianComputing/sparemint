@@ -5,7 +5,7 @@
 Summary:        GNU implementation of ((t)ape (ar)chiver)
 Name:           %{crossmint}%{pkgname}
 Version:        1.35
-Release:        4
+Release:        5
 License:        GPL-3.0-or-later
 Group:          Productivity/Archiving/Backup
 
@@ -39,6 +39,7 @@ Patch13:        patches/%{pkgname}/tar-bsc1202436.patch
 # uninitialized memory for a conditional jump
 Patch16:        patches/%{pkgname}/tar-fix-CVE-2022-48303.patch
 Patch90: patches/tar/tar-mint-names.patch
+Patch91: patches/tar/tar-mint-times.patch
 
 %rpmint_essential
 BuildRequires:  autoconf
@@ -86,6 +87,7 @@ it may as well access remote devices or files.
 %patch13 -p1
 %patch16 -p1
 %patch90 -p1
+%patch91 -p1
 
 autoreconf -fiv
 rm -f build-aux/config.sub
@@ -192,6 +194,9 @@ done
 
 
 %changelog
+* Wed Dec 30 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Files keep their exact time: odd seconds and times before 1980
+
 * Tue Dec 29 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Security: file names with a backslash or a drive (..\file, c:/file) no longer
   lead out of the folder

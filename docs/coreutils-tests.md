@@ -1,0 +1,54 @@
+# coreutils' own tests on MiNT
+
+GNU coreutils (`cp`, `ls`, `rm`, `sort` and about 100 more) comes with its own tests. They normally run
+right after building; ours is built on Linux, so they never ran. On 30 December 2026 they ran on MiNT for the first
+time, with the installed programs, in ARAnyM.
+
+## Repeat it
+
+On Linux, with the source archive of coreutils (`prepare.sh` puts about 4 MB into the new folder):
+
+    test/coreutils/prepare.sh coreutils-9.7.tar.xz cutests
+
+Copy that folder to the Atari. There, as root, with perl, gawk, grep, diffutils, findutils, procps-ng, util-linux and bc
+installed:
+
+    bash cutests/run.sh results
+
+`results/results` has one line for each test, `results/logs` the output of those that didn't pass. All of them take about 40 minutes in
+ARAnyM. A file with some lines of `cutests/list` as the second argument runs only those.
+
+## Results
+
+| | coreutils 9.7-8 | 9.7-9 |
+| --- | --- | --- |
+| passed | 363 | 375 |
+| not for this system | 193 | 202 |
+| failed | 70 | 49 |
+
+The first column comes from two runs, because the tests written in Perl needed a second start. Part of the difference
+is the test setup: a few programs were missing there.
+
+**Corrected in 9.7-9** (details in [mint-gaps.md](mint-gaps.md)):
+
+- `cat file >> file` filled the disk
+- `rm -i` named a random file type, and write protection was not seen
+- `truncate` couldn't make a file longer, nor `cp` one with a hole at its end
+- `touch`, `cp -p`, `install -p` only set even seconds, and nothing before 1980
+- `tee -p` stopped with an error when the program behind it ended first
+- `seq` and `printf` read 0x10 as 1
+
+**Still failing, known reasons:**
+
+- Named pipes. MiNT keeps them in `/pipe`, with a link in the folder: `ls -F` and `stat` show a link, `mkfifo -m` can't
+  set the permissions, and a reader that comes first gets the end of the file at once (`cat-buf`, `reblock`, `stats`, `file-type`,
+  `classify`, `mknod`).
+- Links that point nowhere: a file can't be created through them ("File exists": `thru-dangling`, `dangling-symlink`,
+  `truncate-dangling-symlink`).
+- `tail -c 4096 /dev/zero` never ends: MiNT can't seek there.
+- `mv --exchange`, a lower limit of open files, core dumps: not in MiNT.
+- Different texts: names of signals, the message for an unknown option, sorting by the rules of a language.
+- Our setup has no `chroot`: tests that become another user (`setgid`, `special-bits`, `owned-by-other`...).
+
+Not looked into yet: `chgrp/from`, `chown/basic`, `cp/special-f`, `md5sum-parallel`, `factor-parallel`, `split/r-chunk`,
+`timeout-parameters`, `touch/trailing-slash`, and `tail` with `pipe-f`, `retry` and `symlink`.
