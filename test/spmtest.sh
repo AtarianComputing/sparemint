@@ -253,6 +253,9 @@ printf 'puts [expr {2**100}]; puts [exec echo hi]; puts [string length [zlib dec
 [ "$(timeout 20 tclsh t.tcl | tr '\n' ' ')" = "1267650600228229401496703205376 hi 3000 09:23 hello " ] && echo "tcl OK"
 printf 'log_user 0; set timeout 20\nspawn sh -c {stty -echo; read -p "secret: " s; stty echo erase ^H; r=$?; echo; echo "len ${#s} $r"; stty -a; exit 7}\nexpect "secret: "; send "abcd\\r"; expect eof\nputs "[string match *abcd* $expect_out(buffer)] [regexp {len 4 0} $expect_out(buffer)] [regexp {erase = \\^H} $expect_out(buffer)] [lindex [wait] 3]"\n' > t.exp
 [ "$(timeout 60 expect t.exp)" = "0 1 1 7" ] && echo "expect and stty OK" || timeout 60 expect t.exp
+printf '<title>a</title><p>one<p>two <b>x<i>y</b></i>' | tidy -q -asxhtml 2>/dev/null | grep -q '<p>two <b>x<i>y</i></b></p>' && echo "tidy OK"
+mkdir pmd; printf 'MAILDIR=%s/pmd\nDEFAULT=$MAILDIR/rest\n:0:\n* ^Subject:.*mint\nmint\n' $PWD > pmrc; for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do printf 'From: a@b\nSubject: mint %s\nMessage-ID: <%s@x>\n\nbody %s\n' $i $i $i | procmail $PWD/pmrc 2>/dev/null & done; wait
+printf 'From: a@b\nSubject: other\n\nx\n' | procmail $PWD/pmrc 2>/dev/null; [ "$(grep -c '^body' pmd/mint) $(grep -c '^Subject' pmd/rest) $(formail -s cat < pmd/mint | grep -c '^Message-ID')" = "20 1 20" ] && echo "procmail OK"
 printf 'int f(int x){return x*2;}\n' > sub/b.c; printf 'int f(int);int main(void){return f(21)!=42;}\n' > m.c
 printf 'all:\n\t@if (exit 1); then :; fi; (cd sub && $(MAKE) -f ../sub.mk) || exit 1\n\tgcc m.c sub/libb.a -o m\n' > Makefile
 printf 'libb.a: b.o\n\tar rcs libb.a b.o\nb.o: b.c\n\tgcc -c b.c\n' > sub.mk
