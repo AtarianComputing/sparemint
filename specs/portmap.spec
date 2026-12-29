@@ -35,6 +35,10 @@ Internet. pmap_dump shows the list.
 %setup -q -n portmap-%{version}
 # only needed for /etc/hosts.allow, which we don't have
 sed -i '/tcpd\.h/d' pmap_check.c
+# its perror() writes to syslog, and without syslogd mintlib's syslog() calls
+# perror(): once is enough
+sed -i 's/^	syslog(LOG_ERR, "%s: %m", what);/	static int busy;\n	if (busy) return;\n	busy = 1;\n&\n	busy = 0;/' portmap.c
+grep -q 'static int busy' portmap.c
 # the process number for "portmap stop", while it is still root
 sed -i 's,^	check_startup();,	{ FILE *f = fopen("/var/run/portmap.pid"\, "w"); if (f) { fprintf(f\, "%d\\n"\, (int) getpid()); fclose(f); } }\n&,' portmap.c
 grep -q 'portmap.pid' portmap.c
@@ -76,7 +80,8 @@ cat > $D/etc/rc.d/portmap <<'EOF'
 #!/bin/sh
 # /etc/rc.d/portmap: start or stop portmap. At boot: chmod +x this file
 case "$1" in
-start)	echo "Starting portmap"; /usr/sbin/portmap ;;
+# without the list of the last time: those services are gone
+start)	echo "Starting portmap"; rm -f /var/run/portmap_mapping; /usr/sbin/portmap ;;
 stop)	[ -f /var/run/portmap.pid ] && kill "$(cat /var/run/portmap.pid)" ;;
 *)	echo "usage: $0 start|stop" >&2; exit 1 ;;
 esac
