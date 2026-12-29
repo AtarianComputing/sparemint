@@ -36,6 +36,10 @@ in Finnish time. Details are in the commit messages and in
 - For mail and the web: fetchmail 6.6.10, procmail 3.24, tidy 5.8.0 and w3m 0.5.3 with the garbage
   collector it needs (gc 8.2.12, which knows MiNT now). fetchmail got 25 mails over TLS from a small
   server in Tcl and procmail sorted them, all on MiNT.
+- ncurses builds on MiNT itself now, in 7 hours and 14 minutes (ARAnyM, without memory protection,
+  because of the kernel stop above). The same 3982 files as in our package, and all descriptions of
+  terminals are identical. One difference in the code: configure can try poll() and nanosleep() on
+  MiNT, so that build uses them where ours uses select().
 
 **Decided**
 - The next packages: gdb, cmake, ccache, Tcl and expect; fetchmail, procmail, w3m and tidy; an NFS
