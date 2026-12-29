@@ -5,6 +5,25 @@ decided, and where the project stood in the evening. Newest day first, times
 in Finnish time. Details are in the commit messages and in
 [findings.md](findings.md); what MiNT lacks is in [mint-gaps.md](mint-gaps.md).
 
+## 29 December 2026
+
+**Done**
+- The set with the faster openssl and the 15 packages that contain it is built from
+  scratch: 240 packages for 68020 and up and 75 for the 68000, none failed.
+
+## 28 December 2026
+
+**Done**
+- OpenSSL's own tests for the changed parts pass on MiNT in ARAnyM (68040): big
+  numbers, RSA, elliptic curves, ML-KEM and the test files for keys. 720 comparisons with
+  the plain C code give the same results on a 68030 and a 68060 in Hatari.
+- The kernel stop in `changedrv()` can be repeated now: a script that copies many files while
+  short programs end in the background stopped the machine in 7 of 7 tries, usually after about
+  13 seconds. Simpler versions of it don't, so the exact condition is still open.
+
+**Broke, and why**
+- The PC that builds everything went to sleep again and again, so the build took 14 hours instead of 2.5.
+
 ## 27 December 2026
 
 **Done**
@@ -22,6 +41,20 @@ in Finnish time. Details are in the commit messages and in
 - The native ncurses build stopped again after 7 hours with "In changedrv() called from
   terminate", like the day before and again in `cp`, while it copied the finished files.
   That copy alone, 15 times on the same disk, works. Not explained yet.
+- Petr's Falcon 030 can't reach public HTTPS servers
+  ([issue 4](https://github.com/AtarianComputing/sparemint/issues/4)). With TLS 1.2 it is
+  the time: GitHub's server closes the connection 60 seconds after it was opened, and the
+  Falcon needs about 75, 51 of them for the certificates. With TLS 1.3 the server
+  resets after 12 seconds, and that isn't explained.
+- A reason for the long times is on our side. OpenSSL multiplies 32-bit numbers to 64 bits
+  all the time; a 68020 to 68040 has an instruction for it and a 68060 doesn't. GCC makes our
+  programs for all of them and calls a function every time instead. openssl has its own
+  inner loops now and chooses them by the processor. On a Falcon 030 in Hatari, an RSA 2048
+  check takes 0.28 instead of 3.2 seconds, P-256 3.1 instead of 12.8, and X25519 1.9 instead
+  of 3.1. Hatari counts the new instruction too short, so a real Falcon gains less.
+
+**Decided**
+- The faster multiplication goes into openssl only. The compiler's settings stay as they are.
 
 ## 26 December 2026
 
