@@ -48,6 +48,12 @@ in Finnish time. Details are in the commit messages and in
 **Broke, and why**
 - The clean build found that cmake wants the number of processors from a constant that only the test
   toolchain here had. It uses 1 on MiNT now.
+- The install test stopped at a check with a loop that only computes. That is the freeze in
+  mint-gaps.md: the kernel's process list, read from the emulator, shows the loop running and everything
+  else waiting for a timer. The packages that are already online do the same. The check uses a loop
+  with system calls now.
+- procmail and fetchmail passed alone, but not in the complete test: procmail refuses rules in a folder
+  that everyone may write to, and the test had made such a folder.
 - The check that all sources can be downloaded failed for rhash now and then. The clock of the
   Linux part of the PC was two days behind after all the sleeping, and one of GitHub's servers had
   a certificate newer than that. Nothing was wrong with the package.
