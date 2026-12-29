@@ -1,0 +1,17 @@
+mintlib declares in6addr_any but does not have it (SpareMiNT 2)
+
+--- a/unix/tclUnixSock.c
++++ a/unix/tclUnixSock.c
+@@ -11,6 +11,12 @@
+ 
+ #include "tclInt.h"
+ 
++#ifdef __MINT__
++/* missing in mintlib */
++static const struct in6_addr mint_in6addr_any;
++#define in6addr_any mint_in6addr_any
++#endif
++
+ /*
+  * Helper macros to make parts of this file clearer. The macros do exactly
+  * what they say on the tin. :-) They also only ever refer to their arguments

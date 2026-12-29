@@ -248,6 +248,10 @@ mkdir cmk; printf 'cmake_minimum_required(VERSION 3.10)\nproject(t C)\ninclude(C
 echo 'int f(void){return 0;}' > cmk/l.c; echo 'int f(void);int main(void){return f();}' > cmk/t.c
 timeout 300 cmake -S cmk -B cmk/b > cmk.log 2>&1 && timeout 100 cmake --build cmk/b >> cmk.log 2>&1 && [ "$(cat cmk/b/r)" = 1 ] && (cd cmk/b && ctest) >> cmk.log 2>&1 && echo "cmake OK" || tail -20 cmk.log
 n=0; for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do timeout 10 cmake -E env sh -c 'exit 0' || n=$((n+1)); done; [ $n = 0 ] && echo "cmake 20 programs OK"
+printf 'puts [expr {2**100}]; puts [exec echo hi]; puts [string length [zlib decompress [zlib compress [string repeat abc 1000]]]]; puts [clock format 1798529000 -timezone :Europe/Helsinki -format %%H:%%M]\nset srv [socket -server {apply {{c a p} {puts $c hello; close $c}}} -myaddr 127.0.0.1 0]; set c [socket 127.0.0.1 [lindex [fconfigure $srv -sockname] 2]]; fileevent $c readable {gets $c l; set got 1}; vwait got; puts $l\n' > t.tcl
+[ "$(timeout 20 tclsh t.tcl | tr '\n' ' ')" = "1267650600228229401496703205376 hi 3000 09:23 hello " ] && echo "tcl OK"
+printf 'log_user 0; set timeout 20\nspawn sh -c {stty -echo; read -p "secret: " s; stty echo erase ^H; r=$?; echo; echo "len ${#s} $r"; stty -a; exit 7}\nexpect "secret: "; send "abcd\\r"; expect eof\nputs "[string match *abcd* $expect_out(buffer)] [regexp {len 4 0} $expect_out(buffer)] [regexp {erase = \\^H} $expect_out(buffer)] [lindex [wait] 3]"\n' > t.exp
+[ "$(timeout 60 expect t.exp)" = "0 1 1 7" ] && echo "expect and stty OK" || timeout 60 expect t.exp
 printf 'int f(int x){return x*2;}\n' > sub/b.c; printf 'int f(int);int main(void){return f(21)!=42;}\n' > m.c
 printf 'all:\n\t@if (exit 1); then :; fi; (cd sub && $(MAKE) -f ../sub.mk) || exit 1\n\tgcc m.c sub/libb.a -o m\n' > Makefile
 printf 'libb.a: b.o\n\tar rcs libb.a b.o\nb.o: b.c\n\tgcc -c b.c\n' > sub.mk
