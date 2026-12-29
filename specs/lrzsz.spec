@@ -5,7 +5,7 @@
 Summary:        File transfer over a serial line: zmodem, ymodem, xmodem
 Name:           %{crossmint}%{pkgname}
 Version:        0.12.21
-Release:        2
+Release:        3
 License:        GPL-2.0-or-later
 Group:          Productivity/Networking/Other
 
@@ -18,6 +18,7 @@ BuildRoot:      %{_tmppath}/%{name}-root
 
 Source0: https://deb.debian.org/debian/pool/main/l/lrzsz/lrzsz_%{version}.orig.tar.gz
 Source1: patches/automake/mintelf-config.sub
+Patch90: patches/lrzsz/lrzsz-mint-names.patch
 
 %rpmint_essential
 BuildRequires:  make
@@ -32,6 +33,7 @@ them.
 %prep
 [ "%{buildroot}" == "/" -o "%{buildroot}" == "" ] && exit 1
 %setup -q -n lrzsz-990823
+%patch90 -p1
 for f in $(find . -name config.sub); do cp %{S:1} $f; done
 
 %build
@@ -109,6 +111,10 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Tue Dec 29 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Security: file names with a backslash or a drive (..\file, c:/file) no longer
+  lead out of the folder
+
 * Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Smaller programs: unused functions and tables are left out
 

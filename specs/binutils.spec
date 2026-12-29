@@ -7,7 +7,7 @@
 Summary:        GNU assembler, linker and other binary tools
 Name:           %{pkgname}
 Version:        2.42
-Release:        2
+Release:        3
 License:        GPL-3.0-or-later
 Group:          Development/Tools/Building
 URL:            https://github.com/freemint/m68k-atari-mint-binutils-gdb
@@ -17,6 +17,7 @@ Docdir:         %{_isysroot}%{_rpmint_target_prefix}/share/doc/packages
 BuildRoot:      %{_tmppath}/%{name}-root
 
 Source0: https://github.com/freemint/m68k-atari-mint-binutils-gdb/archive/%{commit}.tar.gz#/mint-binutils-%{commit}.tar.gz
+Patch90: patches/binutils/binutils-mint-names.patch
 
 %rpmint_build_arch
 
@@ -26,6 +27,7 @@ ELF format, from FreeMiNT's version of the GNU binutils. gcc needs them.
 
 %prep
 %setup -q -n m68k-atari-mint-binutils-gdb-%{commit}
+%patch90 -p1
 
 %build
 %rpmint_cflags
@@ -80,6 +82,10 @@ for i in as bfd binutils ctf-spec gprof ld sframe-spec; do
 done
 
 %changelog
+* Tue Dec 29 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Security: file names with a backslash or a drive (..\file, c:/file) no longer
+  lead out of the folder
+
 * Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Smaller programs: unused functions and tables are left out
 

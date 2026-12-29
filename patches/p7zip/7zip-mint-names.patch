@@ -1,0 +1,46 @@
+--- p7zip-16.02/CPP/7zip/UI/Common/ArchiveExtractCallback.cpp	2016-05-20 11:42:36.000000000 +0300
++++ p7zip-16.02.new/CPP/7zip/UI/Common/ArchiveExtractCallback.cpp	2026-12-29 21:55:04.112160818 +0200
+@@ -458,6 +458,10 @@ bool IsSafePath(const UString &path)
+ {
+   if (NName::IsAbsolutePath(path))
+     return false;
++  #ifdef __MINT__
++  if (path.Find(L'\\') >= 0 || (path.Len() > 1 && path[1] == L':'))
++    return false;
++  #endif
+ 
+   UStringVector parts;
+   SplitPathToParts(path, parts);
+--- p7zip-16.02/CPP/7zip/UI/Common/OpenArchive.cpp	2016-06-11 11:53:41.000000000 +0300
++++ p7zip-16.02.new/CPP/7zip/UI/Common/OpenArchive.cpp	2026-12-29 21:55:04.112160818 +0200
+@@ -907,6 +907,30 @@ HRESULT CArc::GetItem(UInt32 index, CRea
+           #endif
+       , item.PathParts);
+ 
++  #ifdef __MINT__
++  /* on MiNT '\' separates folders like '/', and "c:" is a drive: neither may
++     lead out of the folder */
++  {
++    UStringVector clean;
++    bool first = true;
++    FOR_VECTOR (k, item.PathParts)
++    {
++      UString part = item.PathParts[k];
++      part.Replace(L'\\', L'_');
++      if (part.IsEmpty() || part == L"." || part == L"..")
++        first = true;
++      else
++      {
++        if (first && part.Len() > 1 && part[1] == L':')
++          part.ReplaceOneCharAtPos(1, L'_');
++        first = false;
++      }
++      clean.Add(part);
++    }
++    item.PathParts = clean;
++  }
++  #endif
++
+   return S_OK;
+ }
+ 

@@ -1,0 +1,14 @@
+--- git-2.56.1/read-cache.c	2026-11-10 06:17:36.000000000 +0200
++++ git-2.56.1.new/read-cache.c	2026-12-29 21:55:05.172160805 +0200
+@@ -1013,6 +1013,11 @@ static enum verify_path_result verify_pa
+ {
+ 	char c = 0;
+ 
++#ifdef __MINT__
++	/* "c:" is a drive, a backslash separates folders */
++	if ((path[0] && path[1] == ':') || strchr(path, '\\'))
++		return PATH_INVALID;
++#endif
+ 	if (has_dos_drive_prefix(path))
+ 		return PATH_INVALID;
+ 

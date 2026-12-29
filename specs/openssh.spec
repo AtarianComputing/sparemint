@@ -5,7 +5,7 @@
 Summary:        Secure Shell client and server (remote login program)
 Name:           %{pkgname}
 Version:        10.6p2
-Release:        6
+Release:        7
 License:        BSD-2-Clause AND MIT
 Group:          Productivity/Networking/SSH
 
@@ -18,6 +18,7 @@ BuildRoot:      %{_tmppath}/%{name}-root
 
 Source0: https://cdn.openbsd.org/pub/OpenBSD/OpenSSH/portable/%{pkgname}-%{version}.tar.gz
 Patch0:  patches/openssh/openssh-10.6p2-mint.patch
+Patch90: patches/openssh/openssh-mint-names.patch
 
 BuildRequires:  cross-mintelf-zlib
 BuildRequires:  cross-mintelf-openssl
@@ -48,6 +49,7 @@ separation and the /var/empty chroot are used).
 [ "%{buildroot}" == "/" -o "%{buildroot}" == "" ] && exit 1
 %setup -q -n %{pkgname}-%{version}
 %patch0 -p1
+%patch90 -p1
 
 %build
 
@@ -155,6 +157,10 @@ fi
 %ghost %attr(0644,root,root) %config(noreplace) /etc/ssh/ssh_host_ed25519_key.pub
 
 %changelog
+* Tue Dec 29 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Security: file names with a backslash or a drive (..\file, c:/file) no longer
+  lead out of the folder
+
 * Sun Dec 27 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Rebuild with openssl
 

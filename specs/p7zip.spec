@@ -9,7 +9,7 @@ Name:           cross-mint-%{pkgname}
 Name:           %{pkgname}
 %endif
 Version:        16.02
-Release:        3
+Release:        4
 License:        LGPL-2.1-or-later
 Group:          Productivity/Archiving/Compression
 
@@ -27,6 +27,7 @@ Source2: patches/%{pkgname}/p7zip-p7zip.1
 Patch0: patches/%{pkgname}/p7zip-16.02-CVE-2017-17969.patch
 Patch1: patches/%{pkgname}/p7zip-CVE-2016-9296.patch
 Patch2: patches/%{pkgname}/p7zip-mint.patch
+Patch90: patches/p7zip/7zip-mint-names.patch
 
 %rpmint_essential
 %if "%{buildtype}" == "cross"
@@ -56,6 +57,7 @@ This package provides:
 %patch0 -p1
 %patch1 -p1
 %patch2 -p1
+%patch90 -p1
 
 sed -i s,444,644,g install.sh
 sed -i s,555,755,g install.sh
@@ -163,6 +165,10 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Tue Dec 29 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Security: file names with a backslash or a drive (..\file, c:/file) no longer
+  lead out of the folder
+
 * Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Smaller programs: unused functions and tables are left out
 

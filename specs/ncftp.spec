@@ -5,7 +5,7 @@
 Summary:        An easy FTP client
 Name:           %{crossmint}%{pkgname}
 Version:        3.2.7
-Release:        2
+Release:        3
 License:        ClArtistic
 Group:          Productivity/Networking/Ftp/Clients
 
@@ -18,6 +18,7 @@ BuildRoot:      %{_tmppath}/%{name}-root
 
 Source0: https://deb.debian.org/debian/pool/main/n/ncftp/ncftp_%{version}.orig.tar.xz
 Source1: patches/automake/mintelf-config.sub
+Patch90: patches/ncftp/ncftp-mint-names.patch
 
 %rpmint_essential
 BuildRequires:  make
@@ -31,6 +32,7 @@ whole folders; ncftpget and ncftpput do the same from scripts.
 %prep
 [ "%{buildroot}" == "/" -o "%{buildroot}" == "" ] && exit 1
 %setup -q -n %{pkgname}-%{version}
+%patch90 -p1
 for f in $(find . -name config.sub); do cp %{S:1} $f; done
 # configure asks the build machine what system it is
 sed -i 's/^os=`uname -s.*/os=freemint/; s/^arch=`uname -m.*/arch=m68k/' configure
@@ -105,6 +107,10 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Tue Dec 29 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Security: file names with a backslash or a drive (..\file, c:/file) no longer
+  lead out of the folder
+
 * Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Smaller programs: unused functions and tables are left out
 

@@ -5,7 +5,7 @@
 Summary:        Network programs: telnet, tftp, whois, hostname
 Name:           %{crossmint}%{pkgname}
 Version:        2.8
-Release:        3
+Release:        4
 License:        GPL-3.0-or-later
 Group:          Productivity/Networking/System
 
@@ -20,6 +20,7 @@ BuildRoot:      %{_tmppath}/%{name}-root
 Source0: https://ftp.gnu.org/gnu/%{pkgname}/%{pkgname}-%{version}.tar.gz
 Source1: patches/automake/mintelf-config.sub
 Patch0: patches/inetutils/inetutils-mint.patch
+Patch90: patches/inetutils/inetutils-mint-names.patch
 
 %rpmint_essential
 BuildRequires:  make
@@ -50,6 +51,7 @@ here are ftpd and tftpd.
 [ "%{buildroot}" == "/" -o "%{buildroot}" == "" ] && exit 1
 %setup -q -n %{pkgname}-%{version}
 %patch0 -p1
+%patch90 -p1
 for f in $(find . -name config.sub); do cp %{S:1} $f; done
 
 %build
@@ -189,6 +191,10 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Tue Dec 29 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Security: file names with a backslash or a drive (..\file, c:/file) no longer
+  lead out of the folder
+
 * Tue Dec 29 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Example for tftpd: /var/tftp, because new folders in / are not possible
 

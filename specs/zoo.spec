@@ -5,7 +5,7 @@
 Summary:        Pack Program
 Name:           %{crossmint}%{pkgname}
 Version:        2.10.1
-Release:        4
+Release:        5
 License:        Public Domain
 Group:          Productivity/Archiving/Compression
 
@@ -27,6 +27,7 @@ Patch5: patches/zoo/zoo-security_pathsize.patch
 Patch6: patches/zoo/zoo-security_parse.patch
 Patch7: patches/zoo/zoo-2.10-security-infinite_loop.patch
 Patch8: patches/zoo/zoo-fclose.patch
+Patch90: patches/zoo/zoo-mint-names.patch
 
 
 %rpmint_essential
@@ -56,6 +57,7 @@ for m in makefile Makefile; do if [ -f $m ]; then sed -i "s| /usr/include/[^ ]*|
 %patch6 -p1
 %patch7 -p1
 %patch8 -p1
+%patch90 -p2
 
 %build
 
@@ -124,6 +126,10 @@ done
 
 
 %changelog
+* Tue Dec 29 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Security: file names with a backslash or a drive (..\file, c:/file) no longer
+  lead out of the folder
+
 * Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Smaller programs: unused functions and tables are left out
 

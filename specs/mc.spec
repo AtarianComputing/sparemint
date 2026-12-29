@@ -8,7 +8,7 @@
 Summary:        Midnight Commander, a file manager with two panels
 Name:           %{crossmint}%{pkgname}
 Version:        4.8.33
-Release:        3
+Release:        4
 License:        GPL-3.0-or-later
 Group:          System/Base
 
@@ -23,6 +23,7 @@ Source0: http://ftp.midnight-commander.org/mc-%{version}.tar.xz
 Source1: patches/automake/mintelf-config.sub
 Source2: patches/mc/langinfo.h
 Patch0: patches/mc/mc-mint.patch
+Patch90: patches/mc/mc-mint-names.patch
 
 %rpmint_essential
 BuildRequires:  unzip
@@ -42,6 +43,7 @@ has an editor of its own, mcedit.
 [ "%{buildroot}" == "/" -o "%{buildroot}" == "" ] && exit 1
 %setup -q -n %{pkgname}-%{version}
 %patch0 -p1
+%patch90 -p1
 # "compare directories" has two buffers of this size on the stack
 sed -i 's/IO_BUFSIZE = 256 \* 1024/IO_BUFSIZE = 32 * 1024/' src/filemanager/ioblksize.h
 grep -q 'IO_BUFSIZE = 32 ' src/filemanager/ioblksize.h
@@ -136,6 +138,10 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Tue Dec 29 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Security: file names with a backslash or a drive (..\file, c:/file) no longer
+  lead out of the folder
+
 * Thu Dec 24 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Open zip files again: the helper called unzip with a path of the build machine
 

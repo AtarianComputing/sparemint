@@ -29,7 +29,6 @@ a52dec             2    Wed Dec 23 2026   Smaller programs: unused functions and
 asap               3    Wed Dec 23 2026   Smaller programs: unused functions and tables are left out
 db                 1    Wed Dec 23 2026   Smaller programs: unused functions and tables are left out
 freetype           2    Wed Dec 23 2026   Smaller programs: unused functions and tables are left out
-lha                1    Wed Dec 23 2026   Smaller programs: unused functions and tables are left out
 libaacplus         2    Wed Dec 23 2026   Smaller programs: unused functions and tables are left out
 libmetalink        3    Wed Dec 23 2026   Rebuild with libiconv
 libwmf             3    Wed Dec 23 2026   Smaller programs: unused functions and tables are left out
@@ -41,7 +40,6 @@ ping               2    Wed Dec 23 2026   Smaller programs: unused functions and
 povray             3    Wed Dec 23 2026   Smaller programs: unused functions and tables are left out
 smpeg              2    Wed Dec 23 2026   Smaller programs: unused functions and tables are left out
 traceroute         2    Wed Dec 23 2026   Smaller programs: unused functions and tables are left out
-unzip              1    Wed Dec 23 2026   Smaller programs: unused functions and tables are left out
 windom             2    Wed Dec 23 2026   Smaller programs: unused functions and tables are left out
 zip                1    Wed Dec 23 2026   Smaller programs: unused functions and tables are left out
 #

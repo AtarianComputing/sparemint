@@ -66,6 +66,12 @@ in Finnish time. Details are in the commit messages and in
   with system calls now.
 - procmail and fetchmail passed alone, but not in the complete test: procmail refuses rules in a folder
   that everyone may write to, and the test had made such a folder.
+- Unpackers and download programs wrote outside their folder when an archive or a server had names like
+  `..\file` or `c:/file`, or links to `u:/`. Nearly all of ours did: tar, unzip, 7za, wget, rsync and more. 23
+  packages are changed; what each did before and does now is in [file-names.md](file-names.md), the test in
+  `test/names`.
+- Python waited the whole time limit for every connection, and git didn't see the output of parallel jobs:
+  `poll()` ignores a request that asks for errors, too (mint-gaps.md).
 - thttpd ended after its first CGI program: another effect of the kernel's error numbers when a signal
   interrupts poll(). select() has it too, because mintlib builds it on poll() (mint-gaps.md).
 - thttpd and unfs3 let visitors out of their folder with names like `..\..\etc`, because `\` separates

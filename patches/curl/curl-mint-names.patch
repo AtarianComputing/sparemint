@@ -1,0 +1,28 @@
+--- curl-8.24.0/src/tool_cb_hdr.c	2026-12-09 08:46:17.000000000 +0200
++++ curl-8.24.0.new/src/tool_cb_hdr.c	2026-12-29 21:55:05.432160802 +0200
+@@ -202,6 +202,11 @@ static char *parse_filename(const char *
+   if(copy != p)
+     memmove(copy, p, strlen(p) + 1);
+ 
++#ifdef __MINT__
++  if(copy[0] && copy[1] == ':')
++    copy[1] = '_'; /* not a drive */
++#endif
++
+ #if defined(_WIN32) || defined(MSDOS)
+   {
+     char *sanitized;
+--- curl-8.24.0/src/tool_operhlp.c	2026-12-09 08:46:17.000000000 +0200
++++ curl-8.24.0.new/src/tool_operhlp.c	2026-12-29 21:55:05.432160802 +0200
+@@ -226,6 +226,11 @@ CURLcode get_url_file_name(char **filena
+       if(!*filename)
+         return CURLE_OUT_OF_MEMORY;
+ 
++#ifdef __MINT__
++      if((*filename)[0] && (*filename)[1] == ':')
++        (*filename)[1] = '_'; /* not a drive */
++#endif
++
+ #if defined(_WIN32) || defined(MSDOS)
+       {
+         char *sanitized;

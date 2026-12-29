@@ -5,7 +5,7 @@
 Summary:        Archiver for .arj files
 Name:           %{crossmint}%{pkgname}
 Version:        3.10.22
-Release:        4
+Release:        5
 License:        GPL-2.0-or-later
 Group:          Productivity/Archiving/Compression
 
@@ -34,6 +34,12 @@ Patch8:         patches/arj/arj-003_64_bit_clean.patch
 Patch9:         patches/arj/arj-004_parallel_build.patch
 Patch10:        patches/arj/arj-doc_refer_robert_k_jung.patch
 Patch11:        patches/arj/arj-strip.patch
+Patch80: patches/arj/arj-security_format.patch
+Patch81: patches/arj/arj-security-afl.patch
+Patch82: patches/arj/arj-security-traversal-dir.patch
+Patch83: patches/arj/arj-security-traversal-symlink.patch
+Patch84: patches/arj/arj-out-of-bounds-read.patch
+Patch90: patches/arj/arj-mint-names.patch
 
 
 %rpmint_essential
@@ -61,6 +67,12 @@ of DOS-like and UNIX-like platforms on a variety of architectures.
 %patch9 -p1
 %patch10 -p1
 %patch11 -p1
+%patch80 -p1
+%patch81 -p1
+%patch82 -p1
+%patch83 -p1
+%patch84 -p1
+%patch90 -p1
 
 cd gnu
 autoreconf -fiv
@@ -172,6 +184,11 @@ done
 
 
 %changelog
+* Tue Dec 29 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Security: file names with a backslash or a drive (..\file, c:/file) no longer
+  lead out of the folder
+- Security: the patches of Debian (CVE-2015-0556, CVE-2015-0557, CVE-2015-2782)
+
 * Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Smaller programs: unused functions and tables are left out
 

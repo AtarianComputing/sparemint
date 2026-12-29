@@ -5,7 +5,7 @@
 Summary:        Retrieve files from the World Wide Web using HTTP and FTP
 Name:           %{crossmint}%{pkgname}
 Version:        1.25.0
-Release:        6
+Release:        7
 License:        GPL-3.0-or-later
 Group:          Applications/Networking
 
@@ -25,6 +25,7 @@ Patch3: patches/wget/wget-fix-pod-syntax.patch
 Patch4: patches/wget/wget-errno-clobber.patch
 Patch5: patches/wget/wget-remove-env-from-shebang.patch
 Patch6: patches/wget/wget-do-not-propagate-credentials.patch
+Patch90: patches/wget/wget-mint-names.patch
 
 %rpmint_essential
 BuildRequires:  %{crossmint}libidn2
@@ -52,6 +53,7 @@ This can be done in script files or via the command line.
 %patch4 -p1
 %patch5 -p1
 %patch6 -p1
+%patch90 -p1
 
 autoreconf -fiv
 rm -rf autom4te.cache config.h.in.orig
@@ -181,6 +183,10 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Tue Dec 29 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Security: file names with a backslash or a drive (..\file, c:/file) no longer
+  lead out of the folder
+
 * Sun Dec 27 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Rebuild with openssl
 

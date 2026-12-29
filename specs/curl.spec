@@ -11,7 +11,7 @@ Name:           cross-mint-%{pkgname}
 Name:           %{pkgname}
 %endif
 Version:        8.24.0
-Release:        6
+Release:        7
 License:        curl
 Group:          Productivity/Networking/Web/Utilities
 
@@ -25,6 +25,7 @@ BuildRoot:      %{_tmppath}/%{name}-root
 # 8.17.0 is the last curl that builds with OpenSSL 1.1.1 (8.18.0 needs 3.0)
 Source0: https://curl.se/download/%{pkgname}-%{version}.tar.xz
 Source1: patches/automake/mintelf-config.sub
+Patch90: patches/curl/curl-mint-names.patch
 
 %rpmint_essential
 BuildRequires:  %{crossmint}libunistring
@@ -70,6 +71,7 @@ without user interaction or any kind of interactivity.
 
 %prep
 %setup -q -n %{pkgname}-%{version}
+%patch90 -p1
 
 # the release tarball needs no patches or autoreconf; only config.sub must
 # know mintelf
@@ -181,6 +183,10 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Tue Dec 29 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Security: file names with a backslash or a drive (..\file, c:/file) no longer
+  lead out of the folder
+
 * Sun Dec 27 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Rebuild with openssl
 

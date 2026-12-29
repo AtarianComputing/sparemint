@@ -5,7 +5,7 @@
 Summary:        GNU implementation of ((t)ape (ar)chiver)
 Name:           %{crossmint}%{pkgname}
 Version:        1.35
-Release:        3
+Release:        4
 License:        GPL-3.0-or-later
 Group:          Productivity/Archiving/Backup
 
@@ -38,6 +38,7 @@ Patch13:        patches/%{pkgname}/tar-bsc1202436.patch
 # tar has a one-byte out-of-bounds read that results in use of
 # uninitialized memory for a conditional jump
 Patch16:        patches/%{pkgname}/tar-fix-CVE-2022-48303.patch
+Patch90: patches/tar/tar-mint-names.patch
 
 %rpmint_essential
 BuildRequires:  autoconf
@@ -84,6 +85,7 @@ it may as well access remote devices or files.
 %patch12 -p1
 %patch13 -p1
 %patch16 -p1
+%patch90 -p1
 
 autoreconf -fiv
 rm -f build-aux/config.sub
@@ -190,6 +192,10 @@ done
 
 
 %changelog
+* Tue Dec 29 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Security: file names with a backslash or a drive (..\file, c:/file) no longer
+  lead out of the folder
+
 * Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Smaller programs: unused functions and tables are left out
 

@@ -7,7 +7,7 @@
 Summary:        Python Interpreter
 Name:           %{crossmint}%{pkgname}
 Version:        3.11.8
-Release:        5
+Release:        6
 License:        Python-2.0
 Group:          Development/Languages/Python
 
@@ -46,6 +46,7 @@ Patch19:        patches/python3/python3-mintnosharedmod.patch
 Patch20:        patches/python3/python3-mintsetupdist.patch
 Patch21:        patches/python3/python3-mint.patch
 Patch22:        patches/python3/python3-gc-align.patch
+Patch90: patches/python3/python3-mint-names.patch
 
 %rpmint_essential
 BuildRequires:  %{crossmint}bzip2-devel
@@ -116,6 +117,11 @@ The header files and the library to use Python inside a program of your own.
 %patch20 -p1
 %patch21 -p1
 %patch22 -p1
+%patch90 -p1
+# poll() on MiNT ignores a descriptor when more than reading and writing is
+# asked for (docs/mint-gaps.md); errors are reported anyway
+sed -i '/pollfd.events |= POLLERR;/d' Modules/socketmodule.c
+! grep -q 'events |= POLLERR' Modules/socketmodule.c
 
 # drop Autoconf version requirement
 sed -i 's/^AC_PREREQ/dnl AC_PREREQ/' configure.ac
@@ -313,6 +319,11 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Tue Dec 29 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- A connection with a time limit no longer waits until the limit
+- Security: file names with a backslash or a drive (..\file, c:/file) no longer
+  lead out of the folder
+
 * Sun Dec 27 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Rebuild with openssl
 

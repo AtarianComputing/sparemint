@@ -5,7 +5,7 @@
 Summary:        Version control: track changes to files and share them
 Name:           %{crossmint}%{pkgname}
 Version:        2.56.1
-Release:        6
+Release:        7
 License:        GPL-2.0-only
 Group:          Development/Tools/Version Control
 
@@ -19,6 +19,7 @@ BuildRoot:      %{_tmppath}/%{name}-root
 Source0: https://www.kernel.org/pub/software/scm/git/%{pkgname}-%{version}.tar.xz
 Source1: https://www.kernel.org/pub/software/scm/git/%{pkgname}-manpages-%{version}.tar.xz
 Patch0: patches/git/git-2.56-mint.patch
+Patch90: patches/git/git-mint-names.patch
 
 %rpmint_essential
 BuildRequires:  make
@@ -47,6 +48,11 @@ git 2.x is the last version for MiNT for now: git 3 needs Rust.
 [ "%{buildroot}" == "/" -o "%{buildroot}" == "" ] && exit 1
 %setup -q -n %{pkgname}-%{version}
 %patch0 -p1
+%patch90 -p1
+# poll() on MiNT ignores a descriptor when more than reading and writing is
+# asked for (docs/mint-gaps.md); POLLHUP is reported anyway
+sed -i 's/events = POLLIN | POLLHUP;/events = POLLIN;/' run-command.c
+! grep -q 'events = .*POLLHUP' run-command.c
 
 %build
 
@@ -174,6 +180,11 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Tue Dec 29 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Several jobs at once (submodules): the output of the jobs is read again
+- Security: file names with a backslash or a drive (..\file, c:/file) no longer
+  lead out of the folder
+
 * Sun Dec 27 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Rebuild with openssl
 

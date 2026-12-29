@@ -5,7 +5,7 @@
 Summary:        Fast file copying and synchronizing, locally or over a network
 Name:           %{crossmint}%{pkgname}
 Version:        3.5.2
-Release:        4
+Release:        5
 License:        GPL-3.0-or-later
 Group:          Productivity/Networking/Other
 
@@ -20,6 +20,7 @@ Source0: https://download.samba.org/pub/rsync/src/%{pkgname}-%{version}.tar.gz
 Source1: patches/automake/mintelf-config.sub
 Patch0: patches/rsync/rsync-no-openat.patch
 Patch1: patches/rsync/rsync-waitpid.patch
+Patch90: patches/rsync/rsync-mint-names.patch
 
 %rpmint_essential
 BuildRequires:  make
@@ -36,6 +37,7 @@ of files that changed, so repeated copies and backups are fast.
 %setup -q -n %{pkgname}-%{version}
 %patch0 -p1
 %patch1 -p1
+%patch90 -p1
 cp %{S:1} config.sub
 
 %build
@@ -117,6 +119,10 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Tue Dec 29 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Security: file names with a backslash or a drive (..\file, c:/file) no longer
+  lead out of the folder
+
 * Sun Dec 27 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Fix copies over ssh that sometimes never ended (nanosleep in mintlib)
 

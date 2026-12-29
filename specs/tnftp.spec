@@ -5,7 +5,7 @@
 Summary:        Enhanced FTP Client
 Name:           %{crossmint}%{pkgname}
 Version:        20260211
-Release:        3.5
+Release:        4
 License:        BSD-3-Clause
 Group:          Productivity/Networking/Ftp/Clients
 
@@ -19,6 +19,7 @@ BuildRoot:      %{_tmppath}/%{name}-root
 Source0: https://ftp.netbsd.org/pub/NetBSD/misc/tnftp/tnftp-%{version}.tar.gz
 Source1: patches/automake/mintelf-config.sub
 Patch0:  patches/tnftp/tnftp-mint.patch
+Patch90: patches/tnftp/tnftp-mint-names.patch
 
 %rpmint_essential
 BuildRequires:  %{crossmint}openssl
@@ -43,6 +44,7 @@ formerly called lukemftp.
 [ "%{buildroot}" == "/" -o "%{buildroot}" == "" ] && exit 1
 %setup -q -n %{pkgname}-%{version}
 %patch0 -p1
+%patch90 -p1
 
 autoreconf -fiv
 cp %{S:1} buildaux/config.sub
@@ -128,6 +130,10 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Tue Dec 29 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Security: file names with a backslash or a drive (..\file, c:/file) no longer
+  lead out of the folder
+
 * Sun Dec 27 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Rebuild with openssl
 

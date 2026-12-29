@@ -5,7 +5,7 @@
 Summary:        Archiving tool for arc achives
 Name:           %{crossmint}%{pkgname}
 Version:        5.21p
-Release:        4
+Release:        5
 License:        GPL-2.0
 Group:          Productivity/Archiving/Compression
 
@@ -19,6 +19,7 @@ BuildRoot:      %{_tmppath}/%{name}-root
 Source0:        %{pkgname}-%{version}.tar.gz
 
 Patch0: patches/arc/arc-time.patch
+Patch90: patches/arc/arc-mint-names.patch
 
 
 %rpmint_essential
@@ -36,6 +37,7 @@ individual files may be recovered intact.
 %setup -q -n %{pkgname}-%{version}
 
 %patch0 -p1
+%patch90 -p1
 
 %build
 
@@ -100,6 +102,10 @@ done
 
 
 %changelog
+* Tue Dec 29 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Security: file names with a backslash or a drive (..\file, c:/file) no longer
+  lead out of the folder
+
 * Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Smaller programs: unused functions and tables are left out
 
