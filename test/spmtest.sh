@@ -275,6 +275,14 @@ printf '#!/bin/sh\necho "Content-type: text/plain"; echo; echo "hello $QUERY_STR
 thttpd -p 8081 -d $PWD/www -c '/cgi/*' -nor -u nobody -i $PWD/th.pid; sleep 2; U=http://127.0.0.1:8081; n=0
 for i in 1 2 3 4 5; do [ "$(curl -s -m 60 "$U/cgi/h?$i")" = "hello $i" ] && n=$((n+1)); done; curl -s $U/big | cmp - www/big && [ $n = 5 ] && echo "thttpd OK"
 [ "$(curl -s -u joe:x $U/s/)" = secret ] && [ "$(curl -s -u joe:y -o /dev/null -w '%{http_code}' $U/s/)" = 401 ] && echo "thttpd password OK"; kill $(cat th.pid)
+timeout 60 tcpdump -i lo0 -n -c 4 -w cap.pcap tcp > /dev/null 2>&1 & p=$!; sleep 3; tcpdump -i lo0 -c 1 2>&1 | grep -q "once at a time" && r=1 || r=; tclsh << 'Q'
+socket -server {apply {{c a p} {close $c}}} -myaddr 127.0.0.1 1177; set s [socket -async 127.0.0.1 1177]; after 2000 {set x 1}; vwait x
+Q
+wait $p; [ "$r" = 1 ] && tcpdump -n -r cap.pcap 2>/dev/null | grep -q '127.0.0.1.1177: Flags .S.' && echo "tcpdump OK"
+{ echo '%!PS-Adobe-3.0'; echo '%%Pages: 4'; echo '%%EndComments'; for i in 1 2 3 4; do printf '%%%%Page: %s %s\n(P%s) pop showpage\n' $i $i $i; done; echo '%%Trailer'; echo '%%EOF'; } > b.ps; [ "$(psbook -q b.ps | grep -o '(P[1-4])' | tr -d '\n()P')" = 4123 ] && [ "$(psnup -q -2 b.ps | grep -c '^%%Page:')" = 2 ] && echo "psutils OK"
+[ "$(printf 'h\303\244\303\237\n' | recode utf8..atarist | od -An -tx1 | tr -d ' ')" = 68849e0a ] && echo "recode OK"
+[ "$(printf 'teh house\ncolour\n' | ispell -l | tr '\n' ' ')" = 'teh colour ' ] && [ -s /usr/lib/ispell/american.hash ] && echo "ispell OK"
+(PATH=/usr/games:$PATH; [ "$(primes 1 20 | tr '\n' ' ')" = '2 3 5 7 11 13 17 19 ' ] && [ -n "$(fortune)" ] && printf 'no\nin\nquit\nyes\n' | timeout 60 adventure | grep -q 'shiny brass lamp' && echo "games OK")
 cat > names.py <<'Q'
 import tarfile,zipfile,io
 N=['..\\evil','u:/tmp/evil','n\\in','good']
