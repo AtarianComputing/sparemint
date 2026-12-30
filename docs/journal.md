@@ -55,6 +55,7 @@ in Finnish time. Details are in the commit messages and in
   mint.cnf. It starts with init, ssh and XaAES, and the old system starts again afterwards, unchanged.
 - gawk's own tests, nearly 600 of them. One real error: a script that writes to more than 250 files
   stopped, because FreeMiNT says "no memory" there and not "too many files". For the next set.
+- The tests of tar (244) and patch (49) found nothing to correct.
 
 **Decided**
 - bash 5.3 becomes the default without asking around; the old version stays for those who need it.

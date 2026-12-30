@@ -76,3 +76,24 @@ Most of those "not for this system" need languages with UTF-8 or Japanese charac
 - diffutils, `large-subopt`: expected to fail, the output is the same as on Linux. `colors`: bash crashes after a very wide
   `printf` ([mint-gaps.md](mint-gaps.md)).
 - gzip, `reference`: our gzip writes "Atari" as the system into the file, the test wants "Unix".
+
+## bash, gawk, tar and patch
+
+Also on 30 December 2026, each with its own tests:
+
+| | passed | not for this system | failed |
+| --- | --- | --- | --- |
+| bash 5.3.20 | 55 groups of 86 | | 31, see below |
+| gawk 5.4.2 | nearly all of about 600 | | about 20, see below |
+| tar 1.35 | 181 of 244 | 58 | 5 |
+| patch 2.8.1 | 43 of 49 | 2 | 4 |
+
+- **bash:** `read -t` was wrong in two ways and is corrected ([mint-gaps.md](mint-gaps.md)). The others: run as root, signals with
+  other names, no languages with UTF-8, `printf %F` (mintlib), a limit of open files that can't be lowered.
+- **gawk:** a script that writes to more than 250 files stopped. Corrected in 5.4.2-4. The others: no languages with UTF-8,
+  hexadecimal numbers with a fraction or in the input (mintlib), no `/dev/pty*`.
+- **tar:** no error that we have to correct. One name with a backslash, one message with other words, one where the file's time decides
+  within a second, one that expects "File shrank" and gets "file changed". `incr08` (incremental backup, the same folder
+  named in two ways) lists files twice and is not explained yet. The tests with files over 8 GB can't run on MiNT.
+- **patch:** two are on the authors' own list of known failures and fail on Linux as well; the other two are named pipes and links
+  that point nowhere, as above.
