@@ -31,7 +31,7 @@ t() {
 	if [ "$got" = "$want" ] && [ "$rc" = 0 ]; then ok=$((ok + 1)); say "OK      ${sec}s"
 	elif grep -qi "$nomem" "$W/err" "$W/out"; then
 		mem=$((mem + 1)); say "NO MEMORY  ${sec}s, $(free) KB free now"
-		say "    messages: $(head -c 400 "$W/err")"
+		say "    messages: $(cat "$W/err" "$W/out" | tr -d '\r' | head -c 400)"
 	else
 		bad=$((bad + 1)); say "FAILED  ${sec}s"
 		say "    exit code $rc, expected: $want"
@@ -137,14 +137,16 @@ sig() { openssl genpkey -algorithm ed25519 -out work/k && openssl pkey -in work/
 	openssl pkeyutl -sign -rawin -inkey work/k -in work/numbers -out work/sig && openssl pkeyutl -verify -rawin -pubin -inkey work/pub -in work/numbers -sigfile work/sig; }
 t "openssl: sign and verify" "Signature Verified Successfully" sig
 # two root certificates of Let's Encrypt, signed with RSA 4096 and with P-384
-crt() { for i in 4042bcee.0 0b9bc432.0; do openssl verify -check_ss_sig -CAfile usr/share/certs/$i usr/share/certs/$i || return; done | sed 's/.* //' | tr '\n' ' '; }
+# (openssl and curl are the largest programs here: with little memory they run
+# alone, not at the same time as the other end of a pipe)
+crt() { : > work/c2; for i in 4042bcee.0 0b9bc432.0; do openssl verify -check_ss_sig -CAfile usr/share/certs/$i usr/share/certs/$i > work/c1; r=$?; sed 's/.*: OK$/OK/' work/c1 >> work/c2; [ $r = 0 ] || break; done; tr '\n' ' ' < work/c2; return $r; }
 t "openssl: check certificates" "OK OK " crt
 sq() { rm -f work/d; sqlite3 work/d "create table t(a integer primary key, b); with recursive c(x) as (select 1 union all select x+1 from c where x<2000) insert into t select x, x*x from c; select sum(b), count(*) from t; pragma integrity_check;" | tr '\n' ' '; }
 t "sqlite: 2000 rows" "2668667000|2000 ok " sq
 
 if [ "$1" = net ]; then
 	say "== Network"
-	net() { curl -sS --capath usr/share/certs https://atariancomputing.github.io/sparemint/ | grep -c '<title>SpareMiNT 2 packages</title>'; }
+	net() { curl -sS --capath usr/share/certs -o work/page https://atariancomputing.github.io/sparemint/ || { r=$?; cat work/page 2>/dev/null; return $r; }; grep -c '<title>SpareMiNT 2 packages</title>' work/page; }
 	t "curl: a page over https" 1 net
 fi
 
