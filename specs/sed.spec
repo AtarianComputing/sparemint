@@ -5,7 +5,7 @@
 Summary:        A Stream-Oriented Non-Interactive Text Editor
 Name:           %{crossmint}%{pkgname}
 Version:        4.10
-Release:        2
+Release:        3
 License:        GPL-3.0-or-later
 Group:          System/Base
 
@@ -59,7 +59,7 @@ CONFIGURE_FLAGS="--host=${TARGET} --prefix=%{_rpmint_target_prefix} ${CONFIGURE_
 	--sysconfdir=/etc
 	--disable-nls
 	--disable-threads
-	--without-included-regex
+	--with-included-regex
 	--config-cache
 "
 STACKSIZE="-Wl,-stack,256k"
@@ -158,6 +158,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Wed Dec 30 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Searching while ignoring case works in s/// (the I flag), with sed's own search code
+
 * Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Smaller programs: unused functions and tables are left out
 

@@ -24,6 +24,17 @@ in Finnish time. Details are in the commit messages and in
   worked, `tee -p` stopped with an error, `seq` and `printf` misread hexadecimal numbers, and `touch`,
   `cp -p` and `install -p` only set even seconds. For the next set.
 - tar, cpio and gzip keep the exact time of a file, for the same reason.
+- Then the tests of sed, grep, diffutils and gzip, 267 of them. One real error: sed didn't replace
+  while ignoring case (`s/A/x/I`). It uses its own search code now, not the old one of the C library.
+  bash crashed in three of these tests, because the C library's `printf()` can't do very wide output
+  (mint-gaps.md).
+
+**Broke, and why**
+- The first correction of `tee -p` used `poll()`, which doesn't report on MiNT that the program behind a
+  pipe has ended: `tail -f file | head` didn't stop any more. Its own tests found it before it was
+  published. It waits with `select()` again.
+- The first clean build of the next set lost bzip2 to a memory error of WSL while reading drive C:, and
+  nine packages with it. The build reads from the Linux disk now.
 
 ## 29 December 2026
 

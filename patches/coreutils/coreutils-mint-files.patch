@@ -14,6 +14,21 @@
      {
        if (fstatat (fd, file, st, flag) == 0)
          return 0;
+--- coreutils-9.7/src/timeout.c
++++ new/src/timeout.c
+@@ -448,7 +448,11 @@
+ static bool
+ disable_core_dumps (void)
+ {
+-#if HAVE_PRCTL && defined PR_SET_DUMPABLE
++#ifdef __MINT__
++  /* there are none */
++  return true;
++
++#elif HAVE_PRCTL && defined PR_SET_DUMPABLE
+   if (prctl (PR_SET_DUMPABLE, 0) == 0)
+     return true;
+ 
 --- coreutils-9.7/src/chown-core.c
 +++ new/src/chown-core.c
 @@ -261,6 +261,11 @@
@@ -44,24 +59,22 @@
                if (in_pos < lseek (STDOUT_FILENO, 0, whence))
 --- coreutils-9.7/src/iopoll.c
 +++ new/src/iopoll.c
-@@ -24,7 +24,7 @@
-    and/or are already using poll (linux).  On macOS we know poll()
-    doesn't work on 10.5, while it does work on >= 11 at least. */
- #if defined _AIX || defined __sun \
--    || defined __linux__ || defined __ANDROID__ \
-+    || defined __linux__ || defined __ANDROID__ || defined __MINT__ \
-     || __ENVIRONMENT_MAC_OS_X_VERSION_MIN_REQUIRED__ >= 110000
- # define IOPOLL_USES_POLL 1
-   /* Check we've not enabled gnulib's poll module
-@@ -85,6 +85,8 @@
+@@ -124,6 +124,15 @@
          continue;
        if (ret == 0 && ! block)
          return 0;
++#ifdef __MINT__
++      /* select() can wake up early and say that the time is over.
++         poll() would do that as well, and doesn't see a closed output.  */
 +      if (ret == 0)
-+        continue;               /* MiNT can wake up early */
++        {
++          usleep (20000);
++          continue;
++        }
++#endif
        affirm (0 < ret);
-       if (pfds[0].revents) /* input available or pipe closed indicating EOF; */
-         return 0;          /* should now be able to read() without blocking  */
+       if (0 <= fdin && FD_ISSET (fdin, &fds))    /* input available or EOF; */
+         return 0;          /* should now be able to read() without blocking */
 --- coreutils-9.7/src/system.h
 +++ new/src/system.h
 @@ -108,6 +108,54 @@

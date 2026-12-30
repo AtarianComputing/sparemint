@@ -9,7 +9,7 @@ Name:           cross-mint-%{pkgname}
 Name:           %{pkgname}
 %endif
 Version:        1.4.21
-Release:        2
+Release:        3
 License:        GPL-3.0-or-later
 Group:          Development/Languages/Other
 
@@ -63,7 +63,7 @@ EOF
 %rpmint_cflags
 
 CONFIGURE_FLAGS="--host=${TARGET} --prefix=%{_rpmint_target_prefix} ${CONFIGURE_FLAGS_AMIGAOS}
-	--without-included-regex
+	--with-included-regex
 "
 STACKSIZE="-Wl,-stack,256k"
 
@@ -129,6 +129,9 @@ done
 
 
 %changelog
+* Wed Dec 30 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- m4's own search code instead of the old one in the C library
+
 * Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Smaller programs: unused functions and tables are left out
 

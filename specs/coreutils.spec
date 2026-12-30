@@ -5,7 +5,7 @@
 Summary:        GNU Core Utilities
 Name:           %{crossmint}%{pkgname}
 Version:        9.7
-Release:        9
+Release:        10
 License:        GPL-3.0-or-later
 Group:          System/Base
 
@@ -263,6 +263,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Wed Dec 30 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- timeout doesn't warn about core dumps, which MiNT doesn't have
+
 * Wed Dec 30 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - rm -i names the right kind of file and sees write protection
 - cat file >> file ends with an error instead of filling the disk

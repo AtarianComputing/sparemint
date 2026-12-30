@@ -54,3 +54,23 @@ The first column comes from two runs with 5 more tests and a setup that lacked a
 
 Not looked into yet: `cp/special-f`, `md5sum-parallel`, `factor-parallel`, `split/r-chunk`, `timeout-parameters`,
 `touch/trailing-slash`, and `tail` with `pipe-f`, `retry` and `symlink`.
+
+## sed, grep, diffutils and gzip
+
+Their tests work in the same way: `test/gnutests/prepare.sh` and `run.sh`. On 30 December 2026:
+
+| | passed | not for this system | failed |
+| --- | --- | --- | --- |
+| sed 4.10 | 54 | 18 | 1 |
+| grep 3.12 | 63 | 63 | 1 |
+| diffutils 3.12 | 25 | 6 | 2 |
+| gzip 1.15 | 31 | 2 | 1 |
+
+Most of those "not for this system" need languages with UTF-8 or Japanese characters.
+
+- sed didn't replace while ignoring case (`s/A/x/I`). Corrected in 4.10-3, which uses sed's own search code. The one that
+  still fails is a calculator written in sed: right, but too slow now (over 150 seconds, 5 before).
+- grep, `triple-backref`: expected with this search code (glibc bug 11053).
+- diffutils, `large-subopt`: expected to fail, the output is the same as on Linux. `colors`: bash crashes after a very wide
+  `printf` ([mint-gaps.md](mint-gaps.md)).
+- gzip, `reference`: our gzip writes "Atari" as the system into the file, the test wants "Unix".
