@@ -22,12 +22,11 @@ ARAnyM. A file with some lines of `cutests/list` as the second argument runs onl
 
 | | coreutils 9.7-8 | 9.7-9 |
 | --- | --- | --- |
-| passed | 363 | 375 |
-| not for this system | 193 | 202 |
-| failed | 70 | 49 |
+| passed | 363 | 383 |
+| not for this system | 193 | 193 |
+| failed | 70 | 45 |
 
-The first column comes from two runs, because the tests written in Perl needed a second start. Part of the difference
-is the test setup: a few programs were missing there.
+The first column comes from two runs with 5 more tests and a setup that lacked a few programs, so the two can't be compared one to one.
 
 **Corrected in 9.7-9** (details in [mint-gaps.md](mint-gaps.md)):
 
@@ -35,6 +34,7 @@ is the test setup: a few programs were missing there.
 - `rm -i` named a random file type, and write protection was not seen
 - `truncate` couldn't make a file longer, nor `cp` one with a hole at its end
 - `touch`, `cp -p`, `install -p` only set even seconds, and nothing before 1980
+- `chown --from=OLD NEW file` and `chgrp --from` never worked
 - `tee -p` stopped with an error when the program behind it ended first
 - `seq` and `printf` read 0x10 as 1
 
@@ -50,5 +50,7 @@ is the test setup: a few programs were missing there.
 - Different texts: names of signals, the message for an unknown option, sorting by the rules of a language.
 - Our setup has no `chroot`: tests that become another user (`setgid`, `special-bits`, `owned-by-other`...).
 
-Not looked into yet: `chgrp/from`, `chown/basic`, `cp/special-f`, `md5sum-parallel`, `factor-parallel`, `split/r-chunk`,
-`timeout-parameters`, `touch/trailing-slash`, and `tail` with `pipe-f`, `retry` and `symlink`.
+- `chgrp/from` needs a user with the number 1.
+
+Not looked into yet: `cp/special-f`, `md5sum-parallel`, `factor-parallel`, `split/r-chunk`, `timeout-parameters`,
+`touch/trailing-slash`, and `tail` with `pipe-f`, `retry` and `symlink`.

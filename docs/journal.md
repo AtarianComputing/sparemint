@@ -15,11 +15,12 @@ in Finnish time. Details are in the commit messages and in
 - The reason for the corrected file names: on MiNT, a name like `..\file` or `c:/file` in an archive or
   from a server led out of the folder. 23 packages check for it now ([file-names.md](file-names.md)
   has the tests, and what is left as it is).
-- coreutils' own tests, 626 of them, ran on MiNT for the first time (coreutils-tests.md). They found errors that installing
-  and using the programs had not shown. Corrected in coreutils: `cat file >> file` filled the disk,
-  `truncate` couldn't make a file longer, `rm -i` named a random file type and didn't see write
-  protection, `tee -p` stopped with an error, `seq` and `printf` misread hexadecimal numbers, and
-  `touch`, `cp -p` and `install -p` only set even seconds.
+- coreutils' own tests, more than 600 of them, ran on MiNT for the first time
+  ([coreutils-tests.md](coreutils-tests.md)). They found errors that installing and using the programs
+  had not shown. Corrected in coreutils: `cat file >> file` filled the disk, `truncate` couldn't make a
+  file longer, `rm -i` named a random file type and didn't see write protection, `chown --from` never
+  worked, `tee -p` stopped with an error, `seq` and `printf` misread hexadecimal numbers, and `touch`,
+  `cp -p` and `install -p` only set even seconds. For the next set.
 - tar, cpio and gzip keep the exact time of a file, for the same reason.
 
 ## 29 December 2026

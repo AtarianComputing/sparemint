@@ -270,6 +270,7 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 - touch, cp -p and install -p set odd seconds and times before 1980
 - tee -p doesn't stop when the program behind it ends
 - seq and printf understand hexadecimal numbers
+- chown --from and chgrp --from work
 
 * Tue Dec 29 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - stty can change settings again, it refused all of them on MiNT
