@@ -20,15 +20,15 @@ ARAnyM. A file with some lines of `cutests/list` as the second argument runs onl
 
 ## Results
 
-| | coreutils 9.7-8 | 9.7-9 |
+| | coreutils 9.7-8 | 9.7-10 |
 | --- | --- | --- |
-| passed | 363 | 383 |
+| passed | 363 | 386 |
 | not for this system | 193 | 193 |
-| failed | 70 | 45 |
+| failed | 70 | 42 |
 
 The first column comes from two runs with 5 more tests and a setup that lacked a few programs, so the two can't be compared one to one.
 
-**Corrected in 9.7-9** (details in [mint-gaps.md](mint-gaps.md)):
+**Corrected in 9.7-10** (details in [mint-gaps.md](mint-gaps.md)):
 
 - `cat file >> file` filled the disk
 - `rm -i` named a random file type, and write protection was not seen
@@ -52,8 +52,10 @@ The first column comes from two runs with 5 more tests and a setup that lacked a
 
 - `chgrp/from` needs a user with the number 1.
 
+- `sort-NaN-infloop` has 60 seconds and needs 40 to 60 in ARAnyM.
+
 Not looked into yet: `cp/special-f`, `md5sum-parallel`, `factor-parallel`, `split/r-chunk`, `timeout-parameters`,
-`touch/trailing-slash`, and `tail` with `pipe-f`, `retry` and `symlink`.
+`touch/trailing-slash`, `tail/pipe-f2`.
 
 ## sed, grep, diffutils and gzip
 
