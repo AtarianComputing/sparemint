@@ -1,14 +1,14 @@
 %define pkgname bash
 
-%define baseversion 4.4
-%define patchlevel .23
+%define baseversion 5.3
+%define patchlevel .20
 
 %rpmint_header
 
 Summary:        The GNU Bourne-Again Shell
 Name:           %{crossmint}%{pkgname}
 Version:        %{baseversion}%{patchlevel}
-Release:        8
+Release:        1
 License:        GPL-3.0-or-later
 Group:          System/Shells
 
@@ -24,53 +24,29 @@ Source1:        patches/automake/mintelf-config.sub
 Source2:        patches/bash/bash-dot.bashrc
 Source3:        patches/bash/bash-dot.profile
 
-Patch0:         patches/bash/bash-4.4-patches/bash44-001
-Patch1:         patches/bash/bash-4.4-patches/bash44-002
-Patch2:         patches/bash/bash-4.4-patches/bash44-003
-Patch3:         patches/bash/bash-4.4-patches/bash44-004
-Patch4:         patches/bash/bash-4.4-patches/bash44-005
-Patch5:         patches/bash/bash-4.4-patches/bash44-006
-Patch6:         patches/bash/bash-4.4-patches/bash44-007
-Patch7:         patches/bash/bash-4.4-patches/bash44-008
-Patch8:         patches/bash/bash-4.4-patches/bash44-009
-Patch9:         patches/bash/bash-4.4-patches/bash44-010
-Patch10:        patches/bash/bash-4.4-patches/bash44-011
-Patch11:        patches/bash/bash-4.4-patches/bash44-012
-Patch12:        patches/bash/bash-4.4-patches/bash44-013
-Patch13:        patches/bash/bash-4.4-patches/bash44-014
-Patch14:        patches/bash/bash-4.4-patches/bash44-015
-Patch15:        patches/bash/bash-4.4-patches/bash44-016
-Patch16:        patches/bash/bash-4.4-patches/bash44-017
-Patch17:        patches/bash/bash-4.4-patches/bash44-018
-Patch18:        patches/bash/bash-4.4-patches/bash44-019
-Patch19:        patches/bash/bash-4.4-patches/bash44-020
-Patch20:        patches/bash/bash-4.4-patches/bash44-021
-Patch21:        patches/bash/bash-4.4-patches/bash44-022
-Patch22:        patches/bash/bash-%{baseversion}.dif
-Patch23:        patches/bash/bash-2.03-manual.patch
-Patch24:        patches/bash/bash-4.0-security.patch
-Patch25:        patches/bash/bash-4.3-2.4.4.patch
-Patch26:        patches/bash/bash-3.0-evalexp.patch
-Patch27:        patches/bash/bash-3.0-warn-locale.patch
-Patch28:        patches/bash/bash-4.3-decl.patch
-Patch29:        patches/bash/bash-4.3-include-unistd.dif
-Patch30:        patches/bash/bash-3.2-printf.patch
-Patch31:        patches/bash/bash-4.3-loadables.dif
-Patch32:        patches/bash/bash-4.1-completion.dif
-Patch33:        patches/bash/bash-4.0-setlocale.dif
-Patch34:        patches/bash/bash-4.3-winch.dif
-Patch35:        patches/bash/bash-4.1-bash.bashrc.dif
-Patch36:        patches/bash/bash-man2html-no-timestamp.patch
-Patch37:        patches/bash/bash-4.3-perl522.patch
-Patch38:        patches/bash/bash-4.3-extra-import-func.patch
-Patch39:        patches/bash/bash-4.4-paths.patch
-Patch40:        patches/bash/bash-4.4-profile.patch
-Patch41:        patches/bash/bash-4.4-mint.patch
-Patch42:        patches/bash/bash-cross-comp.patch
-# SpareMiNT: cap CHILD_MAX, MiNT reports unlimited (endless loop in bgp_resize)
-Patch43:        patches/bash/bash-4.4-childmax.patch
-# official patch 23: the package was called 4.4.23 without it
-Patch44:        patches/bash/bash-4.4-patches/bash44-023
+Patch0:         patches/bash/bash-5.3-patches/bash53-001
+Patch1:         patches/bash/bash-5.3-patches/bash53-002
+Patch2:         patches/bash/bash-5.3-patches/bash53-003
+Patch3:         patches/bash/bash-5.3-patches/bash53-004
+Patch4:         patches/bash/bash-5.3-patches/bash53-005
+Patch5:         patches/bash/bash-5.3-patches/bash53-006
+Patch6:         patches/bash/bash-5.3-patches/bash53-007
+Patch7:         patches/bash/bash-5.3-patches/bash53-008
+Patch8:         patches/bash/bash-5.3-patches/bash53-009
+Patch9:         patches/bash/bash-5.3-patches/bash53-010
+Patch10:        patches/bash/bash-5.3-patches/bash53-011
+Patch11:        patches/bash/bash-5.3-patches/bash53-012
+Patch12:        patches/bash/bash-5.3-patches/bash53-013
+Patch13:        patches/bash/bash-5.3-patches/bash53-014
+Patch14:        patches/bash/bash-5.3-patches/bash53-015
+Patch15:        patches/bash/bash-5.3-patches/bash53-016
+Patch16:        patches/bash/bash-5.3-patches/bash53-017
+Patch17:        patches/bash/bash-5.3-patches/bash53-018
+Patch18:        patches/bash/bash-5.3-patches/bash53-019
+Patch19:        patches/bash/bash-5.3-patches/bash53-020
+Patch20:        patches/bash/bash-5.3-mint.patch
+# SpareMiNT: system rc files and paths as in bash 4.4
+Patch21:        patches/bash/bash-5.3-config.patch
 
 %rpmint_essential
 BuildRequires:  %{crossmint}readline
@@ -104,51 +80,28 @@ Again shell.
 %prep
 [ "%{buildroot}" == "/" -o "%{buildroot}" == "" ] && exit 1
 %setup -q -n %{pkgname}-%{baseversion}
-%patch0 -p1
-%patch1 -p1
-%patch2 -p1
-%patch3 -p1
-%patch4 -p1
-%patch5 -p1
-%patch6 -p1
-%patch7 -p1
-%patch8 -p1
-%patch9 -p1
-%patch10 -p1
-%patch11 -p1
-%patch12 -p1
-%patch13 -p1
-%patch14 -p1
-%patch15 -p1
-%patch16 -p1
-%patch17 -p1
-%patch18 -p1
-%patch19 -p1
-%patch20 -p1
-%patch21 -p1
-%patch44 -p1
-%patch22 -p1
-%patch23 -p1
-%patch24 -p1
-%patch25 -p1
-%patch26 -p1
-%patch27 -p1
-%patch28 -p1
-%patch29 -p1
-%patch30 -p1
-%patch31 -p1
-%patch32 -p1
-%patch33 -p1
-%patch34 -p1
-%patch35 -p1
-%patch36 -p1
-%patch37 -p1
-%patch38 -p1
-%patch39 -p1
-%patch40 -p1
-%patch41 -p1
-%patch42 -p1
-%patch43 -p1
+%patch -P 0 -p0
+%patch -P 1 -p0
+%patch -P 2 -p0
+%patch -P 3 -p0
+%patch -P 4 -p0
+%patch -P 5 -p0
+%patch -P 6 -p0
+%patch -P 7 -p0
+%patch -P 8 -p0
+%patch -P 9 -p0
+%patch -P 10 -p0
+%patch -P 11 -p0
+%patch -P 12 -p0
+%patch -P 13 -p0
+%patch -P 14 -p0
+%patch -P 15 -p0
+%patch -P 16 -p0
+%patch -P 17 -p0
+%patch -P 18 -p0
+%patch -P 19 -p0
+%patch -P 20 -p1
+%patch -P 21 -p1
 
 autoconf
 rm -rf autom4te.cache config.h.in.orig
@@ -169,10 +122,10 @@ COMMON_CFLAGS+=" -DIMPORT_FUNCTIONS_DEF=0"
 COMMON_CFLAGS+=" -fcommon"
 STACKSIZE="-Wl,-stack,256k"
 
-# bash's own allocator (its default): with mintlib's, texts that grow bit by bit
-# waste a lot of memory. configure of libunistring: 41 MB and 20 minutes,
-# with this 5.5 MB and 7 minutes
-SYSMALLOC="--with-bash-malloc=yes"
+# mintlib's allocator: bash 4.4 wasted a lot of memory with it, 5.3 doesn't.
+# configure of libunistring: 452 seconds and 3.1 MB, with bash's own 499
+# seconds and 5.9 MB
+SYSMALLOC="--without-gnu-malloc --without-bash-malloc"
 READLINE="--with-installed-readline"
 
 COMMON_CONFIGURE_FLAGS="--host=${TARGET} --prefix=%{_rpmint_target_prefix} ${CONFIGURE_FLAGS_AMIGAOS}
@@ -385,7 +338,7 @@ fi
 %rpmint_uninstall_info %{pkgname}
 %if "%{buildtype}" != "cross"
 if [ "$1" = 0 ]; then
-        grep -v '^/bin/bash' /etc/shells | grep -v '^/bin/rbash' > /etc/shells.new
+        grep -v '^/bin/bash$' /etc/shells | grep -v '^/bin/rbash' > /etc/shells.new
         mv /etc/shells.new /etc/shells
 	chmod 644 /etc/shells
 fi
@@ -413,6 +366,10 @@ fi
 
 
 %changelog
+* Wed Dec 30 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- bash 5.3 with the official patches 1 to 20. bash 4.4 is in the package bash44, as /bin/bash44
+- The MiNT patch comes from 4.4; the endless loop after a background job is solved upstream now
+
 * Sun Dec 27 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Official patch 23 was missing: Ctrl-C while a file is being sourced no longer ends the shell
 

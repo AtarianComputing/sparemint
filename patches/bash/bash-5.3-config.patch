@@ -1,0 +1,49 @@
+SpareMiNT settings, as bash 4.4 had them (openSUSE's bash-4.4.dif and
+rpmint's paths/profile patches): /etc/bash.bashrc (also for ssh sessions)
+and /etc/bash.bash_logout, profiles for non-interactive login shells,
+mail in /var/spool/mail.
+
+--- a/config.h.in
++++ b/config.h.in
+@@ -246,7 +246,7 @@
+ 
+ /* System paths */
+ 
+-#define DEFAULT_MAIL_DIRECTORY "/usr/spool/mail"
++#define DEFAULT_MAIL_DIRECTORY "/var/spool/mail"
+ 
+ /* Characteristics of the system's header files and libraries that affect
+    the compilation environment. */
+--- a/config-top.h
++++ b/config-top.h
+@@ -18,6 +18,8 @@
+    along with Bash.  If not, see <http://www.gnu.org/licenses/>.
+ */
+ 
++#define NON_INTERACTIVE_LOGIN_SHELLS
++
+ /* Define CONTINUE_AFTER_KILL_ERROR if you want the kill command to
+    continue processing arguments after one of them fails.  This is
+    what POSIX.2 specifies. */
+@@ -92,10 +94,10 @@
+ #define DEFAULT_BASHRC "~/.bashrc"
+ 
+ /* System-wide .bashrc file for interactive shells. */
+-/* #define SYS_BASHRC "/etc/bash.bashrc" */
++#define SYS_BASHRC "/etc/bash.bashrc"
+ 
+ /* System-wide .bash_logout for login shells. */
+-/* #define SYS_BASH_LOGOUT "/etc/bash.bash_logout" */
++#define SYS_BASH_LOGOUT "/etc/bash.bash_logout"
+ 
+ /* Define this to make non-interactive shells begun with argv[0][0] == '-'
+    run the startup files when not in posix mode. */
+@@ -105,7 +107,7 @@
+    sshd and source the .bashrc if so (like the rshd behavior).  This checks
+    for the presence of SSH_CLIENT or SSH2_CLIENT in the initial environment,
+    which can be fooled under certain not-uncommon circumstances. */
+-/* #define SSH_SOURCE_BASHRC */
++#define SSH_SOURCE_BASHRC
+ 
+ /* Define if you want the case-toggling operators (~[~]) and the
+    `capcase' variable attribute (declare -c). */

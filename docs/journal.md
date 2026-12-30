@@ -34,6 +34,13 @@ in Finnish time. Details are in the commit messages and in
   the 68000. Pushed in the morning.
 - On a real Falcon 060 the last test archive passes 24 of 25 checks. The one for bash failed because the
   machine's own `BASH_ENV` file printed an empty line; the test clears that setting now.
+- For the set after the next one: the package bash is 5.3.20 now, with /bin/sh. bash 4.4 stays available
+  beside it, as /bin/bash44 in the package bash44. 5.3's own tests give the same results as four days
+  ago. It uses the C library's allocator, 4.4 its own: each is the better one for that version.
+
+**Decided**
+- bash 5.3 becomes the default without asking around; the old version stays for those who need it.
+- dash as /bin/sh becomes an option when installing with EasyMiNT 2.
 
 **Broke, and why**
 - The first correction of `tee -p` used `poll()`, which doesn't report on MiNT that the program behind a

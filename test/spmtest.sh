@@ -284,6 +284,10 @@ wait $p; [ "$r" = 1 ] && tcpdump -n -r cap.pcap 2>/dev/null | grep -q '127.0.0.1
 [ "$(printf 'teh house\ncolour\n' | ispell -l | tr '\n' ' ')" = 'teh colour ' ] && [ -s /usr/lib/ispell/american.hash ] && echo "ispell OK"
 (PATH=/usr/games:$PATH; [ "$(primes 1 20 | tr '\n' ' ')" = '2 3 5 7 11 13 17 19 ' ] && [ -n "$(fortune)" ] && printf 'no\nin\nquit\nyes\n' | timeout 60 adventure | grep -q 'shiny brass lamp' && echo "games OK")
 [ "$(echo aBc | sed 's/b/x/I; s/(c)/-\1/Ig' -E)" = 'ax-c' ] && [ "$(printf 'a\nb\nc\n' > /tmp/tl; timeout 20 sh -c 'tail -f /tmp/tl | head -n2' | tr -d '\n')" = ab ] && echo "sed ignoring case, tail and head OK"
+for b in bash:5.3 sh:5.3 bash44:4.4; do [ "$(${b%:*} -c 'a=(1 2 3); for i in "${a[@]}"; do ((s+=i)); done; (sleep 1 & wait); x=$(cat <<X
+$(seq 3000)
+X
+); echo "${BASH_VERSION%.*} $s ${#x} $( (exit 5) || echo $?)"')" = "${b#*:} 6 13892 5" ] && echo "${b%:*} OK"; done; grep -q '^/bin/bash44$' /etc/shells && grep -q '^/bin/bash$' /etc/shells && echo "login shells OK"
 (mkdir cu; cd cu; echo x > a; timeout 20 cat a >> a 2>/dev/null; [ $? = 1 ] && [ $(stat -c %s a) = 2 ] && truncate -s 5000 a && [ $(stat -c %s a) = 5000 ] && echo n | rm -i a 2>&1 | grep -q "remove regular file 'a'" && [ -f a ] && [ "$(seq 0xF 0x10 | tr '\n' ' ')" = '15 16 ' ] && timeout 60 sh -c 'sleep 3 | tee -p b | true' && echo "coreutils files OK")
 (mkdir ti; cd ti; touch -d @1000000001 a; touch -d @61 b; cp -p a c; tar cf t.tar a b; ls a b | cpio -o -H newc > t.cpio 2>/dev/null; gzip -k a; mkdir x y; tar xf t.tar -C x; (cd y; cpio -im < ../t.cpio 2>/dev/null); rm a; gunzip a.gz; [ "$(stat -c %Y a b c x/a x/b y/a y/b | tr '\n' ' ')" = '1000000001 61 1000000001 1000000001 61 1000000001 61 ' ] && echo "file times OK" || stat -c '%Y %n' a b c x/* y/*)
 cat > names.py <<'Q'

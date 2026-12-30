@@ -1,0 +1,115 @@
+--- a/builtins/Makefile.in
++++ b/builtins/Makefile.in
+@@ -190,6 +190,10 @@ gen-helpfiles.o: gen-helpfiles.c
+ 	$(RM) $@
+ 	$(CC_FOR_BUILD) -c $(CCFLAGS_FOR_BUILD) $<
+ 
++tmpbuiltins.o: tmpbuiltins.c
++	$(RM) $@
++	$(CC_FOR_BUILD) -c $(CCFLAGS_FOR_BUILD) $<
++
+ gen-helpfiles:	tmpbuiltins.o gen-helpfiles.o
+ 	$(CC_FOR_BUILD) $(LDFLAGS_FOR_BUILD) -o $@ gen-helpfiles.o tmpbuiltins.o $(LIBS_FOR_BUILD)
+ 
+--- a/builtins/gen-helpfiles.c
++++ b/builtins/gen-helpfiles.c
+@@ -26,11 +26,12 @@
+ #  include <config.h>
+ #else	/* CROSS_COMPILING */
+ /* A conservative set of defines based on POSIX/SUS3/XPG6 */
+-#  define HAVE_UNISTD_H
+-#  define HAVE_STRING_H
+-#  define HAVE_STDLIB_H
++#  define HAVE_UNISTD_H 1
++#  define HAVE_STRING_H 1
++#  define HAVE_STDLIB_H 1
+ 
+-#  define HAVE_RENAME
++#  define HAVE_RENAME 1
++#  include <stdint.h>
+ #endif /* CROSS_COMPILING */
+ 
+ #if defined (HAVE_UNISTD_H)
+--- a/builtins/read.def
++++ b/builtins/read.def
+@@ -478,7 +478,7 @@ read_builtin (WORD_LIST *list)
+   input_is_tty = 1;
+ #endif
+   if (input_is_tty == 0)
+-#ifndef __CYGWIN__
++#if !defined(__CYGWIN__) && !defined(__MINT__)
+     input_is_pipe = fd_ispipe (fd);
+ #else
+     input_is_pipe = 1;
+--- a/execute_cmd.c
++++ b/execute_cmd.c
+@@ -5116,6 +5116,12 @@ execute_builtin (sh_builtin_func_t *buil
+       discard_unwind_frame ("eval_builtin");
+     }
+ 
++#ifdef __MINT__
++  /* Clear any output errors from redirected builtins.  */
++  clearerr (stdout);
++  clearerr (stderr);
++#endif
++
+   return (result);
+ }
+ 
+--- a/jobs.c
++++ b/jobs.c
+@@ -355,7 +355,7 @@ static int jobs_list_frozen;
+ 
+ static char retcode_name_buffer[64];
+ 
+-#if !defined (_POSIX_VERSION)
++#if !defined (_POSIX_VERSION) && !defined (__MINT__)
+ 
+ /* These are definitions to map POSIX 1003.1 functions onto existing BSD
+    library functions and system calls. */
+--- a/lib/sh/getenv.c
++++ b/lib/sh/getenv.c
+@@ -97,7 +97,11 @@ _getenv (const char *name)
+ 
+ /* SUSv3 says argument is a `char *'; BSD implementations disagree */
+ int
++#ifdef __MINT__
++putenv (const char *str)	/* as mintlib declares it */
++#else
+ putenv (char *str)
++#endif
+ {
+   SHELL_VAR *var;
+   char *name, *value;
+--- a/lib/sh/oslib.c
++++ b/lib/sh/oslib.c
+@@ -218,6 +218,8 @@ killpg (pid_t pgrp, int sig)
+ }
+ #endif /* !HAVE_KILLPG */
+ 
++#ifndef __MINT__
++/* We really have a bogus mkfifo, want to hide it tho'.  */
+ #if !defined (HAVE_MKFIFO) && defined (PROCESS_SUBSTITUTION)
+ int
+ mkfifo (char *path, mode_t mode)
+@@ -229,6 +231,7 @@ mkfifo (char *path, mode_t mode)
+ #endif /* !S_IFIFO */
+ }
+ #endif /* !HAVE_MKFIFO && PROCESS_SUBSTITUTION */
++#endif /* not __MINT__ */
+ 
+ #define DEFAULT_MAXGROUPS 64
+ #define MIN_MAXGROUPS 32	/* work around macOS issue */
+--- a/redir.c
++++ b/redir.c
+@@ -60,7 +60,9 @@
+ 
+ /* FreeBSD 13 can reliably handle atomic writes at this capacity without
+    hanging. */
+-#if __FreeBSD__ && !defined (HEREDOC_PIPESIZE)
++/* MiNT: pipes hold 4096 (u:/pipe) to 8191 bytes (pipe()). pipesize.h has the
++   build computer's 65536 when cross-compiling: here-documents would hang. */
++#if (__FreeBSD__ || __MINT__) && !defined (HEREDOC_PIPESIZE)
+ #  define HEREDOC_PIPESIZE 4096
+ #endif
+ 
