@@ -5,6 +5,17 @@ decided, and where the project stood in the evening. Newest day first, times
 in Finnish time. Details are in the commit messages and in
 [findings.md](findings.md); what MiNT lacks is in [mint-gaps.md](mint-gaps.md).
 
+## 30 December 2026
+
+**Done**
+- The set with the corrected file names, thttpd, portmap and unfs3 is built from scratch and passes
+  everything: all 184 checks of the install test in one run, the upgrade from the published set, the
+  68000 set, and the Falcon with a 68060 in Hatari (only awk's two known failures). 254 packages
+  for 68020 and up, 75 for the 68000. Pushed in the night.
+- The reason for the corrected file names: on MiNT, a name like `..\file` or `c:/file` in an archive or
+  from a server led out of the folder. 23 packages check for it now ([file-names.md](file-names.md)
+  has the tests, and what is left as it is).
+
 ## 29 December 2026
 
 **Done**
