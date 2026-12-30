@@ -34,7 +34,9 @@ in Finnish time. Details are in the commit messages and in
   the 68000. Pushed in the morning.
 - On a real Falcon 060 the last test archive passes 24 of 25 checks. The one for bash failed because the
   machine's own `BASH_ENV` file printed an empty line; the test clears that setting now.
-- For the set after the next one: the package bash is 5.3.20 now, with /bin/sh. bash 4.4 stays available
+- Online at 09:23, compared with the tested packages: the same, except for cmake (the build folder) and m4,
+  which was built with threads here and without them on GitHub. The published one was tested afterwards.
+- The package bash is 5.3.20 now, with /bin/sh. bash 4.4 stays available
   beside it, as /bin/bash44 in the package bash44. 5.3's own tests give the same results as four days
   ago. It uses the C library's allocator, 4.4 its own: each is the better one for that version.
   One test, left out last time, found two errors: `read -t` in sh waited for ever at a terminal, and in
@@ -42,6 +44,15 @@ in Finnish time. Details are in the commit messages and in
 - SpareMiNT 2 had no `ifconfig`, `route` and `mount_nfs`: they are part of FreeMiNT, and the test machine
   only talks to itself. New package mintnet-tools, built from FreeMiNT's source. Noticed while
   preparing the first installation on a Raven.
+- The set with bash 5.3, bash44, mintnet-tools and a new openssh passes everything: all 194 checks of the
+  install test in one run, the upgrade from the published set, the 68000 set (67 checks), and the
+  Falcon with a 68060 in Hatari (only awk's two known failures). 263 packages for 68020 and up, 76
+  for the 68000. Pushed in the afternoon.
+- Real Falcons with the archive of 29 December: 25 of 25 on a 68060. On a 68030 with 8 MB free 22, one
+  without enough memory, one that was also a lack of memory but looked like a wrong result, and https,
+  whose connection is still reset. The test reports missing memory properly now.
+- Tried in ARAnyM: SpareMiNT 2 in a folder of its own beside an EasyMiNT 1.9 system, chosen by a second
+  mint.cnf. It starts with init, ssh and XaAES, and the old system starts again afterwards, unchanged.
 
 **Decided**
 - bash 5.3 becomes the default without asking around; the old version stays for those who need it.
