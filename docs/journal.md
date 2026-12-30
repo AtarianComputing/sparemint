@@ -39,6 +39,9 @@ in Finnish time. Details are in the commit messages and in
   ago. It uses the C library's allocator, 4.4 its own: each is the better one for that version.
   One test, left out last time, found two errors: `read -t` in sh waited for ever at a terminal, and in
   bash it could give up too early at a pipe. Both corrected and checked with 40 calls.
+- SpareMiNT 2 had no `ifconfig`, `route` and `mount_nfs`: they are part of FreeMiNT, and the test machine
+  only talks to itself. New package mintnet-tools, built from FreeMiNT's source. Noticed while
+  preparing the first installation on a Raven.
 
 **Decided**
 - bash 5.3 becomes the default without asking around; the old version stays for those who need it.

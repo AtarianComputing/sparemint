@@ -13,7 +13,7 @@ openssl c-ares nghttp2 libssh2 libmetalink libarchive curl wget
 bash bash44 coreutils sed grep gawk findutils gzip tar cpio patch make file
 unzip zip pkgconf info tree elfutils rpm"
 # network set: user tables, TLS root certificates, FTP client, SSH
-NET="setup ca-certificates tnftp openssh"
+NET="setup ca-certificates tnftp openssh mintnet-tools"
 # boot set: init (MiNTOS), getty, login and account tools
 BOOT="mintos mingetty shadow"
 # Thorsten Otto's other ported specs (a few with fixes in specs/), in dependency
@@ -42,7 +42,7 @@ mintbin mintlib binutils gcc gdb cmake tcl ccache tidy procmail fetchmail gc w3m
 # libraries built above, so they come last
 SET68000="zlib bzip2 xz zstd ncurses readline expat popt gettext libiconv lua53
 sqlite3 db elfutils openssl c-ares nghttp2 libssh2 libidn2 libpsl libxml2
-bash dash coreutils sed grep gawk findutils diffutils gzip tar cpio patch file
+mintnet-tools bash dash coreutils sed grep gawk findutils diffutils gzip tar cpio patch file
 unzip zip pkgconf info tree which time bc less nano vim perl rpm
 curl wget openssh tnftp inetutils shadow sudo mintos mingetty
 e2fsprogs util-linux procps-ng psmisc sysklogd cronie logrotate"

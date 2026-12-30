@@ -289,6 +289,7 @@ $(seq 3000)
 X
 ); echo "${BASH_VERSION%.*} $s ${#x} $( (exit 5) || echo $?)"')" = "${b#*:} 6 13892 5" ] && echo "${b%:*} OK"; done; grep -q '^/bin/bash44$' /etc/shells && grep -q '^/bin/bash$' /etc/shells && echo "login shells OK"
 for b in bash sh; do [ "$(timeout -k 2 20 $b -c 'read -t 1 a < /dev/tty; echo $?; (sleep 1; echo x) | { read -t 4 a; echo $a; }; (sleep 1; echo y) | { read -t 4 a; echo $a; }' < /dev/null 2>/dev/null | tr '\n' ' ')" = '142 x y ' ] && echo "$b: read with a time limit OK"; done
+[ "$(ifconfig lo0 | sed -n 's/.*inet \([0-9.]*\) .*/\1/p')" = 127.0.0.1 ] && route | grep -q '^127.0.0.1 .* lo0' && netstat | grep -q 'TCP connections' && mount_nfs3 2>&1 | grep -q '^mount_nfs3 usage' && echo "network tools OK"
 (mkdir cu; cd cu; echo x > a; timeout 20 cat a >> a 2>/dev/null; [ $? = 1 ] && [ $(stat -c %s a) = 2 ] && truncate -s 5000 a && [ $(stat -c %s a) = 5000 ] && echo n | rm -i a 2>&1 | grep -q "remove regular file 'a'" && [ -f a ] && [ "$(seq 0xF 0x10 | tr '\n' ' ')" = '15 16 ' ] && timeout 60 sh -c 'sleep 3 | tee -p b | true' && echo "coreutils files OK")
 (mkdir ti; cd ti; touch -d @1000000001 a; touch -d @61 b; cp -p a c; tar cf t.tar a b; ls a b | cpio -o -H newc > t.cpio 2>/dev/null; gzip -k a; mkdir x y; tar xf t.tar -C x; (cd y; cpio -im < ../t.cpio 2>/dev/null); rm a; gunzip a.gz; [ "$(stat -c %Y a b c x/a x/b y/a y/b | tr '\n' ' ')" = '1000000001 61 1000000001 1000000001 61 1000000001 61 ' ] && echo "file times OK" || stat -c '%Y %n' a b c x/* y/*)
 cat > names.py <<'Q'
