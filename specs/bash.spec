@@ -47,6 +47,7 @@ Patch19:        patches/bash/bash-5.3-patches/bash53-020
 Patch20:        patches/bash/bash-5.3-mint.patch
 # SpareMiNT: system rc files and paths as in bash 4.4
 Patch21:        patches/bash/bash-5.3-config.patch
+Patch22:        patches/bash/bash-5.3-read-timeout.patch
 
 %rpmint_essential
 BuildRequires:  %{crossmint}readline
@@ -102,6 +103,7 @@ Again shell.
 %patch -P 19 -p0
 %patch -P 20 -p1
 %patch -P 21 -p1
+%patch -P 22 -p1
 
 autoconf
 rm -rf autom4te.cache config.h.in.orig

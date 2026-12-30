@@ -37,6 +37,8 @@ in Finnish time. Details are in the commit messages and in
 - For the set after the next one: the package bash is 5.3.20 now, with /bin/sh. bash 4.4 stays available
   beside it, as /bin/bash44 in the package bash44. 5.3's own tests give the same results as four days
   ago. It uses the C library's allocator, 4.4 its own: each is the better one for that version.
+  One test, left out last time, found two errors: `read -t` in sh waited for ever at a terminal, and in
+  bash it could give up too early at a pipe. Both corrected and checked with 40 calls.
 
 **Decided**
 - bash 5.3 becomes the default without asking around; the old version stays for those who need it.
