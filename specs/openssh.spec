@@ -5,7 +5,7 @@
 Summary:        Secure Shell client and server (remote login program)
 Name:           %{pkgname}
 Version:        10.6p2
-Release:        7
+Release:        8
 License:        BSD-2-Clause AND MIT
 Group:          Productivity/Networking/SSH
 
@@ -109,7 +109,11 @@ cat > %{buildroot}/etc/rc.d/sshd <<'EOF'
 #!/bin/sh
 # /etc/rc.d/sshd: start or stop the OpenSSH server
 case "$1" in
-start)	echo "Starting sshd"; /usr/sbin/sshd ;;
+start)	# a system that was copied, not installed, has no key of its own yet
+	[ -f /etc/ssh/ssh_host_ed25519_key ] || {
+		echo "Making a host key for sshd"
+		/usr/bin/ssh-keygen -q -t ed25519 -N '' -f /etc/ssh/ssh_host_ed25519_key; }
+	echo "Starting sshd"; /usr/sbin/sshd ;;
 stop)	[ -f /var/run/sshd.pid ] && kill "$(cat /var/run/sshd.pid)" ;;
 *)	echo "usage: $0 start|stop" >&2; exit 1 ;;
 esac
@@ -157,6 +161,9 @@ fi
 %ghost %attr(0644,root,root) %config(noreplace) /etc/ssh/ssh_host_ed25519_key.pub
 
 %changelog
+* Wed Dec 30 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- The start script makes the host key if there is none
+
 * Tue Dec 29 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Security: file names with a backslash or a drive (..\file, c:/file) no longer
   lead out of the folder
