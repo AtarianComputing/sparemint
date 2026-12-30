@@ -101,14 +101,15 @@ printf 'cd /tmp\nput /etc/ssl/ca-bundle.pem cert.copy\nls -l cert.copy\n' | sftp
 echo "-- sshd.log"; cat /tmp/sshd.log
 echo "== psmisc"
 cp /bin/sleep /tmp/spm-a-rather-long-name
-sleep 600 & sleep 601 & /tmp/spm-a-rather-long-name 602 &
+# by process number: bash 5.3 still knows a job that has ended by its %number
+sleep 600 & k1=$!; sleep 601 & k2=$!; /tmp/spm-a-rather-long-name 602 & k3=$!
 sleep 1
 pstree -p | head -12
 [ $(pstree | grep -c sleep) -ge 1 ] && echo "pstree OK"
 killall -v sleep 2>&1 | sort | sed 's/([0-9]*)/(PID)/'; sleep 1
-kill -0 %1 2>/dev/null || kill -0 %2 2>/dev/null || echo "killall by name OK"
-kill -0 %3 && echo "other program left alone OK"
-killall /tmp/spm-a-rather-long-name; sleep 1; kill -0 %3 2>/dev/null || echo "killall by path OK"
+kill -0 $k1 2>/dev/null || kill -0 $k2 2>/dev/null || echo "killall by name OK"
+kill -0 $k3 && echo "other program left alone OK"
+killall /tmp/spm-a-rather-long-name; sleep 1; kill -0 $k3 2>/dev/null || echo "killall by path OK"
 killall no-such-program; echo "killall rc=$? (1)"
 rm -f /tmp/spm-a-rather-long-name
 echo "== users and manuals"
