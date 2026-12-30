@@ -14,6 +14,9 @@ free() {
 PATH=$here/bin:$here/usr/bin; export PATH
 mkdir -p work; export TMPDIR=$here/work HOME=$here/work LC_ALL=C TERM=vt52
 export OPENSSL_CONF=/dev/null UNIXMODE=/brUs
+# files of this computer that bash would run before each script: what they print
+# would end up in the results
+unset BASH_ENV ENV SSH_CLIENT SSH2_CLIENT
 R=$here/result.txt W=$here/work
 ok=0 bad=0 skip=0 mem=0 n=0
 say() { echo "$*"; echo "$*" >> "$R"; }
