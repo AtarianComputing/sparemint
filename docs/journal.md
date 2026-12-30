@@ -15,6 +15,8 @@ in Finnish time. Details are in the commit messages and in
 - The reason for the corrected file names: on MiNT, a name like `..\file` or `c:/file` in an archive or
   from a server led out of the folder. 23 packages check for it now ([file-names.md](file-names.md)
   has the tests, and what is left as it is).
+- Online at 03:00, compared with the tested packages: the same, except for the build folder's name inside
+  cmake.
 - coreutils' own tests, more than 600 of them, ran on MiNT for the first time
   ([coreutils-tests.md](coreutils-tests.md)). They found errors that installing and using the programs
   had not shown. Corrected in coreutils: `cat file >> file` filled the disk, `truncate` couldn't make a
