@@ -1,0 +1,34 @@
+--- gawk-5.4.2/io.c
++++ new/io.c
+@@ -115,6 +115,13 @@
+ #define ENFILE EMFILE
+ #endif
+ 
++/* FreeMiNT says ENOMEM when a program has about 250 files open */
++#ifdef __MINT__
++#define TOO_MANY_FILES(e) ((e) == EMFILE || (e) == ENFILE || (e) == ENOMEM)
++#else
++#define TOO_MANY_FILES(e) ((e) == EMFILE || (e) == ENFILE)
++#endif
++
+ #if defined(VMS)
+ #include <ssdef.h>
+ #ifndef SS$_EXBYTLM
+@@ -486,7 +493,7 @@
+ 			/* IOBUF management: */
+ 			errno = 0;
+ 			fd = devopen(fname, binmode("r"));
+-			if (fd == INVALID_HANDLE && errno == EMFILE) {
++			if (fd == INVALID_HANDLE && TOO_MANY_FILES(errno)) {
+ 				close_one();
+ 				close_one();
+ 				fd = devopen(fname, binmode("r"));
+@@ -1062,7 +1069,7 @@
+ 
+ 		if (rp->output.fp == NULL && rp->iop == NULL) {
+ 			/* too many files open -- close one and try again */
+-			if (errno == EMFILE || errno == ENFILE)
++			if (TOO_MANY_FILES(errno))
+ 				close_one();
+ #ifdef VMS
+ 			/* Alpha/VMS V7.1+ C RTL is returning these instead

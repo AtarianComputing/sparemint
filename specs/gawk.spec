@@ -5,7 +5,7 @@
 Summary:        GNU awk
 Name:           %{crossmint}%{pkgname}
 Version:        5.4.2
-Release:        3
+Release:        4
 License:        GPL-3.0-or-later
 Group:          Productivity/Text/Utilities
 
@@ -22,6 +22,7 @@ Source0: https://ftp.gnu.org/gnu/gawk/gawk-%{version}.tar.xz
 Source1: patches/automake/mintelf-config.sub
 
 Patch2: patches/gawk/gawk-libexecdir.patch
+Patch3: patches/gawk/gawk-mint-files.patch
 
 %rpmint_essential
 BuildRequires:  %{crossmint}gmp
@@ -47,6 +48,7 @@ awk.
 # mintlib has no langinfo.h
 printf '#define CODESET 0\n#define nl_langinfo(x) "ASCII"\n' | tee langinfo.h > support/langinfo.h
 %patch2 -p1
+%patch3 -p1
 
 autoreconf -fiv
 rm -rf autom4te.cache
@@ -163,6 +165,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Wed Dec 30 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- Can write to any number of files at the same time (it stopped at 250)
+
 * Sun Dec 27 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Rebuild with readline 8.3-2: input could end at once at the first prompt
 

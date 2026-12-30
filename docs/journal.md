@@ -53,6 +53,8 @@ in Finnish time. Details are in the commit messages and in
   whose connection is still reset. The test reports missing memory properly now.
 - Tried in ARAnyM: SpareMiNT 2 in a folder of its own beside an EasyMiNT 1.9 system, chosen by a second
   mint.cnf. It starts with init, ssh and XaAES, and the old system starts again afterwards, unchanged.
+- gawk's own tests, nearly 600 of them. One real error: a script that writes to more than 250 files
+  stopped, because FreeMiNT says "no memory" there and not "too many files". For the next set.
 
 **Decided**
 - bash 5.3 becomes the default without asking around; the old version stays for those who need it.
