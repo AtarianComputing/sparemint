@@ -28,6 +28,12 @@ in Finnish time. Details are in the commit messages and in
   while ignoring case (`s/A/x/I`). It uses its own search code now, not the old one of the C library.
   bash crashed in three of these tests, because the C library's `printf()` can't do very wide output
   (mint-gaps.md).
+- The set with these corrections, tcpdump, psutils, recode, ispell and the games passes everything: all
+  192 checks of the install test in one run, the upgrade from the published set, the 68000 set, and the
+  Falcon with a 68060 in Hatari (only awk's two known failures). 260 packages for 68020 and up, 75 for
+  the 68000. Pushed in the morning.
+- On a real Falcon 060 the last test archive passes 24 of 25 checks. The one for bash failed because the
+  machine's own `BASH_ENV` file printed an empty line; the test clears that setting now.
 
 **Broke, and why**
 - The first correction of `tee -p` used `poll()`, which doesn't report on MiNT that the program behind a
