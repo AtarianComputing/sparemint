@@ -15,6 +15,8 @@ in Finnish time. Details are in the commit messages and in
   choice. Nothing changes unless you call it.
 - openssl had 6400 manual pages for programmers on every computer. They are in the new package
   openssl-doc; with them, rpm couldn't install openssl with 14 MB of memory. Now it can.
+- `apropos` and `whatis` never found anything: `makewhatis` in the package man looked for `/bin/gawk`. Corrected.
+  `tools/check-paths.py` now looks for such paths in the scripts of all packages; it was the only one.
 - rpm made a complete copy of itself in memory for every script of a package. It uses `vfork()` now. With
   14 MB, 48 packages were updated in one go (in the emulator); before, rpm stopped at bash. For the next set.
 - The updater for EasyMiNT 2 works in the emulator: signed index, download over HTTP, rpm one package

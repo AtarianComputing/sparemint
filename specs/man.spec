@@ -5,7 +5,7 @@
 Summary       : A set of documentation tools: man, apropos and whatis
 Name          : %{crossmint}%{pkgname}
 Version       : 1.5g
-Release       : 7
+Release       : 8
 License       : GPL-2.0-or-later
 Group         : System/Base
 
@@ -101,6 +101,14 @@ do
 	make install PREFIX=%{buildroot}%{_rpmint_sysroot}
 	
 	install -m 755 %{S:1} %{buildroot}%{_rpmint_sysroot}/etc/cron.weekly/makewhatis.cron
+	# the same here, and the manual pages are in /usr/share/man. One program per
+	# page instead of three (zcat is a script), and no folders
+	sed -i -e 's@^AWK=.*@AWK=/usr/bin/gawk@' -e 's@^DEFMANPATH=.*@DEFMANPATH=/usr/share/man@' \
+		-e 's@pipe_cmd = "zcat " filename@pipe_cmd = "exec gzip -dc " filename@' \
+		-e "s@find \\. -name '\*' @find . ! -type d @" -e 's@\\\.\\\\\\"\.\*/, "")@\\.\\\\["].*/, "")@' %{buildroot}%{_rpmint_sysroot}/usr/sbin/makewhatis
+	grep -c '^AWK=/usr/bin/gawk\|"exec gzip -dc "\|find \. ! -type d\|^DEFMANPATH=/usr/share/man' %{buildroot}%{_rpmint_sysroot}/usr/sbin/makewhatis | grep -x 4
+	# apropos "two words"
+	sed -i 's@^while \[ \$1 \]@while [ "$1" ]@' %{buildroot}%{_rpmint_sysroot}/usr/bin/apropos %{buildroot}%{_rpmint_sysroot}/usr/bin/whatis
 	install -m 755 %{S:2} %{buildroot}%{_rpmint_sysroot}/etc/cron.daily/makewhatis.cron
 	
 	mkdir -p %{buildroot}%{_rpmint_sysroot}/var/catman
@@ -119,7 +127,7 @@ do
 	
 	# symlinks for manpath
 	ln -sf man %{buildroot}%{_rpmint_sysroot}%{_rpmint_target_prefix}/bin/manpath
-	ln -sf man.1.gz %{buildroot}%{_rpmint_sysroot}%{_rpmint_target_prefix}/share/man/man1/manpath.1.gz
+	ln -sf man.1 %{buildroot}%{_rpmint_sysroot}%{_rpmint_target_prefix}/share/man/man1/manpath.1
 
 	make clean >/dev/null
 
@@ -177,6 +185,10 @@ rm -f %{_isysroot}/var/catman/X11/cat[123456789n]/*
 
 
 %changelog
+* Fri Jan 01 2027 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- makewhatis looked for /bin/gawk, so apropos and whatis never found anything. It is
+  faster now, and apropos accepts several words; man manpath works
+
 * Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Smaller programs: unused functions and tables are left out
 
