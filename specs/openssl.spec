@@ -8,7 +8,7 @@
 Summary:        Secure Sockets and Transport Layer Security
 Name:           %{crossmint}%{pkgname}
 Version:        3.5.10
-Release:        3
+Release:        4
 License:        Apache-2.0
 Group:          Productivity/Networking/Security
 
@@ -42,6 +42,18 @@ ssh use it. This package has the openssl program and the libraries.
 3.5 is a long-term version, with security fixes until April 2030. Left out,
 because nothing in SpareMiNT uses them: QUIC, DTLS, engines, SRP, CMP,
 timestamps, certificate transparency and binary-field curves.
+
+The manual pages for programmers are in the package openssl-doc.
+
+%if "%{buildtype}" != "cross"
+%package doc
+Summary:        Manual pages for programmers who use OpenSSL's libraries
+Group:          Documentation
+
+%description doc
+The manual pages of OpenSSL's functions (sections 3 and 7), more than 6000
+files. The pages for the openssl program are in the package openssl.
+%endif
 
 %prep
 %setup -q -n %{pkgname}-%{version}
@@ -127,13 +139,24 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 %{_rpmint_target_prefix}/include
 %{_rpmint_target_prefix}/lib
 %{_rpmint_target_prefix}/share
+%exclude %{_rpmint_target_prefix}/share/man/man3
+%exclude %{_rpmint_target_prefix}/share/man/man7
 %{SSLETCDIR}
+
+%files doc
+%defattr(-,root,root)
+%{_rpmint_target_prefix}/share/man/man3/*
+%{_rpmint_target_prefix}/share/man/man7/*
 %endif
 
 
 
 
 %changelog
+* Fri Jan 01 2027 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- The 6400 manual pages for programmers are in the new package openssl-doc.
+  With them, rpm could not install openssl on a computer with 14 MB
+
 * Sun Dec 27 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - RSA, elliptic curves and X25519 are several times faster on a 68020 to
   68040: the program uses their 32 x 32 = 64 bit multiplication when the

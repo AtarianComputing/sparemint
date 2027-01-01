@@ -13,6 +13,10 @@ in Finnish time. Details are in the commit messages and in
   led to an error in the C library: `rmdir()` overwrites the name it gets (mint-gaps.md).
 - dash can be `/bin/sh` now: `dash-as-sh on`, and `off` to go back. An update of bash keeps the
   choice. Nothing changes unless you call it.
+- openssl had 6400 manual pages for programmers on every computer. They are in the new package
+  openssl-doc; with them, rpm couldn't install openssl with 14 MB of memory. Now it can.
+- The updater for EasyMiNT 2 works in the emulator: signed index, download over HTTP, rpm one package
+  at a time, and it goes on after a power cut. Not released yet.
 
 ## 30 December 2026
 
