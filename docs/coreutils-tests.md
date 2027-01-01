@@ -94,7 +94,7 @@ Also on 30 December 2026, each with its own tests:
   hexadecimal numbers with a fraction or in the input (mintlib), no `/dev/pty*`.
 - **tar:** no error that we have to correct. One name with a backslash, one message with other words, one where the file's time decides
   within a second, one that expects "File shrank" and gets "file changed". `incr08` (incremental backup, the same folder
-  named in two ways) lists files twice and is not explained yet. The tests with files over 8 GB can't run on MiNT.
+  named in two ways) finds two folders, because `/tmp` is a link to the drive with the Unix part. With a link, tar does the same on Linux. The tests with files over 8 GB can't run on MiNT.
 - **patch:** two are on the authors' own list of known failures and fail on Linux as well; the other two are named pipes and links
   that point nowhere, as above.
 
