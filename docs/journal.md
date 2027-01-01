@@ -21,6 +21,11 @@ in Finnish time. Details are in the commit messages and in
   `copytruncate` left zero bytes in a log for the same reason; corrected too.
 - `apropos` and `whatis` never found anything: `makewhatis` in the package man looked for `/bin/gawk`. Corrected.
   `tools/check-paths.py` now looks for such paths in the scripts of all packages; it was the only one.
+- That correction stopped the complete install test. The daily cron job runs `makewhatis` too, and now
+  it really read all 11,000 manual pages, with a shell and a gzip for each: more than ten minutes. Now
+  one gzip unpacks 100 pages, and links are left out. A test machine with 8,800 pages needs 80 seconds.
+- `makewhatis -u`, the daily run, skipped every folder that had a list already, so new pages waited
+  for the weekly run. Corrected; it needs 15 seconds when nothing is new.
 - rpm made a complete copy of itself in memory for every script of a package. It uses `vfork()` now. With
   14 MB, 48 packages were updated in one go (in the emulator); before, rpm stopped at bash. For the next set.
 - The updater for EasyMiNT 2 works in the emulator: signed index, download over HTTP, rpm one package

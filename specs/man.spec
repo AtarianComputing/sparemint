@@ -30,6 +30,7 @@ Patch2:  man-1.5g-buildroot.patch
 Patch3:  man-1.5-manconf.patch
 Patch4:  man-1.5g-make.patch
 Patch5:  man-1.5g-mint.patch
+Patch6:  patches/man/man-1.5g-makewhatis.patch
 
 %rpmint_build_arch
 
@@ -54,6 +55,7 @@ primary way for finding documentation.
 %patch3 -p1 
 %patch4 -p1
 %patch5 -p1
+%patch6 -p1
 rm -f man/en/man.conf.man
 
 
@@ -101,15 +103,13 @@ do
 	make install PREFIX=%{buildroot}%{_rpmint_sysroot}
 	
 	install -m 755 %{S:1} %{buildroot}%{_rpmint_sysroot}/etc/cron.weekly/makewhatis.cron
-	# the same here, and the manual pages are in /usr/share/man. One program per
-	# page instead of three (zcat is a script), and no folders
-	sed -i -e 's@^AWK=.*@AWK=/usr/bin/gawk@' -e 's@^DEFMANPATH=.*@DEFMANPATH=/usr/share/man@' \
-		-e 's@pipe_cmd = "zcat " filename@pipe_cmd = "exec gzip -dc " filename@' \
-		-e "s@find \\. -name '\*' @find . ! -type d @" -e 's@\\\.\\\\\\"\.\*/, "")@\\.\\\\["].*/, "")@' %{buildroot}%{_rpmint_sysroot}/usr/sbin/makewhatis
-	grep -c '^AWK=/usr/bin/gawk\|"exec gzip -dc "\|find \. ! -type d\|^DEFMANPATH=/usr/share/man' %{buildroot}%{_rpmint_sysroot}/usr/sbin/makewhatis | grep -x 4
+	# the same here
+	sed -i -e 's@^AWK=.*@AWK=/usr/bin/gawk@' %{buildroot}%{_rpmint_sysroot}/usr/sbin/makewhatis
+	grep -qx 'AWK=/usr/bin/gawk' %{buildroot}%{_rpmint_sysroot}/usr/sbin/makewhatis
 	# apropos "two words"
 	sed -i 's@^while \[ \$1 \]@while [ "$1" ]@' %{buildroot}%{_rpmint_sysroot}/usr/bin/apropos %{buildroot}%{_rpmint_sysroot}/usr/bin/whatis
 	install -m 755 %{S:2} %{buildroot}%{_rpmint_sysroot}/etc/cron.daily/makewhatis.cron
+	sed -i 's@^makewhatis@nice makewhatis@' %{buildroot}%{_rpmint_sysroot}/etc/cron.*/makewhatis.cron
 	
 	mkdir -p %{buildroot}%{_rpmint_sysroot}/var/catman
 	mkdir -p %{buildroot}%{_rpmint_sysroot}/var/catman/local
@@ -187,7 +187,10 @@ rm -f %{_isysroot}/var/catman/X11/cat[123456789n]/*
 %changelog
 * Fri Jan 01 2027 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - makewhatis looked for /bin/gawk, so apropos and whatis never found anything. It is
-  faster now, and apropos accepts several words; man manpath works
+  much faster now: one gzip for 100 pages, not a shell and gzip for each
+- makewhatis -u, which cron runs every day, adds the new pages. It did nothing when
+  there was a list already
+- apropos accepts several words; man manpath works
 
 * Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Smaller programs: unused functions and tables are left out

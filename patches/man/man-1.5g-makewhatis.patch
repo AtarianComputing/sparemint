@@ -1,0 +1,176 @@
+makewhatis: one gzip for 100 pages. It started a shell and gzip for every page. Pages that
+are links to a page in the same folder are left out. -u did nothing when there was a whatis
+file already; now it reads all pages that are newer than that file.
+
+--- man-1.5g.orig/src/makewhatis.sh
++++ man-1.5g/src/makewhatis.sh
+@@ -29,6 +29,7 @@
+ 
+ PATH=/usr/bin:/bin
++LC_ALL=C; export LC_ALL
+ 
+-DEFMANPATH=/usr/man
++DEFMANPATH=/usr/share/man
+ DEFCATPATH=/usr/man/preformat:/usr/man
+ 
+@@ -54,4 +55,8 @@
+ fi
+ 
++# This goes between the pages, when one gzip unpacks many of them.
++eop=$TMPFILE.eop
++printf '\n\001eop\001\n' > $eop
++
+ topath=manpath
+ 
+@@ -75,6 +80,5 @@
+     -s) setsections=1
+         continue;;
+-    -u) findarg="-ctime 0"
+-        update=1
++    -u) update=1
+         continue;;
+     -v) verbose=1
+@@ -133,5 +137,10 @@
+         echo "about to enter $mandir" > /dev/tty
+      fi
+-     if [ -s ${mandir}/whatis -a $pages = man ]; then
++     if [ x$update != x ]; then
++        # everything that is newer than the list, or everything
++        findarg=
++        [ -s ${mandir}/whatis ] && findarg="-cnewer ../whatis"
++     fi
++     if [ x$update = x -a -s ${mandir}/whatis -a $pages = man ]; then
+         if [ x$verbose != x ]; then
+            echo skipping $mandir - we did it already > /dev/tty
+@@ -147,29 +156,50 @@
+             section=$i
+             export section verbose
+-	    find . -name '*' $findarg -print | $AWK '
++	    # links to a page in the same folder add nothing
++	    find . ! -type d ! \( -type l ! -lname '*/*' \) $findarg -printf '%s %p\n' | $AWK '
+ 
++	    # One gzip unpacks up to 100 pages, with a mark after each. Starting
++	    # a shell and gzip for each takes longer than unpacking them. Large
++	    # pages get a gzip of their own, which ends after the first lines.
+ 	    function readline() {
+-	      if (use_zcat) {
+-		result = (pipe_cmd | getline);
+-		if (result < 0) {
+-		  print "Pipe error: " pipe_cmd " " ERRNO > "/dev/stderr";
+-		}
+-	      } else {
+-		result = (getline < filename);
+-		if (result < 0) {
+-		  print "Read file error: " filename " " ERRNO > "/dev/stderr";
+-		}
++	      result = (pipe_cmd | getline);
++	      if (result < 0) {
++		print "Pipe error: " pipe_cmd " " ERRNO > "/dev/stderr";
++	      } else if (result > 0 && $0 == "\001eop\001") {
++		atend = 1;
++		result = 0;
+ 	      }
+ 	      return result;
+ 	    }
+ 	    
++	    # go to the end of this page
+ 	    function closeline() {
+-	      if (use_zcat) {
+-		return close(pipe_cmd);
+-	      } else {
+-		return close(filename);
++	      if (!atend) {
++		RS = "\001";		# much faster than reading lines
++		while (!atend && (pipe_cmd | getline junk) > 0)
++		  atend = (junk == "eop");
++		RS = "\n";
+ 	      }
+ 	    }
+ 	    
++	    function do_pages(    first, k) {
++	      for (first = 1; first <= npages; first = k) {
++		pipe_cmd = "exec gzip -dcf";
++		for (k = first; k <= npages; k++)
++		  pipe_cmd = pipe_cmd " \"" page[k] "\" " eop;
++		for (k = first; k <= npages; k++) {
++		  filename = page[k];
++		  atend = 0;
++		  do_one();
++		  if (!atend) {		# gzip stopped at a damaged page: go on after it
++		    k++;
++		    break;
++		  }
++		}
++		close(pipe_cmd);
++	      }
++	      npages = 0;
++	    }
++	    
+ 	    function do_one() {
+ 	      after = 0; insh = 0; thisjoin = 1; charct = 0;
+@@ -179,6 +209,4 @@
+ 	      }
+ 	      
+-	      use_zcat = (filename ~ /\.Z$/ || filename ~ /\.z$/ ||
+-			  filename ~ /\.gz$/);
+ 	      match(filename, "/[^/]+$");
+ 	      progname = substr(filename, RSTART + 1, RLENGTH - 1);
+@@ -189,10 +217,10 @@
+ 	      }
+ 	      sub(/\..*/, "", progname);
+-	      if (use_zcat) {
+-		pipe_cmd = "zcat " filename;
+-	      }
+ 	    
+ 	      while (readline() > 0) {
+-		gsub(/.\b/, "");
++		if (index($0, "\b"))
++		  gsub(/.\b/, "");
++		if (!insh && pages == "man" && $0 !~ /^[ \t]*\./)
++		  continue;
+ 		if (($1 ~ /^\.[Ss][Hh]/ &&
+ 		  ($2 ~ /[Nn][Aa][Mm][Ee]/ ||
+@@ -251,5 +279,5 @@
+ 			gsub(/\\\((mi|hy|em)/, "-"); # Translate
+ 			gsub(/\\\*\(../, "");        # Kill troff strings
+-			sub(/^\.\\\".*/, "");        # Kill comments
++			sub(/^\.\\["].*/, "");        # Kill comments
+ 			gsub(/\\/, "");              # Kill all backslashes
+ 			if ($1 ~ /^\.../ || $1 == "") {
+@@ -295,12 +323,26 @@
+ 		   }
+ 		}
++	      if (insh)
++		printf "\n";
+ 	      closeline();
+ 	    }
+ 
+             {			# Main action - process each filename read in.
+-	      filename = $0;
+-	      do_one();
++	      if ($0 ~ /["$`\\]/)
++		next;
++	      size = $1;
++	      sub(/^[0-9]+ /, "");
++	      if (size > 8000) {
++		filename = $0;
++		pipe_cmd = "exec gzip -dcf \"" filename "\"";
++		atend = 1;
++		do_one();
++		close(pipe_cmd);
++	      } else if ((page[++npages] = $0) && npages == 100)
++		do_pages();
+ 	    }
+-	    ' pages=$pages section=$section verbose=$verbose
++
++	    END { do_pages(); }
++	    ' eop=$eop pages=$pages section=$section verbose=$verbose
+             cd ..
+          fi
+@@ -329,4 +371,6 @@
+ done
+ 
++rm -f $eop
++
+ # remove the dir if we created it
+ if [ $TMPFILE = $TMPFILEDIR/w ]; then
