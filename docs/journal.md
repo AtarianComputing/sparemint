@@ -5,6 +5,13 @@ decided, and where the project stood in the evening. Newest day first, times
 in Finnish time. Details are in the commit messages and in
 [findings.md](findings.md); what MiNT lacks is in [mint-gaps.md](mint-gaps.md).
 
+## 1 January 2027
+
+**Done**
+- findutils' own tests ran on MiNT, 265 files ([coreutils-tests.md](coreutils-tests.md)). One error in our
+  package: find's messages had quotes in UTF-8 on a console without a language. Corrected. They also
+  led to an error in the C library: `rmdir()` overwrites the name it gets (mint-gaps.md).
+
 ## 30 December 2026
 
 **Done**

@@ -97,3 +97,21 @@ Also on 30 December 2026, each with its own tests:
   named in two ways) lists files twice and is not explained yet. The tests with files over 8 GB can't run on MiNT.
 - **patch:** two are on the authors' own list of known failures and fail on Linux as well; the other two are named pipes and links
   that point nowhere, as above.
+
+## findutils
+
+On 1 January 2027, with `test/findutils/prepare.sh` and `run.sh`. Most of these tests are written for DejaGnu, which doesn't run on MiNT;
+`dejagnu.tcl` replaces the part they need with plain Tcl.
+
+| | files | passed | not for this system | failed |
+| --- | --- | --- | --- | --- |
+| find | 124 | 121 | 3 | 0 |
+| xargs | 96 | 95 | | 1 |
+| locate and updatedb | 17 | 17 | | 0 |
+| newer tests | 28 | 21 | 5 | 2 |
+
+- **find:** messages had quotes in UTF-8, which the console shows as strange letters, also when no language is set. Corrected in
+  4.11.0-4. None of the other packages does that.
+- The three that fail are right for MiNT: `xargs /` ends with 127 instead of 126 (the kernel says "not found"), a named pipe is a
+  link to `/pipe` and a socket a normal file (`type_list`), and `/a` is drive A: (`mount-vs-xdev`).
+- `rm` and `rmdir` showed an empty name in a message: an error in the C library's `rmdir()` ([mint-gaps.md](mint-gaps.md)).
