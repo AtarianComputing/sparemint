@@ -32,6 +32,11 @@ set FTSFIND [program find]; set XARGS [program xargs]; set LOCATE [program locat
 file delete ../frcode; file link -symbolic ../frcode [program frcode]
 close [open ../$tool.o w]	;# the tests look for the compiled source
 source $srcdir/config/unix.exp
-if {[catch {source $test} text]} { result FAIL "[file tail $test] stopped: $text"; set failed 1 }
+set stopped [catch {source $test} text]
+if {$stopped && [string match "*needs expect*" $text]} {
+	result SKIP "[file tail $test] needs expect"
+} elseif {$stopped} {
+	result FAIL "[file tail $test] stopped: $text"; set failed 1
+}
 close $logfile
 exit $failed

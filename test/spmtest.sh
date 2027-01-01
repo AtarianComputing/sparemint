@@ -410,6 +410,7 @@ su logger1 -c 'crontab /tmp/cronfile && crontab -l' | grep -q cron2 && echo "cro
 grep -q 'from cron.d' cron1 && grep -q '^root$' cron1 && [ "$(cat /tmp/cron2)" = logger1 ] && echo "crond OK"
 [ $(ps -e | grep -c defunct) = 0 ] && echo "crond leaves no zombies OK"
 printf '#!/bin/sh\necho runs\n' > noexec; [ ! -x noexec ] && chmod 755 noexec && [ -x noexec ] && echo "test -x as root OK"
+dash-as-sh on > /dev/null && [ "$(sh -c 'echo "[$BASH_VERSION]"')" = "[]" ] && dash-as-sh again && dash-as-sh status | grep -q "sh is dash" && dash-as-sh off > /dev/null && [ "$(sh -c 'echo ${BASH_VERSION%%.*}')" = 5 ] && [ ! -e /bin/sh.bash ] && rpm -V bash && echo "dash-as-sh OK"
 [ "$(cd /; (find nix; ls nix; sed -n p nix; grep x nix; cmp nix nix2; cp nix nix2) 2>&1 | LC_ALL=C tr -d '\000-\177' | wc -c)" = 0 ] && echo "plain quotes in messages OK"
 run-parts /etc/cron.daily; locate -d /var/lib/locatedb syslog.conf | grep -q etc/syslog.conf && echo "run-parts, updatedb and locate OK"
 /etc/rc.d/crond stop; rm -f /etc/cron.d/spmtest; su logger1 -c 'crontab -r'

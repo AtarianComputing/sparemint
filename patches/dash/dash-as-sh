@@ -1,0 +1,37 @@
+#!/bin/bash
+# Which shell is /bin/sh: dash or bash's own one?
+#   dash-as-sh on | off | status
+# dash starts faster and needs less memory; bash understands scripts that use
+# its extensions although they begin with "#!/bin/sh". The choice stays when
+# bash is updated: the package dash calls "dash-as-sh again" then.
+CONF=/etc/sysconfig/sh SH=/bin/sh KEEP=/bin/sh.bash
+
+is_dash() { [ "$(readlink $SH)" = dash ]; }
+
+use_dash()
+{
+	# a file here is the one from the package bash (new after an update)
+	[ -L $SH ] || ln -f $SH $KEEP || return 1
+	# a rename: there is a /bin/sh at every moment
+	ln -sf dash $SH.new && mv -f $SH.new $SH
+}
+
+case $1 in
+on)
+	[ "$(/bin/dash -c 'echo works')" = works ] || { echo "dash doesn't start here, nothing was changed" >&2; exit 1; }
+	use_dash || { echo "$SH can't be changed" >&2; exit 1; }
+	mkdir -p ${CONF%/*} && echo "SH=dash" > $CONF;;
+off)
+	if is_dash; then
+		[ -f $KEEP ] || { echo "$KEEP is missing; install the package bash again" >&2; exit 1; }
+		mv -f $KEEP $SH || exit 1
+	fi
+	rm -f $CONF $KEEP;;
+again)
+	grep -qs '^SH=dash' $CONF && ! is_dash && use_dash
+	exit 0;;
+status) ;;
+*)
+	sed -n '2,3s/^# //p' "$0"; exit 1;;
+esac
+is_dash && echo "/bin/sh is dash" || echo "/bin/sh is bash"

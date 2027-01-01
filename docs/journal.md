@@ -11,6 +11,8 @@ in Finnish time. Details are in the commit messages and in
 - findutils' own tests ran on MiNT, 265 files ([coreutils-tests.md](coreutils-tests.md)). One error in our
   package: find's messages had quotes in UTF-8 on a console without a language. Corrected. They also
   led to an error in the C library: `rmdir()` overwrites the name it gets (mint-gaps.md).
+- dash can be `/bin/sh` now: `dash-as-sh on`, and `off` to go back. An update of bash keeps the
+  choice. Nothing changes unless you call it.
 
 ## 30 December 2026
 

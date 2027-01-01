@@ -5,7 +5,7 @@
 Summary:        POSIX-compliant Implementation of /bin/sh
 Name:           %{crossmint}%{pkgname}
 Version:        0.5.13.6
-Release:        4
+Release:        5
 License:        BSD-3-Clause
 Group:          System/Shells
 
@@ -18,6 +18,7 @@ BuildRoot:      %{_tmppath}/%{name}-root
 
 Source0: http://gondor.apana.org.au/~herbert/dash/files/dash-%{version}.tar.gz
 Source1: patches/automake/mintelf-config.sub
+Source2: patches/dash/dash-as-sh
 Patch0: patches/dash/dash-0.5.13-mint.patch
 Patch1: patches/dash/dash-0.5.13-long-lists.patch
 Patch2: patches/dash/dash-0.5.13-mint-vfork.patch
@@ -122,6 +123,8 @@ configured_prefix="%{_rpmint_target_prefix}"
 [ "%{buildroot}" != "/" ] && rm -rf %{buildroot}%{_rpmint_sysroot}
 rmdir %{buildroot}%{_rpmint_installdir} || :
 rmdir %{buildroot}%{_prefix} 2>/dev/null || :
+mkdir -p %{buildroot}/usr/sbin
+install -m 755 %{S:2} %{buildroot}/usr/sbin/dash-as-sh
 %endif
 
 %clean
@@ -134,10 +137,27 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 %doc ChangeLog
 %{_isysroot}%{_rpmint_target_prefix}/bin/*
 %{_isysroot}/bin/*
+%if "%{buildtype}" != "cross"
+/usr/sbin/dash-as-sh
+%endif
 %{_isysroot}%{_rpmint_target_prefix}/share/man/*/*
 
 
+%if "%{buildtype}" != "cross"
+# an update of bash brings its own /bin/sh again
+%triggerin -- bash
+[ ! -x /usr/sbin/dash-as-sh ] || /usr/sbin/dash-as-sh again
+
+# without dash there would be no /bin/sh
+%preun
+[ "$1" != 0 ] || /usr/sbin/dash-as-sh off > /dev/null
+%endif
+
 %changelog
+* Fri Jan 01 2027 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- dash-as-sh: makes dash /bin/sh and back, also when bash is updated.
+  Nothing changes unless you call it
+
 * Sat Dec 26 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Subshells and long here-documents no longer crash: no vfork() (a kernel bug)
 - Functions with thousands of commands no longer overflow the stack
