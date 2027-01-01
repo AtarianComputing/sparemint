@@ -27,9 +27,13 @@ in Finnish time. Details are in the commit messages and in
 - `makewhatis -u`, the daily run, skipped every folder that had a list already, so new pages waited
   for the weekly run. Corrected; it needs 15 seconds when nothing is new.
 - rpm made a complete copy of itself in memory for every script of a package. It uses `vfork()` now. With
-  14 MB, 48 packages were updated in one go (in the emulator); before, rpm stopped at bash. For the next set.
+  14 MB, 48 packages were updated in one go (in the emulator); before, rpm stopped at bash.
 - The updater for EasyMiNT 2 works in the emulator: signed index, download over HTTP, rpm one package
   at a time, and it goes on after a power cut. Not released yet.
+- The set with all this passes everything: the 201 checks of the install test, the upgrade from the
+  published set, the 68000 set, and the Falcon with a 68060 in Hatari (only awk's two known failures).
+- Online at 22:28, compared with the tested packages: the same, except for cmake (the build folder). 264 packages for
+  68020 and up, 77 for the 68000.
 
 ## 30 December 2026
 
