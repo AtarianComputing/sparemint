@@ -17,7 +17,8 @@ in Finnish time. Details are in the commit messages and in
 - openssl had 6400 manual pages for programmers on every computer. They are in the new package
   openssl-doc; with them, rpm couldn't install openssl with 14 MB of memory. Now it can.
 - make's own tests: it crashed with very long names (stack too small), and `make -O -j` wrote zero bytes, because of
-  an error in the ext2 driver (mint-gaps.md). Both corrected in make 4.4.1-4, for the set after this one.
+  an error in the ext2 driver (mint-gaps.md). Both corrected in make 4.4.1-4. logrotate's
+  `copytruncate` left zero bytes in a log for the same reason; corrected too.
 - `apropos` and `whatis` never found anything: `makewhatis` in the package man looked for `/bin/gawk`. Corrected.
   `tools/check-paths.py` now looks for such paths in the scripts of all packages; it was the only one.
 - rpm made a complete copy of itself in memory for every script of a package. It uses `vfork()` now. With

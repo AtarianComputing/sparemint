@@ -5,7 +5,7 @@
 Summary:        Keeps the log files from growing for ever
 Name:           %{crossmint}%{pkgname}
 Version:        3.22.0
-Release:        2
+Release:        3
 License:        GPL-2.0-or-later
 Group:          System/Base
 
@@ -19,6 +19,7 @@ BuildRoot:      %{_tmppath}/%{name}-root
 Source0: https://github.com/logrotate/logrotate/releases/download/%{version}/logrotate-%{version}.tar.xz
 Source1: patches/automake/mintelf-config.sub
 Patch0: patches/logrotate/logrotate-mint.patch
+Patch1: patches/logrotate/logrotate-mint-copytruncate.patch
 
 %rpmint_essential
 BuildRequires:  make
@@ -37,6 +38,7 @@ runs it every day (/etc/cron.daily/logrotate). The settings are in
 [ "%{buildroot}" == "/" -o "%{buildroot}" == "" ] && exit 1
 %setup -q -n %{pkgname}-%{version}
 %patch0 -p1
+%patch1 -p1
 for f in $(find . -name config.sub); do cp %{S:1} $f; done
 
 %build
@@ -116,6 +118,9 @@ rmdir %{buildroot}%{_prefix} 2>/dev/null || :
 
 
 %changelog
+* Fri Jan 01 2027 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- copytruncate: no zero bytes at the start of a log that is in use
+
 * Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Smaller programs: unused functions and tables are left out
 

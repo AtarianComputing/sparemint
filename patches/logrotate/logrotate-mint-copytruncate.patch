@@ -1,0 +1,23 @@
+MiNT: copytruncate left zero bytes at the start of a log on ext2.
+
+A fault of the ext2 driver, see docs/mint-gaps.md.
+
+--- a/logrotate.c
++++ b/logrotate.c
+@@ -1335,6 +1335,16 @@
+                         strerror(errno));
+                 goto fail;
+             }
++#ifdef __MINT__
++            /* MiNT's ext2 remembers the old length until somebody opens the
++             * file again. A program that appends to it would leave zero bytes */
++            {
++                int again = open(currLog, O_RDONLY);
++
++                if (again >= 0)
++                    close(again);
++            }
++#endif
+         }
+     } else
+         message(MESS_DEBUG, "Not truncating %s\n", currLog);
