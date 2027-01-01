@@ -1,0 +1,102 @@
+MiNT: start the scripts of a package with vfork().
+
+fork() copies all of rpm's memory, some megabytes, for each script. That takes
+time, and with 14 MB of memory it fails: "Couldn't fork %post". See the comment
+in the patch.
+
+--- a/lib/rpmscript.c
++++ b/lib/rpmscript.c
+@@ -258,6 +258,75 @@
+ /**
+  * Run an external script.
+  */
++#ifdef __MINT__
++/*
++ * MiNT has no copy on write: fork() copies all of rpm's memory for each
++ * scriptlet, and with 14 MB of memory there is no room for that. vfork()
++ * copies nothing. The child may not change rpm's memory then, so the
++ * environment is made before, and only the system is called in the child.
++ * It has its own files, signals and current directory.
++ */
++static char ** scriptEnv(ARGV_const_t prefixes)
++{
++    extern char **environ;
++    char *ipath = rpmExpand("%{_install_script_path}", NULL);
++    const char *path = SCRIPT_PATH;
++    ARGV_t env = argvNew();
++    char *s = NULL;
++
++    for (char **e = environ; e && *e; e++) {
++	if (rstreqn(*e, "PATH=", 5) || rstreqn(*e, "MALLOC_CHECK_=", 14))
++	    continue;
++	if (prefixes && *prefixes && rstreqn(*e, "RPM_INSTALL_PREFIX", 18))
++	    continue;
++	argvAdd(&env, *e);
++    }
++    if (ipath && ipath[5] != '%')
++	path = ipath;
++    rasprintf(&s, "PATH=%s", path);
++    argvAdd(&env, s);
++    s = _free(s);
++    free(ipath);
++    for (ARGV_const_t pf = prefixes; pf && *pf; pf++) {
++	int num = (pf - prefixes);
++
++	rasprintf(&s, "RPM_INSTALL_PREFIX%d=%s", num, *pf);
++	argvAdd(&env, s);
++	s = _free(s);
++	/* scripts might still be using the old style prefix */
++	if (num == 0) {
++	    rasprintf(&s, "RPM_INSTALL_PREFIX=%s", *pf);
++	    argvAdd(&env, s);
++	    s = _free(s);
++	}
++    }
++    return env;
++}
++
++static pid_t startScript(char ** argv, char ** env, int infd, int pipefd, int errfd, int outfd)
++{
++    pid_t pid = vfork();
++
++    if (pid == 0) {
++	/* SIGPIPE is ignored in rpm, reset to default for the scriptlet */
++	(void) signal(SIGPIPE, SIG_DFL);
++	close(pipefd);
++	dup2(infd, STDIN_FILENO);
++	rpmSetCloseOnExec();
++	if (errfd >= 0) {
++	    if (errfd != STDERR_FILENO)
++		dup2(errfd, STDERR_FILENO);
++	    if (outfd != STDOUT_FILENO)
++		dup2(outfd, STDOUT_FILENO);
++	}
++	if (chdir("/") == 0)
++	    execve(argv[0], argv, env);
++	_exit(127); /* exit 127 for compatibility with bash(1) */
++    }
++    return pid;
++}
++#endif
++
+ static rpmRC runExtScript(rpmPlugins plugins, ARGV_const_t prefixes,
+ 		   const char *sname, rpmlogLvl lvl, FD_t scriptFd,
+ 		   ARGV_t * argvp, const char *script, int arg1, int arg2,
+@@ -319,7 +388,17 @@
+ 	goto exit;
+     }
+ 
++#ifdef __MINT__
++    {	char **env = scriptEnv(prefixes);
++
++	rpmlog(RPMLOG_DEBUG, "%s: execv(%s)\n", sname, *argvp[0]);
++	pid = startScript(*argvp, env, inpipe[0], fileno(in),
++			  scriptFd ? Fileno(scriptFd) : -1, Fileno(out));
++	argvFree(env);
++    }
++#else
+     pid = fork();
++#endif
+     if (pid == (pid_t) -1) {
+ 	rpmlog(RPMLOG_ERR, _("Couldn't fork %s: %s\n"),
+ 		sname, strerror(errno));
