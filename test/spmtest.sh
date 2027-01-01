@@ -358,7 +358,7 @@ sleep 30 & P=$!
 [ $(free -k | awk '/^Mem/ {print $2}') = $(awk '/^MemTotal/ {print $2}' /kern/meminfo) ] && echo "free OK"
 # it reads a file, because a program that only computes can freeze the whole
 # machine (docs/mint-gaps.md)
-bash -c 'while :; do read x < /etc/profile; done' & P=$!
+bash -c 'while :; do read x < /etc/passwd; done' & P=$!
 top -b -n 2 -d 3 -p $P | grep . | tail -1 | awk '{exit !($9 > 60)}' && echo "top OK"
 kill $P; wait $P 2>/dev/null
 # a process with number 999, the highest: the kernel's list of /kern has no end then
@@ -412,6 +412,7 @@ grep -q 'from cron.d' cron1 && grep -q '^root$' cron1 && [ "$(cat /tmp/cron2)" =
 printf '#!/bin/sh\necho runs\n' > noexec; [ ! -x noexec ] && chmod 755 noexec && [ -x noexec ] && echo "test -x as root OK"
 dash-as-sh on > /dev/null && [ "$(sh -c 'echo "[$BASH_VERSION]"')" = "[]" ] && dash-as-sh again && dash-as-sh status | grep -q "sh is dash" && dash-as-sh off > /dev/null && [ "$(sh -c 'echo ${BASH_VERSION%%.*}')" = 5 ] && [ ! -e /bin/sh.bash ] && rpm -V bash && echo "dash-as-sh OK"
 makewhatis -w > /dev/null 2>&1; whatis ls | grep -qi "list directory" && apropos "directory contents" | grep -q "^ls" && echo "makewhatis, whatis and apropos OK"
+printf 'all: a b\na: ; @echo one; echo two\nb: ; @echo three\n' > /tmp/mf; [ "$(make -O -j4 -f /tmp/mf | od -An -tx1 | tr -d ' \n')" = 6f6e650a74776f0a74687265650a ] && echo "make -O OK"
 [ "$(cd /; (find nix; ls nix; sed -n p nix; grep x nix; cmp nix nix2; cp nix nix2) 2>&1 | LC_ALL=C tr -d '\000-\177' | wc -c)" = 0 ] && echo "plain quotes in messages OK"
 run-parts /etc/cron.daily; locate -d /var/lib/locatedb syslog.conf | grep -q etc/syslog.conf && echo "run-parts, updatedb and locate OK"
 /etc/rc.d/crond stop; rm -f /etc/cron.d/spmtest; su logger1 -c 'crontab -r'

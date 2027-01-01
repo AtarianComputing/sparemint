@@ -115,3 +115,14 @@ On 1 January 2027, with `test/findutils/prepare.sh` and `run.sh`. Most of these 
 - The three that fail are right for MiNT: `xargs /` ends with 127 instead of 126 (the kernel says "not found"), a named pipe is a
   link to `/pipe` and a socket a normal file (`type_list`), and `/a` is drive A: (`mount-vs-xdev`).
 - `rm` and `rmdir` showed an empty name in a message: an error in the C library's `rmdir()` ([mint-gaps.md](mint-gaps.md)).
+
+## make
+
+On 1 January 2027, with `test/make/run.sh` and the corrected package (4.4.1-4): 126 of 130 files passed, and 6 are for other systems. Before the
+correction, 11 tests crashed and 9 got zero bytes.
+
+- **Crashes:** make copies long names to its stack, which was 160 KB. It has 512 KB now.
+- **`make -O -j`:** zero bytes after the output of each job. A file on ext2 seems to keep its old length after `ftruncate()` for the one
+  who has it open, an error in the file system driver ([mint-gaps.md](mint-gaps.md)).
+- The five tests in four files that still fail: two expect that a folder can't be written (the tests ran as root), two expect Linux's error
+  numbers, and one clears `PATH`, for which MiNT's C library has no default.

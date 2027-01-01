@@ -1,0 +1,51 @@
+MiNT: make -O -j wrote zero bytes after the output of each job.
+
+A fault of the ext2 driver, see docs/mint-gaps.md.
+
+--- a/src/output.c
++++ b/src/output.c
+@@ -262,6 +262,23 @@
+    one for stdout and potentially another for stderr, and only releasing
+    them to "real" stdout/stderr when a semaphore can be obtained. */
+ 
++#ifdef __MINT__
++/* On MiNT's ext2 file system a file seems to keep its old length after
++   ftruncate() for the one who has it open, and zero bytes were written.
++   Put a new temporary file in its place.  */
++static void
++renew_tmpfd (int fd)
++{
++  int new = output_tmpfd ();
++  if (new >= 0)
++    {
++      dup2 (new, fd);
++      close (new);
++      fd_noinherit (fd);
++    }
++}
++#endif
++
+ void
+ output_dump (struct output *out)
+ {
+@@ -306,12 +323,20 @@
+           int e;
+           lseek (out->out, 0, SEEK_SET);
+           EINTRLOOP (e, ftruncate (out->out, 0));
++#ifdef __MINT__
++          if (outfd_not_empty)
++            renew_tmpfd (out->out);
++#endif
+         }
+       if (out->err != OUTPUT_NONE && out->err != out->out)
+         {
+           int e;
+           lseek (out->err, 0, SEEK_SET);
+           EINTRLOOP (e, ftruncate (out->err, 0));
++#ifdef __MINT__
++          if (errfd_not_empty)
++            renew_tmpfd (out->err);
++#endif
+         }
+     }
+ }

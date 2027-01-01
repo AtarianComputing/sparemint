@@ -9,7 +9,7 @@ Name:           cross-mint-%{pkgname}
 Name:           %{pkgname}
 %endif
 Version:        4.4.1
-Release:        3
+Release:        4
 License:        GPL-2.0-or-later
 Group:          Development/Tools/Building
 
@@ -22,6 +22,7 @@ BuildRoot:      %{_tmppath}/%{name}-root
 
 Source0:        https://ftp.gnu.org/gnu/make/make-%{version}.tar.gz
 Source1:        patches/automake/mintelf-config.sub
+Patch0:         patches/make/make-4.4-mint-output.patch
 
 
 %rpmint_essential
@@ -45,6 +46,7 @@ commonly used to simplify the process of installing programs.
 %prep
 [ "%{buildroot}" == "/" -o "%{buildroot}" == "" ] && exit 1
 %setup -q -n %{pkgname}-%{version}
+%patch0 -p1
 
 rm -f build-aux/config.sub
 cp %{S:1} build-aux/config.sub
@@ -71,7 +73,9 @@ CONFIGURE_FLAGS="--host=${TARGET} --prefix=%{_rpmint_target_prefix} ${CONFIGURE_
 	--config-cache
 	ac_cv_func_strndup=no
 "
-STACKSIZE="-Wl,-stack,160k"
+# long names in pattern rules are copied to the stack: with 160k, make crashed
+# in 11 of its own tests, with 384k still in three
+STACKSIZE="-Wl,-stack,512k"
 
 [ "%{buildroot}" != "/" ] && rm -rf %{buildroot}
 
@@ -136,6 +140,11 @@ done
 
 
 %changelog
+* Fri Jan 01 2027 SpareMiNT <https://github.com/AtarianComputing/sparemint>
+- No crash with very long names, or with a makefile that includes itself:
+  larger stack
+- make -O -j: no zero bytes after the output of each job
+
 * Wed Dec 23 2026 SpareMiNT <https://github.com/AtarianComputing/sparemint>
 - Smaller programs: unused functions and tables are left out
 
